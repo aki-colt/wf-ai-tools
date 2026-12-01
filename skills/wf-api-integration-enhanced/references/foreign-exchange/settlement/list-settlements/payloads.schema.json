@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "List Settlements",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/list_settlements.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cursor": {
+          "type": "string"
+        },
+        "dealId": {
+          "type": "string"
+        },
+        "sellCurrency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "buyCurrency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "status": {
+          "type": "string"
+        },
+        "fromCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "toCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "requestIds": {
+          "type": "array"
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "sellAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "buyAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "quote": {
+                "type": "object",
+                "properties": {
+                  "quoteId": {
+                    "type": "string"
+                  },
+                  "currencyPair": {
+                    "type": "string"
+                  },
+                  "clientRate": {
+                    "type": "number"
+                  },
+                  "effectiveAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              },
+              "dealId": {
+                "type": "string"
+              },
+              "settlementDate": {
+                "type": "string"
+              },
+              "beneficiary": {
+                "type": "object",
+                "properties": {
+                  "beneficiaryId": {
+                    "type": "string"
+                  },
+                  "accountType": {
+                    "type": "string"
+                  }
+                }
+              },
+              "reference": {
+                "type": "string"
+              },
+              "memo": {
+                "type": "string"
+              },
+              "feeAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "status": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "settledAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "failedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "failureCode": {
+                "type": "string"
+              },
+              "failureMessage": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "nextCursor": {
+          "type": "string"
+        },
+        "prevCursor": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

@@ -39,10 +39,10 @@ Harness 把流水线进度存在控制台本地数据库里；本 skill 改为�
         "mode": "code",
         "projectDir": "/Users/me/projects/my-app",
         "git": { "used": true, "branch": "worldfirst-integration" },
-        "environment": { "language": "TypeScript", "buildTool": "tsc", "framework": "Node.js" },
+        "environment": { "language": "<目标模块语言>", "buildTool": "<构建工具>", "framework": "<框架或运行时>" },
         "keyManagement": { "scheme": "env", "depth": null, "provider": null, "params": { "apiKeyEnv": "WORLDFIRST_API_KEY", "webhookSecretEnv": "WORLDFIRST_WEBHOOK_SECRET" } },
         "sysAnalysisDoc": "docs/wf-system-analysis.md",
-        "files": [{ "path": "src/integrations/worldfirst/client.ts", "changeType": "added" }]
+        "files": [{ "path": "<生成文件的相对路径>", "changeType": "added" }]
       },
       "acceptance": { "planFile": ".worldfirst/acceptance-plan.json", "confirmedAt": null },
       "release": { "processId": null, "submittedAt": null },

@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "List Cards",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/list_cards.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cursor": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "ACTIVE",
+            "FROZEN",
+            "FAILED",
+            "CANCELLED"
+          ]
+        },
+        "last4Digits": {
+          "type": "string",
+          "maxLength": 4
+        },
+        "cardNickName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "budgetId": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "status": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "cardholderId": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "mediaType": {
+                "type": "string"
+              },
+              "cardBrand": {
+                "type": "string"
+              },
+              "cardNumber": {
+                "type": "string",
+                "maxLength": 19
+              },
+              "last4Digits": {
+                "type": "string",
+                "maxLength": 4
+              },
+              "cardNickName": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "metadata": {
+                "type": "object"
+              }
+            }
+          },
+          "maxItems": 100
+        },
+        "nextCursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prevCursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

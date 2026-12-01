@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "List Margin Charge Records",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/list_margin_charge_records.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cursor": {
+          "type": "string"
+        },
+        "dealId": {
+          "type": "string"
+        },
+        "scene": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "fromCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "toCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "prevCursor": {
+          "type": "string"
+        },
+        "nextCursor": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "dealRequestId": {
+                "type": "string"
+              },
+              "dealId": {
+                "type": "string"
+              },
+              "scene": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "cancelReason": {
+                "type": "string"
+              },
+              "amount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "dueAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "closeOutAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "succeededAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "failedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "cancelledAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "closedOutAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

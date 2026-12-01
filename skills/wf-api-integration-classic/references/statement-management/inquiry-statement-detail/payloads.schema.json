@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inquiryStatementDetail 接口接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/inquiry_statement_detail and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "accountingBizNo": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "accountingBizNo"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        },
+        "responseId": {
+          "type": "string"
+        },
+        "transactionId": {
+          "type": "string"
+        },
+        "extTransactionId": {
+          "type": "string"
+        },
+        "transactionStatus": {
+          "type": "string"
+        },
+        "transactionTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "transactionType": {
+          "type": "string"
+        },
+        "transactionAmount": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "originalTransactionAmount": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "feeAmount": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "feeItemType": {
+          "type": "string"
+        },
+        "netAmount": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "receiveAmount": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "accountBalance": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "fundMoveDetail": {
+          "type": "object"
+        },
+        "foreignExchangeQuote": {
+          "type": "object"
+        },
+        "refundForeignExchangeQuote": {
+          "type": "object"
+        },
+        "balanceType": {
+          "type": "string"
+        },
+        "accountingBizNo": {
+          "type": "string"
+        },
+        "failReason": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        },
+        "combinedTransactionList": {
+          "type": "object",
+          "properties": {
+            "transactionId": {
+              "type": "string"
+            },
+            "accountingBizNo": {
+              "type": "string"
+            },
+            "transactionType": {
+              "type": "string"
+            }
+          }
+        },
+        "operatorInfo": {
+          "type": "object"
+        },
+        "goodsName": {
+          "type": "string"
+        },
+        "goodsAmount": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "originalFeeAmount": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "discountFeeAmount": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "platformFeeAmount": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+        }
+      },
+      "required": [
+        "result",
+        "responseId",
+        "transactionStatus",
+        "transactionTime",
+        "transactionType",
+        "transactionAmount",
+        "originalTransactionAmount",
+        "accountBalance",
+        "fundMoveDetail",
+        "accountingBizNo",
+        "combinedTransactionList"
+      ]
+    }
+  }
+}

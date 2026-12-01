@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inquiryBeneficiaryList 接口接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/inquiry_beneficiary and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "pageSize": {
+          "type": "integer"
+        },
+        "pageNumber": {
+          "type": "integer"
+        },
+        "beneficiaryToken": {
+          "type": "string"
+        },
+        "beneficiaryNick": {
+          "type": "string"
+        },
+        "bankAccountNo": {
+          "type": "string"
+        },
+        "currencyList": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "assetType": {
+          "type": "string"
+        },
+        "accessToken": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "referenceBeneficiaryId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "bankAccountIBAN": {
+          "type": "string",
+          "maxLength": 34
+        },
+        "relationFilter": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "accountName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pageSize",
+        "pageNumber"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        },
+        "responseId": {
+          "type": "string"
+        },
+        "beneficiaries": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "totalCount": {
+          "type": "integer"
+        },
+        "totalPageNumber": {
+          "type": "integer"
+        },
+        "currentPageNumber": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "result",
+        "responseId",
+        "beneficiaries",
+        "totalCount",
+        "totalPageNumber",
+        "currentPageNumber"
+      ]
+    }
+  }
+}

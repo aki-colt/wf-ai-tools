@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorldFirst Enhanced API webhook envelope and acknowledgment",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/listen_for_webhook_events.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "required": [
+        "id",
+        "event",
+        "accountId",
+        "createdAt",
+        "data"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "event": {
+          "type": "string"
+        },
+        "accountId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "data": {
+          "type": "object"
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "allOf": [
+            {
+              "$ref": "../common/payloads.schema.json#/$defs/Result"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "resultCode": {
+                  "const": "SUCCESS"
+                },
+                "resultStatus": {
+                  "const": "S"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

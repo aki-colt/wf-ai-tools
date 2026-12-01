@@ -1,0 +1,1301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Submit Trade Orders",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/submit_trade_orders.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "batchRequestId": {
+          "type": "string"
+        },
+        "sceneCode": {
+          "type": "string",
+          "enum": [
+            "B2B_FUNDS_ASSOCIATION",
+            "PAY_INTO_CHINA",
+            "B2B_SUPPLIER_ASSOCIATION"
+          ]
+        },
+        "subSceneCode": {
+          "type": "string",
+          "enum": [
+            "9710",
+            "9810",
+            "9610",
+            "0110",
+            "1039",
+            "GOODS_TRADE",
+            "SOFTWARE_SERVICE",
+            "ADVERTISING_SERVICE"
+          ]
+        },
+        "quotaAccumulationMethod": {
+          "type": "string"
+        },
+        "quotaAccumulationId": {
+          "type": "string"
+        },
+        "tradeOrders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "referenceOrderNo": {
+                "type": "string"
+              },
+              "paidAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "orderDirection": {
+                "type": "string",
+                "enum": [
+                  "CREDIT",
+                  "DEBIT"
+                ]
+              },
+              "tradeCategory": {
+                "type": "string",
+                "enum": [
+                  "GOODS",
+                  "SERVICE"
+                ]
+              },
+              "usedForExchange": {
+                "type": "boolean"
+              },
+              "transAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "tradeAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "goods": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "goodsName": {
+                      "type": "string"
+                    },
+                    "referenceGoodsId": {
+                      "type": "string"
+                    },
+                    "goodsCnName": {
+                      "type": "string"
+                    },
+                    "goodsUnit": {
+                      "type": "string"
+                    },
+                    "goodsQuantity": {
+                      "type": "integer"
+                    },
+                    "storeUrl": {
+                      "type": "string"
+                    },
+                    "goodsUnitAmount": {
+                      "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                    },
+                    "goodsCategory": {
+                      "type": "string"
+                    },
+                    "departureCity": {
+                      "type": "string"
+                    },
+                    "arrivalCity": {
+                      "type": "string"
+                    },
+                    "pnrNo": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "bizContractInfo": {
+                "type": "object",
+                "properties": {
+                  "buyerEnName": {
+                    "type": "string"
+                  },
+                  "tradeRegion": {
+                    "type": "string"
+                  },
+                  "deliverRegion": {
+                    "type": "string"
+                  },
+                  "contracts": {
+                    "type": "array",
+                    "maxItems": 3
+                  },
+                  "fileName": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "fileKey": {
+                    "type": "string",
+                    "maxLength": 256
+                  }
+                }
+              },
+              "logisticsMode": {
+                "type": "string",
+                "enum": [
+                  "DROPSHIPPING",
+                  "REGULAR_MODE"
+                ]
+              },
+              "shipping": {
+                "type": "object",
+                "properties": {
+                  "shipped": {
+                    "type": "boolean"
+                  },
+                  "declared": {
+                    "type": "boolean"
+                  },
+                  "newBuyer": {
+                    "type": "boolean"
+                  },
+                  "tradeTerms": {
+                    "type": "string",
+                    "maxLength": 16,
+                    "enum": [
+                      "FOB",
+                      "CIF"
+                    ]
+                  },
+                  "expectedShippingDate": {
+                    "type": "string"
+                  },
+                  "wayBillInfos": {
+                    "type": "array",
+                    "maxItems": 50
+                  },
+                  "logisticsCompany": {
+                    "type": "object"
+                  },
+                  "providerKey": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "providerValue": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "logisticsCompanyName": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "shippingMethod": {
+                    "type": "string",
+                    "enum": [
+                      "RAILWAY",
+                      "AIR",
+                      "OCEAN",
+                      "EXPRESS"
+                    ]
+                  },
+                  "shippingOrderReferenceNo": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "shippingAddress": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+                  },
+                  "region": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "address1": {
+                    "type": "string"
+                  },
+                  "address2": {
+                    "type": "string"
+                  },
+                  "zipCode": {
+                    "type": "string"
+                  },
+                  "shippingProofAttachments": {
+                    "type": "array",
+                    "maxItems": 20
+                  },
+                  "fileName": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "fileKey": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "declarationInfos": {
+                    "type": "array",
+                    "maxItems": 50
+                  },
+                  "declarationOrderReferenceNo": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "supervisionMethod": {
+                    "type": "string",
+                    "enum": [
+                      "GENERAL"
+                    ]
+                  },
+                  "customsDeclarationAttachments": {
+                    "type": "array",
+                    "maxItems": 20
+                  },
+                  "inquiryChatRecordAttachments": {
+                    "type": "array",
+                    "maxItems": 20
+                  },
+                  "logisticsChatRecordAttachments": {
+                    "type": "array",
+                    "maxItems": 20
+                  }
+                }
+              },
+              "otherAttachments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "fileName": {
+                      "type": "string"
+                    },
+                    "fileKey": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "maxItems": 50
+              },
+              "attachmentDescription": {
+                "type": "string"
+              },
+              "orderedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "merchant": {
+                "type": "object",
+                "properties": {
+                  "merchantId": {
+                    "type": "string"
+                  },
+                  "merchantMCC": {
+                    "type": "string"
+                  },
+                  "merchantName": {
+                    "type": "string"
+                  },
+                  "store": {
+                    "type": "object"
+                  },
+                  "storeShopUrl": {
+                    "type": "string",
+                    "maxLength": 512
+                  },
+                  "referenceStoreId": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "storeName": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "storeMCC": {
+                    "type": "string"
+                  },
+                  "storeDisplayName": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "storeAddress": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+                  }
+                }
+              },
+              "seller": {
+                "type": "object",
+                "properties": {
+                  "accountId": {
+                    "type": "string"
+                  },
+                  "referenceAccountId": {
+                    "type": "string"
+                  },
+                  "customerType": {
+                    "type": "string"
+                  },
+                  "customerCompanyName": {
+                    "type": "string"
+                  },
+                  "customerName": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+                  },
+                  "customerEmail": {
+                    "type": "string"
+                  },
+                  "nationality": {
+                    "type": "string"
+                  }
+                }
+              },
+              "buyer": {
+                "type": "object",
+                "properties": {
+                  "referenceBuyerId": {
+                    "type": "string"
+                  },
+                  "buyerName": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+                  },
+                  "buyerEmail": {
+                    "type": "string"
+                  },
+                  "buyerPhone": {
+                    "type": "string"
+                  },
+                  "buyerRegion": {
+                    "type": "string"
+                  }
+                }
+              },
+              "subPlatform": {
+                "type": "string"
+              },
+              "officialBizNo": {
+                "type": "string"
+              },
+              "purposeCode": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "referenceOrderNo",
+              "paidAt",
+              "orderDirection",
+              "tradeCategory",
+              "transAmount",
+              "tradeAmount",
+              "goods"
+            ]
+          }
+        },
+        "additionalInfo": {
+          "type": "object"
+        },
+        "platform": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "batchRequestId",
+        "sceneCode",
+        "quotaAccumulationMethod",
+        "tradeOrders"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "batchRequestId": {
+              "type": "string"
+            },
+            "sceneCode": {
+              "const": "B2B_FUNDS_ASSOCIATION"
+            },
+            "subSceneCode": {
+              "type": "string",
+              "enum": [
+                "9710",
+                "9810",
+                "9610",
+                "0110",
+                "1039"
+              ]
+            },
+            "quotaAccumulationMethod": {
+              "type": "string"
+            },
+            "quotaAccumulationId": {
+              "type": "string",
+              "enum": [
+                "DEPOSIT_ID"
+              ]
+            },
+            "tradeOrders": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "referenceOrderNo": {
+                    "type": "string"
+                  },
+                  "paidAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "orderDirection": {
+                    "type": "string",
+                    "enum": [
+                      "CREDIT"
+                    ]
+                  },
+                  "tradeCategory": {
+                    "type": "string",
+                    "enum": [
+                      "GOODS"
+                    ]
+                  },
+                  "usedForExchange": {
+                    "type": "boolean"
+                  },
+                  "transAmount": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                  },
+                  "tradeAmount": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                  },
+                  "goods": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "goodsName": {
+                          "type": "string"
+                        },
+                        "referenceGoodsId": {
+                          "type": "string"
+                        },
+                        "goodsCnName": {
+                          "type": "string"
+                        },
+                        "goodsUnit": {
+                          "type": "string"
+                        },
+                        "goodsQuantity": {
+                          "type": "integer"
+                        },
+                        "storeUrl": {
+                          "type": "string"
+                        },
+                        "goodsUnitAmount": {
+                          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                        },
+                        "goodsCategory": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "maxItems": 200
+                  },
+                  "bizContractInfo": {
+                    "type": "object",
+                    "properties": {
+                      "buyerEnName": {
+                        "type": "string"
+                      },
+                      "tradeRegion": {
+                        "type": "string"
+                      },
+                      "deliverRegion": {
+                        "type": "string"
+                      },
+                      "contracts": {
+                        "type": "array",
+                        "maxItems": 3
+                      },
+                      "fileName": {
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      "fileKey": {
+                        "type": "string",
+                        "maxLength": 256
+                      }
+                    }
+                  },
+                  "logisticsMode": {
+                    "type": "string",
+                    "enum": [
+                      "DROPSHIPPING",
+                      "REGULAR_MODE"
+                    ]
+                  },
+                  "shipping": {
+                    "type": "object",
+                    "properties": {
+                      "shipped": {
+                        "type": "boolean"
+                      },
+                      "declared": {
+                        "type": "boolean"
+                      },
+                      "newBuyer": {
+                        "type": "boolean"
+                      },
+                      "tradeTerms": {
+                        "type": "string",
+                        "maxLength": 16,
+                        "enum": [
+                          "FOB",
+                          "CIF"
+                        ]
+                      },
+                      "expectedShippingDate": {
+                        "type": "string"
+                      },
+                      "wayBillInfos": {
+                        "type": "array",
+                        "maxItems": 50
+                      },
+                      "logisticsCompany": {
+                        "type": "object"
+                      },
+                      "providerKey": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "providerValue": {
+                        "type": "string",
+                        "maxLength": 128
+                      },
+                      "logisticsCompanyName": {
+                        "type": "string",
+                        "maxLength": 128
+                      },
+                      "shippingMethod": {
+                        "type": "string",
+                        "enum": [
+                          "RAILWAY",
+                          "AIR",
+                          "OCEAN",
+                          "EXPRESS"
+                        ]
+                      },
+                      "shippingOrderReferenceNo": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "shippingAddress": {
+                        "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+                      },
+                      "region": {
+                        "type": "string"
+                      },
+                      "state": {
+                        "type": "string"
+                      },
+                      "city": {
+                        "type": "string"
+                      },
+                      "address1": {
+                        "type": "string"
+                      },
+                      "address2": {
+                        "type": "string"
+                      },
+                      "zipCode": {
+                        "type": "string"
+                      },
+                      "shippingProofAttachments": {
+                        "type": "array",
+                        "maxItems": 20
+                      },
+                      "fileName": {
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      "fileKey": {
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      "declarationInfos": {
+                        "type": "array",
+                        "maxItems": 50
+                      },
+                      "declarationOrderReferenceNo": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "supervisionMethod": {
+                        "type": "string",
+                        "enum": [
+                          "GENERAL"
+                        ]
+                      },
+                      "customsDeclarationAttachments": {
+                        "type": "array",
+                        "maxItems": 20
+                      },
+                      "inquiryChatRecordAttachments": {
+                        "type": "array",
+                        "maxItems": 20
+                      },
+                      "logisticsChatRecordAttachments": {
+                        "type": "array",
+                        "maxItems": 20
+                      }
+                    }
+                  },
+                  "otherAttachments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "fileName": {
+                          "type": "string"
+                        },
+                        "fileKey": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "maxItems": 50
+                  },
+                  "attachmentDescription": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "referenceOrderNo",
+                  "paidAt",
+                  "orderDirection",
+                  "tradeCategory",
+                  "usedForExchange",
+                  "transAmount",
+                  "tradeAmount",
+                  "goods",
+                  "bizContractInfo"
+                ]
+              },
+              "maxItems": 100
+            },
+            "additionalInfo": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "sceneCode",
+            "batchRequestId",
+            "quotaAccumulationMethod",
+            "quotaAccumulationId",
+            "tradeOrders"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "batchRequestId": {
+              "type": "string"
+            },
+            "sceneCode": {
+              "const": "PAY_INTO_CHINA"
+            },
+            "subSceneCode": {
+              "type": "string",
+              "enum": [
+                "GOODS_TRADE",
+                "SOFTWARE_SERVICE",
+                "ADVERTISING_SERVICE"
+              ]
+            },
+            "quotaAccumulationMethod": {
+              "type": "string",
+              "enum": [
+                "USER_ID",
+                "GLOBAL_ACCOUNT",
+                "RECEIVING_ACCOUNT",
+                "BENEFICIARY_ID"
+              ]
+            },
+            "quotaAccumulationId": {
+              "type": "string"
+            },
+            "platform": {
+              "type": "string"
+            },
+            "tradeOrders": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "referenceOrderNo": {
+                    "type": "string"
+                  },
+                  "orderedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "paidAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "orderDirection": {
+                    "type": "string",
+                    "enum": [
+                      "CREDIT",
+                      "DEBIT"
+                    ]
+                  },
+                  "tradeCategory": {
+                    "type": "string",
+                    "enum": [
+                      "GOODS",
+                      "SERVICE"
+                    ]
+                  },
+                  "transAmount": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                  },
+                  "tradeAmount": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                  },
+                  "merchant": {
+                    "type": "object",
+                    "properties": {
+                      "merchantId": {
+                        "type": "string"
+                      },
+                      "merchantMCC": {
+                        "type": "string"
+                      },
+                      "merchantName": {
+                        "type": "string"
+                      },
+                      "store": {
+                        "type": "object"
+                      },
+                      "storeShopUrl": {
+                        "type": "string",
+                        "maxLength": 512
+                      },
+                      "referenceStoreId": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "storeName": {
+                        "type": "string",
+                        "maxLength": 128
+                      },
+                      "storeMCC": {
+                        "type": "string"
+                      },
+                      "storeDisplayName": {
+                        "type": "string",
+                        "maxLength": 128
+                      },
+                      "storeAddress": {
+                        "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+                      }
+                    }
+                  },
+                  "seller": {
+                    "type": "object",
+                    "properties": {
+                      "accountId": {
+                        "type": "string"
+                      },
+                      "referenceAccountId": {
+                        "type": "string"
+                      },
+                      "customerType": {
+                        "type": "string"
+                      },
+                      "customerCompanyName": {
+                        "type": "string"
+                      },
+                      "customerName": {
+                        "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+                      },
+                      "customerEmail": {
+                        "type": "string"
+                      },
+                      "nationality": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "buyer": {
+                    "type": "object",
+                    "properties": {
+                      "referenceBuyerId": {
+                        "type": "string"
+                      },
+                      "buyerName": {
+                        "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+                      },
+                      "buyerEmail": {
+                        "type": "string"
+                      },
+                      "buyerPhone": {
+                        "type": "string"
+                      },
+                      "buyerRegion": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "goods": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "goodsName": {
+                          "type": "string"
+                        },
+                        "referenceGoodsId": {
+                          "type": "string"
+                        },
+                        "goodsQuantity": {
+                          "type": "integer"
+                        },
+                        "goodsCategory": {
+                          "type": "string"
+                        },
+                        "departureCity": {
+                          "type": "string"
+                        },
+                        "arrivalCity": {
+                          "type": "string"
+                        },
+                        "pnrNo": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "maxItems": 200
+                  },
+                  "shipping": {
+                    "type": "object",
+                    "properties": {
+                      "wayBillInfos": {
+                        "type": "array",
+                        "maxItems": 50
+                      },
+                      "logisticsCompanyName": {
+                        "type": "string",
+                        "maxLength": 128
+                      },
+                      "shippingOrderReferenceNo": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "shippingAddress": {
+                        "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+                      },
+                      "region": {
+                        "type": "string"
+                      },
+                      "state": {
+                        "type": "string"
+                      },
+                      "city": {
+                        "type": "string"
+                      },
+                      "address1": {
+                        "type": "string"
+                      },
+                      "address2": {
+                        "type": "string"
+                      },
+                      "zipCode": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "subPlatform": {
+                    "type": "string"
+                  },
+                  "officialBizNo": {
+                    "type": "string"
+                  },
+                  "purposeCode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "referenceOrderNo",
+                  "orderedAt",
+                  "paidAt",
+                  "orderDirection",
+                  "tradeCategory",
+                  "transAmount",
+                  "tradeAmount",
+                  "merchant",
+                  "seller",
+                  "buyer",
+                  "goods"
+                ]
+              },
+              "maxItems": 100
+            }
+          },
+          "required": [
+            "sceneCode",
+            "batchRequestId",
+            "quotaAccumulationMethod",
+            "quotaAccumulationId",
+            "platform",
+            "tradeOrders"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "batchRequestId": {
+              "type": "string"
+            },
+            "sceneCode": {
+              "const": "B2B_SUPPLIER_ASSOCIATION"
+            },
+            "subSceneCode": {
+              "type": "string",
+              "enum": [
+                "9710",
+                "9810",
+                "9610",
+                "1039"
+              ]
+            },
+            "quotaAccumulationMethod": {
+              "type": "string"
+            },
+            "quotaAccumulationId": {
+              "type": "string"
+            },
+            "tradeOrders": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "referenceOrderNo": {
+                    "type": "string"
+                  },
+                  "paidAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "orderDirection": {
+                    "type": "string",
+                    "enum": [
+                      "CREDIT"
+                    ]
+                  },
+                  "tradeCategory": {
+                    "type": "string",
+                    "enum": [
+                      "GOODS"
+                    ]
+                  },
+                  "usedForExchange": {
+                    "type": "boolean"
+                  },
+                  "transAmount": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                  },
+                  "tradeAmount": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                  },
+                  "goods": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "goodsName": {
+                          "type": "string"
+                        },
+                        "referenceGoodsId": {
+                          "type": "string"
+                        },
+                        "goodsCnName": {
+                          "type": "string"
+                        },
+                        "goodsUnit": {
+                          "type": "string"
+                        },
+                        "goodsQuantity": {
+                          "type": "integer"
+                        },
+                        "storeUrl": {
+                          "type": "string"
+                        },
+                        "goodsUnitAmount": {
+                          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                        },
+                        "goodsCategory": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "maxItems": 200
+                  },
+                  "bizContractInfo": {
+                    "type": "object",
+                    "properties": {
+                      "buyerEnName": {
+                        "type": "string"
+                      },
+                      "tradeRegion": {
+                        "type": "string"
+                      },
+                      "deliverRegion": {
+                        "type": "string"
+                      },
+                      "contracts": {
+                        "type": "array",
+                        "maxItems": 3
+                      },
+                      "fileName": {
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      "fileKey": {
+                        "type": "string",
+                        "maxLength": 256
+                      }
+                    }
+                  },
+                  "logisticsMode": {
+                    "type": "string",
+                    "enum": [
+                      "DROPSHIPPING",
+                      "REGULAR_MODE"
+                    ]
+                  },
+                  "shipping": {
+                    "type": "object",
+                    "properties": {
+                      "shipped": {
+                        "type": "boolean"
+                      },
+                      "declared": {
+                        "type": "boolean"
+                      },
+                      "newBuyer": {
+                        "type": "boolean"
+                      },
+                      "tradeTerms": {
+                        "type": "string",
+                        "maxLength": 16,
+                        "enum": [
+                          "FOB",
+                          "CIF"
+                        ]
+                      },
+                      "expectedShippingDate": {
+                        "type": "string"
+                      },
+                      "wayBillInfos": {
+                        "type": "array",
+                        "maxItems": 50
+                      },
+                      "logisticsCompany": {
+                        "type": "object"
+                      },
+                      "providerKey": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "providerValue": {
+                        "type": "string",
+                        "maxLength": 128
+                      },
+                      "logisticsCompanyName": {
+                        "type": "string",
+                        "maxLength": 128
+                      },
+                      "shippingMethod": {
+                        "type": "string",
+                        "enum": [
+                          "RAILWAY",
+                          "AIR",
+                          "OCEAN",
+                          "EXPRESS"
+                        ]
+                      },
+                      "shippingOrderReferenceNo": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "shippingAddress": {
+                        "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+                      },
+                      "region": {
+                        "type": "string"
+                      },
+                      "state": {
+                        "type": "string"
+                      },
+                      "city": {
+                        "type": "string"
+                      },
+                      "address1": {
+                        "type": "string"
+                      },
+                      "address2": {
+                        "type": "string"
+                      },
+                      "zipCode": {
+                        "type": "string"
+                      },
+                      "shippingProofAttachments": {
+                        "type": "array",
+                        "maxItems": 20
+                      },
+                      "fileName": {
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      "fileKey": {
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      "declarationInfos": {
+                        "type": "array",
+                        "maxItems": 50
+                      },
+                      "declarationOrderReferenceNo": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "supervisionMethod": {
+                        "type": "string",
+                        "enum": [
+                          "GENERAL"
+                        ]
+                      },
+                      "customsDeclarationAttachments": {
+                        "type": "array",
+                        "maxItems": 20
+                      },
+                      "inquiryChatRecordAttachments": {
+                        "type": "array",
+                        "maxItems": 20
+                      },
+                      "logisticsChatRecordAttachments": {
+                        "type": "array",
+                        "maxItems": 20
+                      }
+                    }
+                  },
+                  "otherAttachments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "fileName": {
+                          "type": "string"
+                        },
+                        "fileKey": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "maxItems": 50
+                  },
+                  "attachmentDescription": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "referenceOrderNo",
+                  "paidAt",
+                  "orderDirection",
+                  "tradeCategory",
+                  "usedForExchange",
+                  "transAmount",
+                  "tradeAmount",
+                  "goods",
+                  "bizContractInfo"
+                ]
+              },
+              "maxItems": 100
+            },
+            "additionalInfo": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "sceneCode",
+            "batchRequestId",
+            "quotaAccumulationMethod",
+            "tradeOrders"
+          ]
+        }
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "id": {
+          "type": "string"
+        },
+        "batchRequestId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "tradeOrders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "referenceOrderNo": {
+                "type": "string"
+              },
+              "orderStatus": {
+                "type": "string"
+              },
+              "statusMessage": {
+                "type": "string"
+              },
+              "failureCode": {
+                "type": "string"
+              },
+              "failureMessage": {
+                "type": "string"
+              },
+              "tradeAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "transAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "remainingAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "orderDirection": {
+                "type": "string",
+                "enum": [
+                  "CREDIT",
+                  "DEBIT"
+                ]
+              }
+            }
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

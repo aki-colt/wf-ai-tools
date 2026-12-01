@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Query Beneficiary Template",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/query_beneficiary_template.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "region": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "accountType": {
+          "type": "string",
+          "enum": [
+            "BANK_ACCOUNT",
+            "DIGITAL_WALLET"
+          ]
+        },
+        "entityType": {
+          "type": "string",
+          "enum": [
+            "COMPANY",
+            "PERSONAL"
+          ]
+        },
+        "relationType": {
+          "type": "string",
+          "enum": [
+            "SAME_NAME",
+            "THIRD_PARTY",
+            "RELATED_MERCHANT"
+          ]
+        },
+        "paymentType": {
+          "type": "string",
+          "enum": [
+            "LOCAL",
+            "CROSS"
+          ]
+        },
+        "walletBrandName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "region",
+        "currency",
+        "accountType",
+        "entityType",
+        "relationType"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "templates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "fieldName": {
+                      "type": "string"
+                    },
+                    "required": {
+                      "type": "string"
+                    },
+                    "fieldDescription": {
+                      "type": "string"
+                    },
+                    "restrictionType": {
+                      "type": "string",
+                      "enum": [
+                        "PATTERN_RESTRICTION",
+                        "OPTIONS_RESTRICTION"
+                      ]
+                    },
+                    "restrictionMsg": {
+                      "type": "string"
+                    },
+                    "restrictionRegex": {
+                      "type": "string"
+                    },
+                    "restrictionOptions": {
+                      "type": "array"
+                    },
+                    "optionName": {
+                      "type": "string"
+                    },
+                    "optionValue": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "walletBrandName": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

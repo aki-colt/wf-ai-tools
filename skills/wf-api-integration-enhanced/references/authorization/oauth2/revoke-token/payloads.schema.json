@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Revoke a Token",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/revoke_a_token.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "maxLength": 512
+        }
+      },
+      "required": [
+        "token"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

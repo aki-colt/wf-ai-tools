@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inquiryTransfer 接口接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/inquiry_transfer and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "transferRequestId": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "transferRequestId"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        },
+        "transferRequestId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "transferId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "businessSceneCode": {
+          "type": "string"
+        },
+        "transferResult": {
+          "type": "object"
+        },
+        "transferFinishTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "transferFromDetail": {
+          "type": "object"
+        },
+        "transferToDetail": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "result",
+        "transferRequestId",
+        "transferId",
+        "businessSceneCode",
+        "transferResult",
+        "transferFromDetail",
+        "transferToDetail"
+      ]
+    }
+  }
+}

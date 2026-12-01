@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Update a Card",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/update_a_card.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "FROZEN",
+            "CANCELLED",
+            "ACTIVE"
+          ]
+        },
+        "cardNickName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "purpose": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "mobilePhone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "billingAddress": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+        },
+        "transactionLimits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$",
+                "const": "USD"
+              },
+              "limits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "interval": {
+                      "type": "string"
+                    },
+                    "rangeAmount": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "maxItems": 4
+              }
+            }
+          },
+          "maxItems": 5
+        },
+        "authorizationControl": {
+          "type": "object",
+          "properties": {
+            "cardActiveAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "cardCancelAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "allowedMerchantCategories": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "blockedMerchantCategories": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "allowedAuthTimes": {
+              "type": "integer"
+            },
+            "allowedCurrencies": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "metadata": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "requestId",
+        "id"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

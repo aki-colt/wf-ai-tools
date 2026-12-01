@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Close a Global Account",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/close_a_global_account.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "id": {
+          "type": "string"
+        },
+        "accountName": {
+          "type": "string"
+        },
+        "nickName": {
+          "type": "string"
+        },
+        "accountType": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "closeReason": {
+          "type": "string"
+        },
+        "failureReason": {
+          "type": "string"
+        },
+        "accountNumber": {
+          "type": "string"
+        },
+        "iban": {
+          "type": "string"
+        },
+        "swiftCode": {
+          "type": "string"
+        },
+        "institution": {
+          "type": "object",
+          "properties": {
+            "bankName": {
+              "type": "string"
+            },
+            "bankRegion": {
+              "type": "string"
+            },
+            "bankAddress": {
+              "type": "string"
+            },
+            "branchCode": {
+              "type": "string"
+            }
+          }
+        },
+        "requiredFeatures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "type": "string"
+              },
+              "paymentType": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "supportedFeatures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "paymentType": {
+                "type": "string"
+              },
+              "paymentNetwork": {
+                "type": "string"
+              },
+              "routingCodes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "maxItems": 10
+              }
+            }
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

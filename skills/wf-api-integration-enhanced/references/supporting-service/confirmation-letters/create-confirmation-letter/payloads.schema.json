@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Create a Confirmation Letter",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/create_a_confirmation_letter.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "confirmationLetterType": {
+          "type": "string",
+          "enum": [
+            "STATEMENT_DETAIL_LETTER",
+            "ACCOUNT_VERIFICATION_LETTER"
+          ]
+        },
+        "statementDetailLetterParams": {
+          "type": "object",
+          "properties": {
+            "statementId": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "electronicallySigned": {
+              "type": "boolean"
+            },
+            "language": {
+              "type": "string",
+              "maxLength": 10
+            }
+          },
+          "required": [
+            "statementId"
+          ]
+        },
+        "accountVerificationLetterParams": {
+          "type": "object",
+          "properties": {
+            "globalAccountId": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "globalAccountId"
+          ]
+        }
+      },
+      "required": [
+        "requestId",
+        "confirmationLetterType"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PROCESSING",
+            "SUCCESS",
+            "FAILED"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

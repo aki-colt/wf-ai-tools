@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inquiryBalance 接口接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/inquiry_balance and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "currencyList": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "balanceTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "budgetAccountId": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "balanceTypes"
+            ],
+            "properties": {
+              "balanceTypes": {
+                "contains": {
+                  "const": "BUDGET_BALANCE"
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "budgetAccountId"
+            ]
+          }
+        }
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        },
+        "responseId": {
+          "type": "string"
+        },
+        "accountBalances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "accountNo": {
+                "type": "string"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "balanceType": {
+                "type": "string"
+              },
+              "totalBalance": {
+                "type": "object"
+              },
+              "availableBalance": {
+                "type": "object"
+              },
+              "frozenBalance": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "result",
+        "responseId",
+        "accountBalances"
+      ]
+    }
+  }
+}

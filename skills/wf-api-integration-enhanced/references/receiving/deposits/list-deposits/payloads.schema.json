@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "List Deposits",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/list_deposits.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "status": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "fromCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "toCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cursor": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "accountId": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "sourceAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "amount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "refundedAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "feeAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "quote": {
+                "type": "object",
+                "properties": {
+                  "currencyPair": {
+                    "type": "string"
+                  },
+                  "clientRate": {
+                    "type": "number"
+                  }
+                }
+              },
+              "initiatingPaymentMethod": {
+                "type": "object",
+                "properties": {
+                  "paymentAccountType": {
+                    "type": "string",
+                    "enum": [
+                      "BANK_ACCOUNT",
+                      "DIGITAL_WALLET"
+                    ]
+                  },
+                  "bankDetails": {
+                    "type": "object"
+                  },
+                  "accountHolderName": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+                  },
+                  "accountNumber": {
+                    "type": "string"
+                  },
+                  "bankBIC": {
+                    "type": "string"
+                  },
+                  "bankName": {
+                    "type": "string"
+                  },
+                  "walletDetails": {
+                    "type": "object"
+                  },
+                  "walletBrandName": {
+                    "type": "string"
+                  }
+                }
+              },
+              "receiveMethod": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "VA",
+                      "RA"
+                    ]
+                  },
+                  "accountNumber": {
+                    "type": "string"
+                  }
+                }
+              },
+              "reference": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "succeededAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "refundedAllAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        "nextCursor": {
+          "type": "string"
+        },
+        "prevCursor": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

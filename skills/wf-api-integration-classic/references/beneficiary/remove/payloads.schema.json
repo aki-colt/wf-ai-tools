@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "removeBeneficiary 接口接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/remove_beneficiary and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "removeBeneficiaryRequestId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "beneficiaryToken": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "accessToken": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "removeBeneficiaryRequestId",
+        "beneficiaryToken"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        },
+        "beneficiaryToken": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "result",
+        "beneficiaryToken"
+      ]
+    }
+  }
+}

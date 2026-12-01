@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "List Connected Accounts",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/list_connected_accounts.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "cursor": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "fromCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "toCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "limit"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "referenceAccountId": {
+                "type": "string"
+              },
+              "registrationLegalName": {
+                "type": "string"
+              },
+              "registrationRegion": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "accountId": {
+                "type": "string"
+              },
+              "legalEntityInfo": {
+                "type": "object",
+                "properties": {
+                  "legalEntityType": {
+                    "type": "string"
+                  },
+                  "company": {
+                    "type": "object"
+                  },
+                  "legalName": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "registrationType": {
+                    "type": "string"
+                  },
+                  "registrationNo": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "certificates": {
+                    "type": "array"
+                  },
+                  "certificateType": {
+                    "type": "string"
+                  },
+                  "certificateNo": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "files": {
+                    "type": "array",
+                    "maxItems": 10
+                  },
+                  "holderName": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "effectivePeriodType": {
+                    "type": "string"
+                  },
+                  "effectiveDate": {
+                    "type": "string"
+                  },
+                  "expireDate": {
+                    "type": "string"
+                  },
+                  "certificateAuthority": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "attachments": {
+                    "type": "array"
+                  },
+                  "attachmentType": {
+                    "type": "string"
+                  },
+                  "attachmentKey": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "attachmentName": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "taxNo": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "vatNo": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "registrationDate": {
+                    "type": "string"
+                  },
+                  "companyType": {
+                    "type": "string"
+                  },
+                  "enterpriseType": {
+                    "type": "string"
+                  },
+                  "stockCode": {
+                    "type": "string",
+                    "maxLength": 32
+                  },
+                  "stockMarket": {
+                    "type": "string"
+                  },
+                  "staffNumber": {
+                    "type": "integer"
+                  },
+                  "wealthSources": {
+                    "type": "array"
+                  },
+                  "additionalInfo": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "individual": {
+                    "type": "object"
+                  },
+                  "gender": {
+                    "type": "string"
+                  },
+                  "nationality": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
+                  },
+                  "birthDate": {
+                    "type": "string"
+                  },
+                  "department": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "position": {
+                    "type": "string",
+                    "maxLength": 32
+                  },
+                  "businessProfile": {
+                    "type": "object"
+                  },
+                  "businessName": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "englishBusinessName": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "industryType": {
+                    "type": "string",
+                    "maxLength": 32
+                  },
+                  "merchantCategoryCode": {
+                    "type": "string",
+                    "maxLength": 8
+                  },
+                  "brand": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "logo": {
+                    "type": "string",
+                    "maxLength": 512
+                  },
+                  "operatingRegions": {
+                    "type": "array"
+                  },
+                  "goodsOrServices": {
+                    "type": "array"
+                  },
+                  "websites": {
+                    "type": "array",
+                    "maxItems": 10
+                  },
+                  "stores": {
+                    "type": "array",
+                    "maxItems": 10
+                  },
+                  "referenceStoreId": {
+                    "type": "string"
+                  },
+                  "storeName": {
+                    "type": "string"
+                  },
+                  "storeDisplayName": {
+                    "type": "string"
+                  },
+                  "fundsSources": {
+                    "type": "array",
+                    "maxItems": 10
+                  },
+                  "fundsDestinations": {
+                    "type": "array",
+                    "maxItems": 10
+                  },
+                  "usEcBusinessType": {
+                    "type": "string"
+                  },
+                  "webSiteReady": {
+                    "type": "boolean"
+                  },
+                  "ECBusinessWebsites": {
+                    "type": "array"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "relatedParties": {
+                    "type": "array"
+                  },
+                  "relationship": {
+                    "type": "string"
+                  },
+                  "shareHoldingRatio": {
+                    "type": "string",
+                    "maxLength": 32
+                  }
+                }
+              },
+              "contact": {
+                "type": "object",
+                "properties": {
+                  "contactEmail": {
+                    "type": "string"
+                  },
+                  "contactPhone": {
+                    "type": "string"
+                  }
+                }
+              },
+              "agreements": {
+                "type": "object",
+                "properties": {
+                  "agreedToTermsAndConditions": {
+                    "type": "boolean"
+                  },
+                  "agreedToDataUsage": {
+                    "type": "boolean"
+                  },
+                  "agreedTo2C2PAnd2C2PPlusTermsAndConditions": {
+                    "type": "boolean"
+                  },
+                  "accessType": {
+                    "type": "string"
+                  },
+                  "accessScope": {
+                    "type": "string"
+                  }
+                }
+              },
+              "reasonCode": {
+                "type": "string"
+              },
+              "auditDetails": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "auditKey": {
+                      "type": "string"
+                    },
+                    "auditReason": {
+                      "type": "string"
+                    },
+                    "auditKeyType": {
+                      "type": "string"
+                    },
+                    "profileInfo": {
+                      "type": "object"
+                    },
+                    "profileType": {
+                      "type": "string"
+                    },
+                    "profileName": {
+                      "type": "string"
+                    },
+                    "certificateNo": {
+                      "type": "string"
+                    },
+                    "memo": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "maxItems": 50
+              }
+            }
+          },
+          "maxItems": 20
+        },
+        "nextCursor": {
+          "type": "string"
+        },
+        "prevCursor": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

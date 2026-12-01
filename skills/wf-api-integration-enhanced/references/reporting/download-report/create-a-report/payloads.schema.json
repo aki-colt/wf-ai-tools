@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Create a Report",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/create_a_report.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "reportType": {
+          "type": "string",
+          "enum": [
+            "ACCOUNT_STATEMENTS_REPORT"
+          ]
+        },
+        "fileFormat": {
+          "type": "string",
+          "enum": [
+            "CSV",
+            "XLSX",
+            "PDF"
+          ]
+        },
+        "language": {
+          "type": "string"
+        },
+        "fromDate": {
+          "type": "string"
+        },
+        "toDate": {
+          "type": "string"
+        },
+        "currencies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          }
+        },
+        "transactionTypes": {
+          "type": "array"
+        },
+        "balanceTypes": {
+          "type": "array"
+        },
+        "budgetAccountIds": {
+          "type": "array"
+        },
+        "needEsign": {
+          "type": "boolean"
+        },
+        "pdfFields": {
+          "type": "array"
+        },
+        "fileName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "requestId",
+        "reportType",
+        "fileFormat"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PROCESSING",
+            "SUCCESS",
+            "FAILED"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

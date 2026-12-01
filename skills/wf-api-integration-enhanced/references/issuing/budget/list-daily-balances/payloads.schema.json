@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "List Daily Balances",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/list_daily_balances.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "startDate": {
+          "type": "string"
+        },
+        "endDate": {
+          "type": "string"
+        },
+        "budgetId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "currencies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10
+        },
+        "cursor": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "startDate",
+        "endDate"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "dailyBalances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "budgetId": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "date": {
+                "type": "string"
+              },
+              "endOfDayBalance": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "dailyFundInAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "dailyFundOutAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              }
+            }
+          }
+        },
+        "nextCursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prevCursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

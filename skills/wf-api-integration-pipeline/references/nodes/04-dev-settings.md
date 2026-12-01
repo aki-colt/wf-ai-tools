@@ -79,6 +79,8 @@ git -C "<工程目录>" status --porcelain                # ③ 未提交变更
 
 进入前自检：已真实执行 ①②③ 检测；已向客户确认 Git 决策并执行了对应操作（或客户明确选择不用 Git）。任一项不满足就回到第 3 步补齐。
 
-读取工程的构建与配置文件（如 `pom.xml`、`build.gradle`、`package.json`、`go.mod`、`requirements.txt` / `pyproject.toml`、`composer.json`），输出 Markdown 环境报告：开发语言与版本、构建工具、框架、关键依赖、包结构 / 目录结构、配置方式（如 `application.yml`、`.env`），以及 Git 使用情况（分支或「未使用 Git」）。
+查看目标模块的源码、构建清单与配置方式（如 `pom.xml`、`build.gradle`、`package.json`、`go.mod`、`requirements.txt` / `pyproject.toml`、`composer.json`）。优先使用客户指定的语言，否则沿用实际负责外部调用的模块所用的语言。多个模块同样合适或无法从工程判断时，请客户选择目标模块或语言。
+
+输出 Markdown 环境报告，记录开发语言与版本、构建工具、框架、关键依赖、包结构或目录结构、配置方式以及 Git 使用情况。
 
 报告输出后本节点 `DONE`：写入 `integration.mode="code"`、`projectDir`、`git`、`environment`，告知「接下来进入系分设计，再由编码节点完成集成」，询问是否继续。

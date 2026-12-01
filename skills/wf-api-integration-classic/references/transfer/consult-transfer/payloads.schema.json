@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "consultTransfer 接口接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/consult_transfer and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "transferFromDetail": {
+          "type": "object",
+          "properties": {
+            "transferFromAmount": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "currency"
+              ]
+            }
+          },
+          "required": [
+            "transferFromAmount"
+          ]
+        },
+        "transferToDetail": {
+          "type": "object",
+          "properties": {
+            "transferToAmount": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "currency"
+              ]
+            }
+          },
+          "required": [
+            "transferToAmount"
+          ]
+        }
+      },
+      "required": [
+        "transferFromDetail",
+        "transferToDetail"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        },
+        "transferFromDetail": {
+          "type": "object"
+        },
+        "transferToDetail": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "result",
+        "transferFromDetail",
+        "transferToDetail"
+      ]
+    }
+  }
+}

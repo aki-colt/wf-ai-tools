@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inquiryAvailableQuota 接口使用指南",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/inquiry_available_quota and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "quotaAccumulationMethod": {
+          "type": "string"
+        },
+        "quotaAccumulationId": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "tradeType": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "quotaAccumulationMethod",
+        "quotaAccumulationId",
+        "currency"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        },
+        "quotaAccumulationMethod": {
+          "type": "string"
+        },
+        "quotaAccumulationId": {
+          "type": "string"
+        },
+        "availableQuota": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "tradeType": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "result",
+        "quotaAccumulationMethod",
+        "quotaAccumulationId",
+        "availableQuota"
+      ]
+    }
+  }
+}

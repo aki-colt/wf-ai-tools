@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "submitTradeOrder 接口接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/submit_trade_order and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "sceneCode": {
+          "type": "string"
+        },
+        "quotaAccumulationMethod": {
+          "type": "string"
+        },
+        "quotaAccumulationId": {
+          "type": "string"
+        },
+        "tradeOrders": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "notifyUrl": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "extendInfo": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "requestId",
+        "sceneCode",
+        "quotaAccumulationMethod",
+        "quotaAccumulationId",
+        "tradeOrders"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "tradeOrderResult": {
+          "type": "object"
+        },
+        "acceptOrderId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

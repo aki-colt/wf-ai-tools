@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Query Rates",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/query_rates.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "rateConditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sellAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "buyAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              }
+            }
+          }
+        },
+        "settlementDate": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "rateConditions"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "settlementDate": {
+          "type": "string"
+        },
+        "rateDetails": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sellAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "buyAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "clientRate": {
+                "type": "number"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

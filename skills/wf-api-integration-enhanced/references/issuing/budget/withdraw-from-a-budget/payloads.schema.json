@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Withdraw from a Budget",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/withdraw_from_a_budget.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "amount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        }
+      },
+      "required": [
+        "requestId",
+        "id",
+        "amount"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "amount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

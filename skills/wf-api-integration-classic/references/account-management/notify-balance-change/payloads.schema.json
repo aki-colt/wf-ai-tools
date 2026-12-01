@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "notifyBalanceChange 接口接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/notify_balance_change and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "notifySequence": {
+          "type": "integer"
+        },
+        "balanceChangeLogs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "balanceChangeTime": {
+                "type": "string"
+              },
+              "accountNo": {
+                "type": "string",
+                "maxLength": 32
+              },
+              "balanceType": {
+                "type": "string"
+              },
+              "accountingBizNo": {
+                "type": "string"
+              },
+              "transactionAmount": {
+                "type": "object",
+                "properties": {
+                  "currency": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "accountBalance": {
+                "type": "object",
+                "properties": {
+                  "currency": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "transactionType": {
+                "type": "string"
+              },
+              "transactionId": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "extTransactionId": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "beneficiaryName": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "beneficiaryAccountNo": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "remarks": {
+                "type": "string",
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "balanceChangeTime",
+              "accountNo",
+              "accountingBizNo",
+              "transactionAmount",
+              "accountBalance",
+              "transactionType"
+            ]
+          }
+        }
+      },
+      "required": [
+        "notifySequence",
+        "balanceChangeLogs"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "object",
+          "properties": {
+            "resultCode": {
+              "type": "string"
+            },
+            "resultStatus": {
+              "type": "string"
+            },
+            "resultMessage": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

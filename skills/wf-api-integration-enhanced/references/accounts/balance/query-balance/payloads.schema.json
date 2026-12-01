@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Query Account Balance",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/query_account_balance.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "currencies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          }
+        },
+        "balanceTypes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "NORMAL_BALANCE",
+              "SAME_NAME_TOP_UP_BALANCE",
+              "BUDGET_BALANCE",
+              "OVERFLOW_BALANCE"
+            ]
+          }
+        },
+        "budgetAccountId": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "balanceTypes"
+            ],
+            "properties": {
+              "balanceTypes": {
+                "contains": {
+                  "const": "BUDGET_BALANCE"
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "budgetAccountId"
+            ]
+          }
+        }
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "balances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "balanceType": {
+                "type": "string"
+              },
+              "availableAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "frozenAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              }
+            }
+          },
+          "maxItems": 500
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

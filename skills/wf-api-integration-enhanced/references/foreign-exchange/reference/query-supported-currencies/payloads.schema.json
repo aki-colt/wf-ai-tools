@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Query Supported Currencies",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/query_supported_currencies.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "dealType": {
+          "type": "string",
+          "enum": [
+            "SPOT",
+            "UNFUNDED_SPOT",
+            "FORWARD"
+          ]
+        }
+      },
+      "required": [
+        "dealType"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "currencyPairs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sellCurrency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "buyCurrency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

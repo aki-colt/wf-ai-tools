@@ -1,7 +1,7 @@
 {
   "name": "wf-ai-tools",
   "version": "0.1.0",
-  "description": "WorldFirst API integration skills and TypeScript client for Node.js.",
+  "description": "WorldFirst API integration skills with JSON Schema and an RSA signing example.",
   "type": "module",
   "license": "MIT-0",
   "repository": {
@@ -15,16 +15,10 @@
   "bin": {
     "worldfirst-skills": "./dist/cli.js"
   },
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    }
-  },
-  "files": ["dist/**/*.js", "dist/**/*.d.ts", "skills", "LEGAL.md", "README_zh.md", "resources/logos"],
+  "files": ["dist/cli.js", "dist/skills/*.js", "skills", "examples/rsa.ts", "LEGAL.md", "README_zh.md", "resources/logos"],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && tsc -p test/tsconfig.json && node --test test/api.test.ts test/skills.test.ts",
+    "test": "npm run build && tsc -p test/tsconfig.json && node --test test/rsa.test.ts test/skills.test.ts",
     "prepack": "npm run --silent build"
   },
   "publishConfig": {

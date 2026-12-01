@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Query a Settlement",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/query_a_settlement.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "id": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "sellAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "buyAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "quote": {
+          "type": "object",
+          "properties": {
+            "quoteId": {
+              "type": "string"
+            },
+            "currencyPair": {
+              "type": "string"
+            },
+            "clientRate": {
+              "type": "number"
+            },
+            "effectiveAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "expiresAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "dealId": {
+          "type": "string"
+        },
+        "settlementDate": {
+          "type": "string"
+        },
+        "beneficiary": {
+          "type": "object",
+          "properties": {
+            "beneficiaryId": {
+              "type": "string"
+            },
+            "accountType": {
+              "type": "string"
+            }
+          }
+        },
+        "reference": {
+          "type": "string"
+        },
+        "memo": {
+          "type": "string"
+        },
+        "feeAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "status": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "settledAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "failedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "failureCode": {
+          "type": "string"
+        },
+        "failureMessage": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

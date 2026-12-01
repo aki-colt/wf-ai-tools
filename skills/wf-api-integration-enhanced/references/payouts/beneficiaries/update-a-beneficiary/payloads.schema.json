@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Update a Beneficiary",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/update_a_beneficiary.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "nickname": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "region": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "bankDetails": {
+          "type": "object",
+          "properties": {
+            "accountHolderName": {
+              "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+            },
+            "iban": {
+              "type": "string"
+            },
+            "bankBIC": {
+              "type": "string"
+            },
+            "routingNumber": {
+              "type": "string"
+            },
+            "bankState": {
+              "type": "string"
+            },
+            "bankCity": {
+              "type": "string"
+            },
+            "bankAddress": {
+              "type": "string",
+              "maxLength": 1024
+            }
+          }
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "id": {
+          "type": "string"
+        },
+        "referenceBeneficiaryId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "accountType": {
+          "type": "string"
+        },
+        "entityType": {
+          "type": "string"
+        },
+        "relationType": {
+          "type": "string"
+        },
+        "classificationCode": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "paymentType": {
+          "type": "string"
+        },
+        "nickname": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "bankDetails": {
+          "type": "object",
+          "properties": {
+            "accountHolderName": {
+              "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+            },
+            "accountNumber": {
+              "type": "string"
+            },
+            "iban": {
+              "type": "string"
+            },
+            "bankBIC": {
+              "type": "string"
+            },
+            "routingNumber": {
+              "type": "string"
+            },
+            "bankName": {
+              "type": "string"
+            },
+            "bankLocalName": {
+              "type": "string"
+            },
+            "branchBankName": {
+              "type": "string"
+            },
+            "bankBranchCode": {
+              "type": "string"
+            },
+            "bankAccountLocalName": {
+              "type": "string"
+            },
+            "bankAddress": {
+              "type": "string"
+            },
+            "beneficiaryDepositType": {
+              "type": "string",
+              "enum": [
+                "CC",
+                "CP"
+              ]
+            },
+            "cardClientCode": {
+              "type": "string",
+              "enum": [
+                "PASSPORT",
+                "ID_CARD",
+                "DRIVING_LICENSE"
+              ]
+            },
+            "cardClientId": {
+              "type": "string"
+            },
+            "beneficiaryTIN": {
+              "type": "string"
+            },
+            "beneficiaryAccountNumberType": {
+              "type": "string"
+            },
+            "beneficiaryRegion": {
+              "type": "string"
+            },
+            "certificateNo": {
+              "type": "string"
+            },
+            "beneficiaryLocalAddress": {
+              "type": "string"
+            },
+            "cardHolderBirthDate": {
+              "type": "string"
+            },
+            "cardResidential": {
+              "type": "string"
+            },
+            "beneficiaryState": {
+              "type": "string"
+            },
+            "beneficiaryPostalCode": {
+              "type": "string"
+            },
+            "bankCity": {
+              "type": "string"
+            }
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

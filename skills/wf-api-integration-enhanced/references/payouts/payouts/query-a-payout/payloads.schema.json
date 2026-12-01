@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Query a Payout",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/query_a_payout.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "failureCode": {
+          "type": "string"
+        },
+        "failureMessage": {
+          "type": "string"
+        },
+        "businessSceneCode": {
+          "type": "string"
+        },
+        "purposeCode": {
+          "type": "string"
+        },
+        "sourceAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "payoutAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "transferQuote": {
+          "type": "object",
+          "properties": {
+            "quoteId": {
+              "type": "string"
+            },
+            "currencyPair": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}/[A-Z]{3}$"
+            },
+            "clientRate": {
+              "type": "number"
+            },
+            "effectiveAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "expiresAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "payer": {
+          "type": "object",
+          "properties": {
+            "balanceType": {
+              "type": "string"
+            },
+            "accountNumber": {
+              "type": "string"
+            },
+            "region": {
+              "type": "string"
+            },
+            "phone": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            },
+            "name": {
+              "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+            },
+            "address": {
+              "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+            }
+          }
+        },
+        "beneficiary": {
+          "type": "object",
+          "properties": {
+            "referenceBeneficiaryId": {
+              "type": "string"
+            },
+            "region": {
+              "type": "string"
+            },
+            "phone": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            },
+            "city": {
+              "type": "string"
+            },
+            "address": {
+              "type": "string"
+            },
+            "accountType": {
+              "type": "string"
+            },
+            "entityType": {
+              "type": "string"
+            },
+            "relationType": {
+              "type": "string"
+            },
+            "beneficiaryId": {
+              "type": "string"
+            },
+            "bankDetails": {
+              "type": "object",
+              "properties": {
+                "accountNumber": {
+                  "type": "string"
+                },
+                "iban": {
+                  "type": "string"
+                },
+                "bankBIC": {
+                  "type": "string"
+                },
+                "routingNumber": {
+                  "type": "string"
+                },
+                "bankName": {
+                  "type": "string"
+                },
+                "bankLocalName": {
+                  "type": "string"
+                },
+                "branchBankName": {
+                  "type": "string"
+                },
+                "bankBranchCode": {
+                  "type": "string"
+                },
+                "bankAccountLocalName": {
+                  "type": "string"
+                },
+                "bankAddress": {
+                  "type": "string"
+                },
+                "beneficiaryDepositType": {
+                  "type": "string"
+                },
+                "cardClientCode": {
+                  "type": "string"
+                },
+                "cardClientId": {
+                  "type": "string"
+                },
+                "beneficiaryTIN": {
+                  "type": "string"
+                },
+                "beneficiaryAccountNumberType": {
+                  "type": "string"
+                }
+              }
+            },
+            "walletDetails": {
+              "type": "object",
+              "properties": {
+                "walletAccountType": {
+                  "type": "string"
+                },
+                "accountNumber": {
+                  "type": "string"
+                },
+                "walletBrandName": {
+                  "type": "string"
+                },
+                "iban": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "feeAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "feeItemList": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "feeItemType": {
+                "type": "string"
+              },
+              "feeItemAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              }
+            }
+          }
+        },
+        "originalFeeRate": {
+          "type": "string"
+        },
+        "feeRate": {
+          "type": "string"
+        },
+        "originalFeeAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "discountFeeAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "returnedAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "returnedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "promotionList": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "promotionName": {
+                "type": "string"
+              },
+              "promotionType": {
+                "type": "string",
+                "enum": [
+                  "FEE_DISCOUNT"
+                ]
+              },
+              "activeTime": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "expiredTime": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        "fvtPreference": {
+          "type": "string",
+          "enum": [
+            "NEED_FVT"
+          ]
+        },
+        "oboPreference": {
+          "type": "string",
+          "enum": [
+            "NEED_OBO",
+            "NO_OBO"
+          ]
+        },
+        "paymentType": {
+          "type": "string",
+          "enum": [
+            "LOCAL",
+            "CROSS"
+          ]
+        },
+        "paymentNetwork": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        },
+        "transferMemo": {
+          "type": "string"
+        },
+        "additionalInfo": {
+          "type": "object",
+          "properties": {
+            "needMigrateMaterial": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

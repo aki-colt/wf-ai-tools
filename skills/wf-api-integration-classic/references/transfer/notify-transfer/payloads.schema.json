@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "notifyTransfer 回调接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/notify_transfer and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "transferResult": {
+          "type": "object"
+        },
+        "transferRequestId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "transferId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "transferFinishTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "transferFromDetail": {
+          "type": "object",
+          "properties": {
+            "transferFromAmount": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "currency",
+                "value"
+              ]
+            }
+          }
+        },
+        "transferToDetail": {
+          "type": "object",
+          "properties": {
+            "purposeCode": {
+              "type": "string"
+            },
+            "transferToAmount": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "currency",
+                "value"
+              ]
+            },
+            "feeAmount": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "currency",
+                "value"
+              ]
+            },
+            "transferToMethod": {
+              "type": "object"
+            },
+            "transferQuote": {
+              "type": "object"
+            }
+          }
+        },
+        "transferOrderAddition": {
+          "type": "object",
+          "properties": {
+            "referenceOrderId": {
+              "type": "string"
+            }
+          }
+        },
+        "businessSceneCode": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "transferResult",
+        "transferRequestId",
+        "transferId",
+        "transferFinishTime",
+        "transferFromDetail",
+        "transferToDetail",
+        "businessSceneCode"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "object",
+          "properties": {
+            "resultCode": {
+              "type": "string"
+            },
+            "resultStatus": {
+              "type": "string"
+            },
+            "resultMessage": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "resultCode",
+            "resultStatus"
+          ]
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

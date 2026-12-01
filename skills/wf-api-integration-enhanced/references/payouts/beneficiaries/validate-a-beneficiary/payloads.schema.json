@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Validate a Beneficiary",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/validate_a_beneficiary.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "accountType": {
+          "type": "string",
+          "enum": [
+            "BANK_ACCOUNT",
+            "DIGITAL_WALLET"
+          ]
+        },
+        "entityType": {
+          "type": "string",
+          "enum": [
+            "COMPANY",
+            "PERSONAL"
+          ]
+        },
+        "relationType": {
+          "type": "string",
+          "enum": [
+            "SAME_NAME",
+            "THIRD_PARTY",
+            "RELATED_MERCHANT"
+          ]
+        },
+        "classificationCode": {
+          "type": "string",
+          "enum": [
+            "0001",
+            "0002",
+            "0003",
+            "0004",
+            "0005"
+          ]
+        },
+        "region": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "paymentType": {
+          "type": "string",
+          "enum": [
+            "LOCAL",
+            "CROSS"
+          ]
+        },
+        "nickname": {
+          "type": "string",
+          "maxLength": 70
+        },
+        "phone": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "referenceBeneficiaryId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "serviceCategory": {
+          "type": "string"
+        },
+        "bankDetails": {
+          "type": "object",
+          "properties": {
+            "accountHolderName": {
+              "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+            },
+            "accountNumber": {
+              "type": "string"
+            },
+            "iban": {
+              "type": "string"
+            },
+            "bankBIC": {
+              "type": "string"
+            },
+            "routingNumber": {
+              "type": "string"
+            },
+            "bankName": {
+              "type": "string"
+            },
+            "bankLocalName": {
+              "type": "string"
+            },
+            "branchBankName": {
+              "type": "string"
+            },
+            "bankBranchCode": {
+              "type": "string"
+            },
+            "bankAccountLocalName": {
+              "type": "string"
+            },
+            "bankAddress": {
+              "type": "string"
+            },
+            "beneficiaryDepositType": {
+              "type": "string",
+              "enum": [
+                "CC",
+                "CP"
+              ]
+            },
+            "cardClientCode": {
+              "type": "string",
+              "enum": [
+                "PASSPORT",
+                "ID_CARD",
+                "DRIVING_LICENSE"
+              ]
+            },
+            "cardClientId": {
+              "type": "string"
+            },
+            "beneficiaryTIN": {
+              "type": "string"
+            },
+            "beneficiaryAccountNumberType": {
+              "type": "string"
+            },
+            "beneficiaryRegion": {
+              "type": "string"
+            },
+            "certificateNo": {
+              "type": "string"
+            },
+            "beneficiaryLocalAddress": {
+              "type": "string"
+            },
+            "cardHolderBirthDate": {
+              "type": "string"
+            },
+            "cardResidential": {
+              "type": "string"
+            },
+            "beneficiaryState": {
+              "type": "string"
+            },
+            "beneficiaryPostalCode": {
+              "type": "string"
+            },
+            "bankCity": {
+              "type": "string"
+            }
+          }
+        },
+        "walletDetails": {
+          "type": "object",
+          "properties": {
+            "accountHolderName": {
+              "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+            },
+            "walletAccountType": {
+              "type": "string",
+              "enum": [
+                "WORLDFIRST",
+                "ALIPAY"
+              ]
+            },
+            "accountNumber": {
+              "type": "string"
+            },
+            "walletBrandName": {
+              "type": "string"
+            },
+            "certificateNo": {
+              "type": "string"
+            },
+            "iban": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "accountHolderName",
+            "walletBrandName"
+          ]
+        }
+      },
+      "required": [
+        "accountType",
+        "entityType",
+        "relationType",
+        "region",
+        "currency"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "validationErrors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "FIELD_OPTION_NOT_MATCH",
+                  "FIELD_PATTERN_NOT_MATCH",
+                  "FIELD_REQUIRED",
+                  "FIELD_VALUE_ILLEGAL",
+                  "BUSINESS_NOT_SUPPORTED",
+                  "BUSINESS_VALIDATE_FAILED"
+                ]
+              },
+              "desc": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "restrictionRegex": {
+                "type": "string"
+              },
+              "restrictionOptions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "optionName": {
+                      "type": "string"
+                    },
+                    "optionValue": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

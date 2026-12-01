@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorldFirst Enhanced API common data types",
+  "$comment": "Sources: https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md and https://docs.worldfirst.com/wfdocs/api-sdk/result.md",
+  "$defs": {
+    "Amount": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "value": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "currency"
+      ]
+    },
+    "Result": {
+      "type": "object",
+      "properties": {
+        "resultStatus": {
+          "type": "string",
+          "enum": [
+            "S",
+            "F",
+            "U"
+          ]
+        },
+        "resultCode": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "resultMessage": {
+          "type": "string",
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "resultStatus",
+        "resultCode"
+      ]
+    },
+    "Address": {
+      "type": "object",
+      "properties": {
+        "region": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "state": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "address1": {
+          "type": "string"
+        },
+        "address2": {
+          "type": "string"
+        },
+        "zipCode": {
+          "type": "string"
+        }
+      }
+    },
+    "UserName": {
+      "type": "object",
+      "properties": {
+        "firstName": {
+          "type": "string"
+        },
+        "middleName": {
+          "type": "string"
+        },
+        "lastName": {
+          "type": "string"
+        },
+        "fullName": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

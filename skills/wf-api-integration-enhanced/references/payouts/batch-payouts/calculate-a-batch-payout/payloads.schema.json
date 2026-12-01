@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Calculate a Batch Payout",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/calculate_a_batch_payout.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "batchName": {
+          "type": "string"
+        },
+        "transferMemo": {
+          "type": "string"
+        },
+        "businessSceneCode": {
+          "type": "string"
+        },
+        "paymentNetwork": {
+          "type": "string"
+        },
+        "paymentType": {
+          "type": "string"
+        },
+        "fvtPreference": {
+          "type": "string"
+        },
+        "oboPreference": {
+          "type": "string"
+        },
+        "totalItemCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "validItemCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "calculationSummary": {
+          "type": "object",
+          "properties": {
+            "lastCalculatedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "currencyPairs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "currencyPair": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}/[A-Z]{3}$"
+                  },
+                  "clientRate": {
+                    "type": "number"
+                  },
+                  "sourceAmount": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                  },
+                  "payoutAmount": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                  },
+                  "feeRate": {
+                    "type": "string"
+                  },
+                  "feeAmount": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                  },
+                  "feeItemList": {
+                    "type": "array",
+                    "maxItems": 10
+                  },
+                  "feeItemType": {
+                    "type": "string"
+                  },
+                  "feeItemAmount": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                  },
+                  "originalFeeRate": {
+                    "type": "string"
+                  },
+                  "originalFeeAmount": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                  },
+                  "promotionList": {
+                    "type": "array",
+                    "maxItems": 10
+                  },
+                  "promotionName": {
+                    "type": "string"
+                  },
+                  "promotionType": {
+                    "type": "string",
+                    "enum": [
+                      "FEE_DISCOUNT"
+                    ]
+                  },
+                  "activeTime": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "expiredTime": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              },
+              "maxItems": 10
+            }
+          }
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "editBeneficiary 接口接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/edit_beneficiary and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "beneficiaryToken": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "beneficiaryNick": {
+          "type": "string",
+          "maxLength": 70
+        },
+        "requestId": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "beneficiaryBankAccount": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "beneficiaryToken",
+        "beneficiaryNick",
+        "requestId"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        },
+        "beneficiaryToken": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "result",
+        "beneficiaryToken"
+      ]
+    }
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inquiryStore 接口接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/inquiry_store and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "pageSize": {
+          "type": "integer"
+        },
+        "pageNumber": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pageSize",
+        "pageNumber"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        },
+        "storeInformation": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "storeName": {
+                "type": "string"
+              },
+              "marketplaceName": {
+                "type": "string"
+              },
+              "authorizedStatus": {
+                "type": "string"
+              },
+              "accountInformation": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "accountNo": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "currencyList": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "accountType": {
+                      "type": "string"
+                    },
+                    "accountStatus": {
+                      "type": "string"
+                    },
+                    "bankAccountList": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "bankAccountNo": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "holderName": {
+                            "type": "object",
+                            "properties": {
+                              "firstName": {
+                                "type": "string"
+                              },
+                              "middleName": {
+                                "type": "string"
+                              },
+                              "lastName": {
+                                "type": "string"
+                              },
+                              "fullName": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "holderAccountType": {
+                            "type": "string"
+                          },
+                          "holderAddress": {
+                            "type": "object",
+                            "properties": {
+                              "region": {
+                                "type": "string"
+                              },
+                              "state": {
+                                "type": "string"
+                              },
+                              "city": {
+                                "type": "string"
+                              },
+                              "address1": {
+                                "type": "string"
+                              },
+                              "address2": {
+                                "type": "string"
+                              },
+                              "zipCode": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "currencyList": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "bankName": {
+                            "type": "string",
+                            "maxLength": 128
+                          },
+                          "routingNumber": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "bankAddress": {
+                            "type": "object",
+                            "properties": {
+                              "region": {
+                                "type": "string"
+                              },
+                              "state": {
+                                "type": "string"
+                              },
+                              "city": {
+                                "type": "string"
+                              },
+                              "address1": {
+                                "type": "string"
+                              },
+                              "address2": {
+                                "type": "string"
+                              },
+                              "zipCode": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "bankRegion": {
+                            "type": "string",
+                            "maxLength": 2
+                          },
+                          "bankBIC": {
+                            "type": "string",
+                            "maxLength": 11
+                          },
+                          "bankAccountIBAN": {
+                            "type": "string",
+                            "maxLength": 34
+                          },
+                          "bankAccountBSB": {
+                            "type": "string",
+                            "maxLength": 128
+                          },
+                          "accountCreationDate": {
+                            "type": "string"
+                          },
+                          "bankCode": {
+                            "type": "string",
+                            "maxLength": 128
+                          },
+                          "branchCode": {
+                            "type": "string",
+                            "maxLength": 128
+                          },
+                          "bankAccountType": {
+                            "type": "string",
+                            "maxLength": 34
+                          },
+                          "collectionArea": {
+                            "type": "string",
+                            "maxLength": 34
+                          },
+                          "wireRoutingNumber": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "sortCode": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "totalCount": {
+          "type": "integer"
+        },
+        "totalPageNumber": {
+          "type": "integer"
+        },
+        "currentPageNumber": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "result",
+        "totalCount",
+        "totalPageNumber",
+        "currentPageNumber"
+      ]
+    }
+  }
+}

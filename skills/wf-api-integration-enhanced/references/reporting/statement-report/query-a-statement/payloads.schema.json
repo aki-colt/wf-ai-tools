@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Query a Statement",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/query_a_statement.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "id": {
+          "type": "string"
+        },
+        "transactionId": {
+          "type": "string"
+        },
+        "externalTransactionId": {
+          "type": "string"
+        },
+        "transactionType": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "failureCode": {
+          "type": "string"
+        },
+        "failureMessage": {
+          "type": "string"
+        },
+        "transactionAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "originalTransactionAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "feeAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "netAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "discountFeeAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "originalFeeAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "platformFeeAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "receiveAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "balanceAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "balanceType": {
+          "type": "string"
+        },
+        "feeItemType": {
+          "type": "string",
+          "enum": [
+            "OBO_SERVICE_FEE",
+            "REMIT_SERVICE_FEE"
+          ]
+        },
+        "exchangeRate": {
+          "type": "object",
+          "properties": {
+            "sellCurrency": {
+              "type": "string"
+            },
+            "buyCurrency": {
+              "type": "string"
+            },
+            "rate": {
+              "type": "string"
+            }
+          }
+        },
+        "fundFlowDetail": {
+          "type": "object",
+          "properties": {
+            "payerInfo": {
+              "type": "object",
+              "properties": {
+                "payerUserId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "accountNo": {
+                  "type": "string"
+                },
+                "accountType": {
+                  "type": "string"
+                },
+                "bankName": {
+                  "type": "string"
+                }
+              }
+            },
+            "beneficiaryInfo": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "accountNo": {
+                  "type": "string"
+                },
+                "accountType": {
+                  "type": "string"
+                },
+                "bankRegion": {
+                  "type": "string"
+                },
+                "bankName": {
+                  "type": "string"
+                },
+                "storeName": {
+                  "type": "string"
+                },
+                "marketplaceName": {
+                  "type": "string"
+                },
+                "receiveAccount": {
+                  "type": "string"
+                }
+              }
+            },
+            "paymentExplanation": {
+              "type": "string"
+            },
+            "paymentSubject": {
+              "type": "string"
+            },
+            "paymentVoucherNo": {
+              "type": "string"
+            }
+          }
+        },
+        "goodsInfo": {
+          "type": "object",
+          "properties": {
+            "goodsName": {
+              "type": "string"
+            },
+            "goodsAmount": {
+              "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+            }
+          }
+        },
+        "combinedTransactions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "transactionAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "transactedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "transactionId": {
+                "type": "string"
+              },
+              "transactionType": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "reference": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "transactedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

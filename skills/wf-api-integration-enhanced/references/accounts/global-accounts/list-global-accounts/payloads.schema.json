@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "List Global Accounts",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/list_global_accounts.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "bankRegion": {
+          "type": "string"
+        },
+        "nickName": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "supportedFeatures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "type": "string"
+              },
+              "routingCodes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "maxItems": 10
+              }
+            }
+          }
+        },
+        "fromCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "toCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "cursor": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "accountName": {
+                "type": "string"
+              },
+              "nickName": {
+                "type": "string"
+              },
+              "accountType": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "closeReason": {
+                "type": "string"
+              },
+              "failureReason": {
+                "type": "string"
+              },
+              "accountNumber": {
+                "type": "string"
+              },
+              "iban": {
+                "type": "string"
+              },
+              "swiftCode": {
+                "type": "string"
+              },
+              "institution": {
+                "type": "object",
+                "properties": {
+                  "bankName": {
+                    "type": "string"
+                  },
+                  "bankRegion": {
+                    "type": "string"
+                  },
+                  "bankAddress": {
+                    "type": "string"
+                  },
+                  "branchCode": {
+                    "type": "string"
+                  }
+                }
+              },
+              "requiredFeatures": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": "string"
+                    },
+                    "paymentType": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "supportedFeatures": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "paymentType": {
+                      "type": "string"
+                    },
+                    "paymentNetwork": {
+                      "type": "string"
+                    },
+                    "routingCodes": {
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "maxItems": 20
+        },
+        "nextCursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prevCursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

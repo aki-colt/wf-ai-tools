@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "createPayout 接口接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/create_payout and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "transferRequestId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "transferFromDetail": {
+          "type": "object"
+        },
+        "transferToDetail": {
+          "type": "object"
+        },
+        "businessSceneCode": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "transferRequestId",
+        "transferFromDetail",
+        "transferToDetail"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        },
+        "transferRequestId": {
+          "type": "string"
+        },
+        "transferId": {
+          "type": "string"
+        },
+        "chargeMode": {
+          "type": "string"
+        },
+        "transferFromDetail": {
+          "type": "object"
+        },
+        "transferToDetail": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "result",
+        "transferRequestId",
+        "transferId",
+        "transferFromDetail",
+        "transferToDetail"
+      ]
+    }
+  }
+}

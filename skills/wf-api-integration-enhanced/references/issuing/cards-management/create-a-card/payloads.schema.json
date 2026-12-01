@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Create a Card",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/create_a_card.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "cardBrand": {
+          "type": "string",
+          "enum": [
+            "MASTERCARD"
+          ]
+        },
+        "cardholderId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": [
+            "VIRTUAL"
+          ]
+        },
+        "budgetId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "cardNickName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "purpose": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "mobilePhone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "billingAddress": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+        },
+        "transactionLimits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$",
+                "const": "USD"
+              },
+              "limits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "interval": {
+                      "type": "string"
+                    },
+                    "rangeAmount": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "maxItems": 4
+              }
+            },
+            "required": [
+              "currency",
+              "limits"
+            ]
+          },
+          "maxItems": 5
+        },
+        "authorizationControl": {
+          "type": "object",
+          "properties": {
+            "cardActiveAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "cardCancelAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "allowedMerchantCategories": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "blockedMerchantCategories": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "allowedAuthTimes": {
+              "type": "integer"
+            },
+            "allowedCurrencies": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "metadata": {
+          "type": "object"
+        },
+        "enableSyncActivation": {
+          "type": "boolean"
+        },
+        "threeDsFrictionless": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "requestId",
+        "cardBrand",
+        "email",
+        "mobilePhone",
+        "billingAddress"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "ACTIVE",
+            "FAILED"
+          ]
+        },
+        "cardholderId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "mediaType": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cardBrand": {
+          "type": "string"
+        },
+        "budgetId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "cardNumber": {
+          "type": "string",
+          "maxLength": 19
+        },
+        "expiryDate": {
+          "type": "string"
+        },
+        "last4Digits": {
+          "type": "string",
+          "maxLength": 4
+        },
+        "cardNickName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "purpose": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "mobilePhone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "billingAddress": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+        },
+        "transactionLimits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "type": "string"
+              },
+              "limits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "interval": {
+                      "type": "string"
+                    },
+                    "rangeAmount": {
+                      "type": "integer"
+                    },
+                    "usedAmount": {
+                      "type": "integer"
+                    },
+                    "remainAmount": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "authorizationControl": {
+          "type": "object"
+        },
+        "metadata": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Query a Deposit",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/query_a_deposit.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "id": {
+          "type": "string"
+        },
+        "accountId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "sourceAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "amount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "refundedAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "feeAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "quote": {
+          "type": "object",
+          "properties": {
+            "currencyPair": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}/[A-Z]{3}$"
+            },
+            "clientRate": {
+              "type": "number"
+            }
+          }
+        },
+        "initiatingPaymentMethod": {
+          "type": "object",
+          "properties": {
+            "paymentAccountType": {
+              "type": "string",
+              "enum": [
+                "BANK_ACCOUNT",
+                "DIGITAL_WALLET"
+              ]
+            },
+            "bankDetails": {
+              "type": "object",
+              "properties": {
+                "accountHolderName": {
+                  "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+                },
+                "accountNumber": {
+                  "type": "string"
+                },
+                "bankBIC": {
+                  "type": "string"
+                },
+                "bankName": {
+                  "type": "string"
+                }
+              }
+            },
+            "walletDetails": {
+              "type": "object",
+              "properties": {
+                "accountHolderName": {
+                  "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+                },
+                "walletBrandName": {
+                  "type": "string"
+                },
+                "accountNumber": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "receiveMethod": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "VA",
+                "RA"
+              ]
+            },
+            "accountNumber": {
+              "type": "string"
+            }
+          }
+        },
+        "reference": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "succeededAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "refundedAllAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

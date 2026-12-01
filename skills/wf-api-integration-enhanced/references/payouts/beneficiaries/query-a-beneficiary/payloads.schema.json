@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Query a Beneficiary",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/query_a_beneficiary.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "id": {
+          "type": "string"
+        },
+        "referenceBeneficiaryId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "accountType": {
+          "type": "string"
+        },
+        "entityType": {
+          "type": "string"
+        },
+        "relationType": {
+          "type": "string"
+        },
+        "classificationCode": {
+          "type": "string",
+          "enum": [
+            "0001",
+            "0002",
+            "0003",
+            "0004",
+            "0005"
+          ]
+        },
+        "bankDetails": {
+          "type": "object",
+          "properties": {
+            "accountHolderName": {
+              "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+            },
+            "accountNumber": {
+              "type": "string"
+            },
+            "iban": {
+              "type": "string"
+            },
+            "bankBIC": {
+              "type": "string"
+            },
+            "routingNumber": {
+              "type": "string"
+            },
+            "bankName": {
+              "type": "string"
+            },
+            "bankLocalName": {
+              "type": "string"
+            },
+            "branchBankName": {
+              "type": "string"
+            },
+            "bankBranchCode": {
+              "type": "string"
+            },
+            "bankAccountLocalName": {
+              "type": "string"
+            },
+            "bankAddress": {
+              "type": "string"
+            },
+            "beneficiaryDepositType": {
+              "type": "string",
+              "enum": [
+                "CC",
+                "CP"
+              ]
+            },
+            "cardClientCode": {
+              "type": "string",
+              "enum": [
+                "PASSPORT",
+                "ID_CARD",
+                "DRIVING_LICENSE"
+              ]
+            },
+            "cardClientId": {
+              "type": "string"
+            },
+            "beneficiaryTIN": {
+              "type": "string"
+            },
+            "beneficiaryAccountNumberType": {
+              "type": "string"
+            },
+            "beneficiaryRegion": {
+              "type": "string"
+            },
+            "certificateNo": {
+              "type": "string"
+            },
+            "beneficiaryLocalAddress": {
+              "type": "string"
+            },
+            "cardHolderBirthDate": {
+              "type": "string"
+            },
+            "cardResidential": {
+              "type": "string"
+            },
+            "beneficiaryState": {
+              "type": "string"
+            },
+            "beneficiaryPostalCode": {
+              "type": "string"
+            },
+            "bankCity": {
+              "type": "string"
+            }
+          }
+        },
+        "walletDetails": {
+          "type": "object",
+          "properties": {
+            "accountHolderName": {
+              "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+            },
+            "accountNumber": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "walletBrandName": {
+              "type": "string"
+            },
+            "certificateNo": {
+              "type": "string"
+            }
+          }
+        },
+        "paymentType": {
+          "type": "string"
+        },
+        "nickname": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "notifyVostro 接口接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/notify_vostro and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "fundingId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "balanceResult": {
+          "type": "object",
+          "properties": {
+            "resultCode": {
+              "type": "string"
+            },
+            "resultStatus": {
+              "type": "string"
+            },
+            "resultMessage": {
+              "type": "string"
+            }
+          }
+        },
+        "payerBankAccount": {
+          "type": "object",
+          "properties": {
+            "payerBankAccountNo": {
+              "type": "string"
+            },
+            "payerBankName": {
+              "type": "string"
+            }
+          }
+        },
+        "beneficiaryAccount": {
+          "type": "object",
+          "properties": {
+            "beneficiaryBankAccountNo": {
+              "type": "string"
+            }
+          }
+        },
+        "balanceChangeAmount": {
+          "type": "object",
+          "properties": {
+            "currency": {
+              "type": "string"
+            },
+            "value": {
+              "type": "integer"
+            }
+          }
+        },
+        "balanceChangeTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "remitInfo": {
+          "type": "string",
+          "maxLength": 530
+        }
+      },
+      "required": [
+        "fundingId",
+        "balanceResult",
+        "payerBankAccount",
+        "beneficiaryAccount",
+        "balanceChangeAmount"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

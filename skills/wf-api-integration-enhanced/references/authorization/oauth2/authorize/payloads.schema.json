@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Authorize",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/authorize.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "clientId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "redirectUri": {
+          "type": "string",
+          "maxLength": 2048,
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "referenceAccountId": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "clientId",
+        "redirectUri",
+        "scope",
+        "state",
+        "referenceAccountId"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "authCode": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "authCode",
+        "state"
+      ]
+    }
+  }
+}

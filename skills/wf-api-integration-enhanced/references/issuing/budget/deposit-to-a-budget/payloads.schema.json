@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Deposit to a Budget",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/deposit_to_a_budget.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "balanceType": {
+          "type": "string",
+          "enum": [
+            "NORMAL_BALANCE",
+            "SAME_NAME_TOP_UP_BALANCE"
+          ]
+        },
+        "amount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        }
+      },
+      "required": [
+        "requestId",
+        "id",
+        "balanceType",
+        "amount"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "balanceType": {
+          "type": "string",
+          "enum": [
+            "NORMAL_BALANCE",
+            "SAME_NAME_TOP_UP_BALANCE"
+          ]
+        },
+        "amount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

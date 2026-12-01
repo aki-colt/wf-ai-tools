@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cancel a Deal",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/cancel_a_deal.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "id": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "dealType": {
+          "type": "string",
+          "enum": [
+            "SPOT",
+            "UNFUNDED_SPOT",
+            "FORWARD"
+          ]
+        },
+        "quote": {
+          "type": "object",
+          "properties": {
+            "quoteId": {
+              "type": "string"
+            },
+            "currencyPair": {
+              "type": "string"
+            },
+            "clientRate": {
+              "type": "number"
+            },
+            "effectiveAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "expiresAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "sellAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "buyAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "creditSupport": {
+          "type": "object",
+          "properties": {
+            "marginCurrency": {
+              "type": "string"
+            },
+            "marginAmount": {
+              "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+            },
+            "creditLineAmount": {
+              "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+            },
+            "creditLineBaseAmount": {
+              "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+            }
+          }
+        },
+        "settlementPeriod": {
+          "type": "object",
+          "properties": {
+            "startDate": {
+              "type": "string"
+            },
+            "endDate": {
+              "type": "string"
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "FIXED",
+                "FLEXIBLE",
+                "WINDOWED"
+              ]
+            }
+          }
+        },
+        "unSettleBuyAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "unSettleSellAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "cancelFeeAmount": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+        },
+        "status": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cancelledAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

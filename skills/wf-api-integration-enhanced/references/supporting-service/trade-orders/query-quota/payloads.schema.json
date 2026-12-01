@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Query Available Settlement Quota",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/query_available_settlement_quota.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "quotaAccumulationMethod": {
+          "type": "string",
+          "enum": [
+            "USER_ID",
+            "GLOBAL_ACCOUNT",
+            "RECEIVING_ACCOUNT",
+            "BENEFICIARY_ID"
+          ]
+        },
+        "quotaAccumulationId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "quotaAccumulationMethod",
+        "quotaAccumulationId"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "quotaAccumulationId": {
+          "type": "string"
+        },
+        "availableQuotas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "availableQuota": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "integer"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  }
+                }
+              },
+              "tradeCategory": {
+                "type": "string"
+              }
+            }
+          },
+          "maxItems": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

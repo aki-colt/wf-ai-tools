@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "List Batch Payout Items",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/list_batch_payout_items.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cursor": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "items": {
+          "type": "array"
+        },
+        "nextCursor": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "prevCursor": {
+          "type": "string",
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

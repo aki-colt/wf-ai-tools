@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inquirySubuser 接口接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/inquiry_subuser and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "pageSize": {
+          "type": "integer"
+        },
+        "pageNumber": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pageSize",
+        "pageNumber"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        },
+        "primaryUserInformation": {
+          "type": "object"
+        },
+        "userInformations": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "totalCount": {
+          "type": "integer"
+        },
+        "totalPageNumber": {
+          "type": "integer"
+        },
+        "currentPageNumber": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "result",
+        "primaryUserInformation",
+        "userInformations",
+        "totalCount",
+        "totalPageNumber",
+        "currentPageNumber"
+      ]
+    }
+  }
+}

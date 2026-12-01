@@ -1,0 +1,554 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Create a Connected Account",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/create_a_connected_account.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "referenceAccountId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "registrationRegion": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "businessType": {
+          "type": "string"
+        },
+        "registrationLegalName": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "contact": {
+          "type": "object",
+          "properties": {
+            "contactEmail": {
+              "type": "string"
+            },
+            "contactPhone": {
+              "type": "string"
+            }
+          }
+        },
+        "legalEntityInfo": {
+          "type": "object",
+          "properties": {
+            "legalEntityType": {
+              "type": "string"
+            },
+            "company": {
+              "type": "object",
+              "properties": {
+                "legalName": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "registrationType": {
+                  "type": "string"
+                },
+                "registrationNo": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "registrationAddress": {
+                  "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+                },
+                "englishRegistrationAddress": {
+                  "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+                },
+                "registrationDate": {
+                  "type": "string"
+                },
+                "companyAnnualSales": {
+                  "type": "string"
+                },
+                "certificates": {
+                  "type": "array"
+                },
+                "certificateType": {
+                  "type": "string"
+                },
+                "certificateNo": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "files": {
+                  "type": "array",
+                  "maxItems": 10
+                },
+                "holderName": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "effectivePeriodType": {
+                  "type": "string"
+                },
+                "effectiveDate": {
+                  "type": "string"
+                },
+                "expireDate": {
+                  "type": "string"
+                },
+                "certificateAuthority": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "attachments": {
+                  "type": "array"
+                },
+                "attachmentType": {
+                  "type": "string"
+                },
+                "attachmentKey": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "attachmentName": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "taxNo": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "vatNo": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "companyType": {
+                  "type": "string"
+                },
+                "enterpriseType": {
+                  "type": "string"
+                },
+                "stockCode": {
+                  "type": "string",
+                  "maxLength": 32
+                },
+                "stockMarket": {
+                  "type": "string"
+                },
+                "staffNumber": {
+                  "type": "integer"
+                },
+                "wealthSources": {
+                  "type": "array"
+                },
+                "additionalInfo": {
+                  "type": "string",
+                  "maxLength": 4096
+                }
+              }
+            },
+            "businessProfile": {
+              "type": "object",
+              "properties": {
+                "businessName": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "englishBusinessName": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "industryType": {
+                  "type": "string",
+                  "maxLength": 32
+                },
+                "merchantCategoryCode": {
+                  "type": "string",
+                  "maxLength": 8
+                },
+                "brand": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "logo": {
+                  "type": "string",
+                  "maxLength": 512
+                },
+                "operatingRegions": {
+                  "type": "array"
+                },
+                "goodsOrServices": {
+                  "type": "array"
+                },
+                "websites": {
+                  "type": "array",
+                  "maxItems": 10
+                },
+                "businessAddress": {
+                  "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+                },
+                "stores": {
+                  "type": "array",
+                  "maxItems": 10
+                },
+                "referenceStoreId": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "storeName": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "storeDisplayName": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "fundsSources": {
+                  "type": "array",
+                  "maxItems": 10
+                },
+                "fundsDestinations": {
+                  "type": "array",
+                  "maxItems": 10
+                },
+                "usEcBusinessType": {
+                  "type": "string"
+                },
+                "webSiteReady": {
+                  "type": "boolean"
+                },
+                "ECBusinessWebsites": {
+                  "type": "array"
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 1024
+                }
+              }
+            },
+            "relatedParties": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "relationship": {
+                    "type": "string"
+                  },
+                  "legalEntityType": {
+                    "type": "string"
+                  },
+                  "individual": {
+                    "type": "object"
+                  },
+                  "legalName": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "userName": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+                  },
+                  "userEnglishName": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+                  },
+                  "gender": {
+                    "type": "string"
+                  },
+                  "certificates": {
+                    "type": "array"
+                  },
+                  "certificateType": {
+                    "type": "string"
+                  },
+                  "certificateNo": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "files": {
+                    "type": "array",
+                    "maxItems": 10
+                  },
+                  "holderName": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "effectivePeriodType": {
+                    "type": "string"
+                  },
+                  "effectiveDate": {
+                    "type": "string"
+                  },
+                  "expireDate": {
+                    "type": "string"
+                  },
+                  "certificateAuthority": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "attachments": {
+                    "type": "array"
+                  },
+                  "attachmentType": {
+                    "type": "string"
+                  },
+                  "attachmentKey": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "attachmentName": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "taxNo": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "vatNo": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "nationality": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
+                  },
+                  "birthDate": {
+                    "type": "string"
+                  },
+                  "birthPlace": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+                  },
+                  "residentAddress": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+                  },
+                  "englishResidentAddress": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+                  },
+                  "contactAddress": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+                  },
+                  "department": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "position": {
+                    "type": "string",
+                    "maxLength": 32
+                  },
+                  "wealthSources": {
+                    "type": "array"
+                  },
+                  "additionalInfo": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "company": {
+                    "type": "object"
+                  },
+                  "shareHoldingRatio": {
+                    "type": "string",
+                    "maxLength": 32
+                  },
+                  "registrationType": {
+                    "type": "string"
+                  },
+                  "registrationNo": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "registrationAddress": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+                  },
+                  "englishRegistrationAddress": {
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+                  },
+                  "registrationDate": {
+                    "type": "string"
+                  },
+                  "companyType": {
+                    "type": "string"
+                  },
+                  "enterpriseType": {
+                    "type": "string"
+                  },
+                  "stockCode": {
+                    "type": "string",
+                    "maxLength": 32
+                  },
+                  "stockMarket": {
+                    "type": "string"
+                  },
+                  "staffNumber": {
+                    "type": "integer"
+                  }
+                }
+              }
+            },
+            "individual": {
+              "type": "object",
+              "properties": {
+                "legalName": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "userName": {
+                  "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+                },
+                "userEnglishName": {
+                  "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+                },
+                "gender": {
+                  "type": "string"
+                },
+                "certificates": {
+                  "type": "array",
+                  "maxItems": 10
+                },
+                "certificateType": {
+                  "type": "string"
+                },
+                "certificateNo": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "files": {
+                  "type": "array",
+                  "maxItems": 10
+                },
+                "holderName": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "effectivePeriodType": {
+                  "type": "string"
+                },
+                "effectiveDate": {
+                  "type": "string"
+                },
+                "expireDate": {
+                  "type": "string"
+                },
+                "certificateAuthority": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "attachments": {
+                  "type": "array",
+                  "maxItems": 10
+                },
+                "attachmentType": {
+                  "type": "string"
+                },
+                "attachmentKey": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "attachmentName": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "taxNo": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "vatNo": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "nationality": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}$"
+                },
+                "birthDate": {
+                  "type": "string"
+                },
+                "birthPlace": {
+                  "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+                },
+                "residentAddress": {
+                  "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+                },
+                "englishResidentAddress": {
+                  "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+                },
+                "contactAddress": {
+                  "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+                },
+                "department": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "position": {
+                  "type": "string",
+                  "maxLength": 32
+                },
+                "wealthSources": {
+                  "type": "array"
+                },
+                "additionalInfo": {
+                  "type": "string",
+                  "maxLength": 4096
+                }
+              }
+            }
+          },
+          "required": [
+            "legalEntityType",
+            "businessProfile",
+            "relatedParties"
+          ]
+        },
+        "agreements": {
+          "type": "object",
+          "properties": {
+            "agreedToTermsAndConditions": {
+              "type": "boolean"
+            },
+            "agreedToDataUsage": {
+              "type": "boolean"
+            },
+            "agreedTo2C2PAnd2C2PPlusTermsAndConditions": {
+              "type": "boolean"
+            },
+            "accessType": {
+              "type": "string"
+            },
+            "accessScope": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "agreedToTermsAndConditions",
+            "agreedToDataUsage"
+          ]
+        }
+      },
+      "required": [
+        "referenceAccountId",
+        "registrationRegion",
+        "registrationLegalName",
+        "contact",
+        "legalEntityInfo",
+        "agreements"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "status": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "referenceAccountId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

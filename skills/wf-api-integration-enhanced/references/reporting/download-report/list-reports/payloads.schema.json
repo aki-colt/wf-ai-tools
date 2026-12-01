@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "List Reports",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/list_reports.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cursor": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "fromCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "toCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "PROCESSING",
+                  "SUCCESS",
+                  "FAILED"
+                ]
+              },
+              "failureCode": {
+                "type": "string"
+              },
+              "failureMessage": {
+                "type": "string"
+              },
+              "reportType": {
+                "type": "string",
+                "enum": [
+                  "ACCOUNT_STATEMENTS_REPORT"
+                ]
+              },
+              "fileFormat": {
+                "type": "string",
+                "enum": [
+                  "CSV",
+                  "XLSX",
+                  "PDF"
+                ]
+              },
+              "fileName": {
+                "type": "string"
+              },
+              "fromDate": {
+                "type": "string"
+              },
+              "toDate": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        "nextCursor": {
+          "type": "string"
+        },
+        "prevCursor": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

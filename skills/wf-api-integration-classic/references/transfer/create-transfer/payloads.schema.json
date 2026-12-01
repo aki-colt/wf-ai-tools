@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "createTransfer 接口接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/create_transfer and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "transferRequestId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "businessSceneCode": {
+          "type": "string"
+        },
+        "transferFromDetail": {
+          "type": "object",
+          "properties": {
+            "transferFromAmount": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "currency"
+              ]
+            }
+          },
+          "required": [
+            "transferFromAmount"
+          ]
+        },
+        "transferToDetail": {
+          "type": "object",
+          "properties": {
+            "transferToAmount": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "currency"
+              ]
+            }
+          },
+          "required": [
+            "transferToAmount"
+          ]
+        }
+      },
+      "required": [
+        "transferRequestId",
+        "transferFromDetail",
+        "transferToDetail"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "required": [
+                "transferFromDetail"
+              ],
+              "properties": {
+                "transferFromDetail": {
+                  "required": [
+                    "transferFromAmount"
+                  ],
+                  "properties": {
+                    "transferFromAmount": {
+                      "required": [
+                        "value"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "required": [
+                "transferToDetail"
+              ],
+              "properties": {
+                "transferToDetail": {
+                  "required": [
+                    "transferToAmount"
+                  ],
+                  "properties": {
+                    "transferToAmount": {
+                      "required": [
+                        "value"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        },
+        "transferRequestId": {
+          "type": "string"
+        },
+        "transferId": {
+          "type": "string"
+        },
+        "businessSceneCode": {
+          "type": "string"
+        },
+        "transferFromDetail": {
+          "type": "object"
+        },
+        "transferToDetail": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "result",
+        "transferRequestId",
+        "transferId",
+        "businessSceneCode",
+        "transferFromDetail",
+        "transferToDetail"
+      ]
+    }
+  }
+}

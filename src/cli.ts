@@ -2,7 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { skills, isSkillName } from "./skills/catalog.js";
+import { resolveSkillName, skills } from "./skills/catalog.js";
 import { installSkills } from "./skills/install.js";
 
 const help = `WorldFirst Agent Skills
@@ -48,8 +48,9 @@ async function main(args: string[]): Promise<void> {
 
   const requested = names.length > 0 ? names : skills.map(({ name }) => name);
   const selected = requested.map((name) => {
-    if (!isSkillName(name)) throw new Error(`Unknown skill: ${name}`);
-    return name;
+    const resolved = resolveSkillName(name);
+    if (!resolved) throw new Error(`Unknown skill: ${name}`);
+    return resolved;
   });
   const outcomes = await installSkills(selected, values.dir ?? join(process.cwd(), ".agents", "skills"));
   for (const { target, installed } of outcomes) {

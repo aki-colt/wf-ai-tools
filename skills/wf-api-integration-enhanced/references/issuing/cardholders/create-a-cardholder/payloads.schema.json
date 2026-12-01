@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Create a Cardholder",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/create_a_cardholder.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "EMPLOYEE",
+            "SHAREHOLDER"
+          ]
+        },
+        "personInfo": {
+          "type": "object",
+          "properties": {
+            "userName": {
+              "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+            },
+            "dateOfBirth": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "userName",
+            "dateOfBirth"
+          ]
+        },
+        "nationality": {
+          "type": "string"
+        },
+        "identification": {
+          "type": "object",
+          "properties": {
+            "fileList": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "fileKey": {
+                    "type": "string"
+                  },
+                  "fileName": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "required": [
+            "fileList"
+          ]
+        }
+      },
+      "required": [
+        "requestId",
+        "type",
+        "personInfo",
+        "nationality",
+        "identification"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "EMPLOYEE",
+            "SHAREHOLDER"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "ACTIVE",
+            "FAILED"
+          ]
+        },
+        "personInfo": {
+          "type": "object",
+          "properties": {
+            "userName": {
+              "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+            },
+            "dateOfBirth": {
+              "type": "string"
+            }
+          }
+        },
+        "nationality": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

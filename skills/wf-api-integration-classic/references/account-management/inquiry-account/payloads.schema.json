@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inquiryAccount 接口接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/inquiry_account and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "accountType": {
+          "type": "string"
+        },
+        "referenceCustomerId": {
+          "type": "string"
+        },
+        "accountId": {
+          "type": "string"
+        },
+        "accessToken": {
+          "type": "string"
+        },
+        "referenceAccountId": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "accountType"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        },
+        "responseId": {
+          "type": "string"
+        },
+        "accountId": {
+          "type": "string"
+        },
+        "accountInfos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "accountNo": {
+                "type": "string"
+              },
+              "currencyList": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "accountType": {
+                "type": "string"
+              },
+              "accountStatus": {
+                "type": "string"
+              },
+              "bankAccountList": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "bankAccountNo": {
+                      "type": "string"
+                    },
+                    "holderName": {
+                      "type": "object",
+                      "properties": {
+                        "firstName": {
+                          "type": "string"
+                        },
+                        "middleName": {
+                          "type": "string"
+                        },
+                        "lastName": {
+                          "type": "string"
+                        },
+                        "fullName": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "holderAccountType": {
+                      "type": "string"
+                    },
+                    "holderAddress": {
+                      "type": "object",
+                      "properties": {
+                        "region": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": "string"
+                        },
+                        "address1": {
+                          "type": "string"
+                        },
+                        "address2": {
+                          "type": "string"
+                        },
+                        "zipCode": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "currencyList": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "bankName": {
+                      "type": "string"
+                    },
+                    "routingNumber": {
+                      "type": "string"
+                    },
+                    "bankAddress": {
+                      "type": "object",
+                      "properties": {
+                        "region": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": "string"
+                        },
+                        "address1": {
+                          "type": "string"
+                        },
+                        "address2": {
+                          "type": "string"
+                        },
+                        "zipCode": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "bankRegion": {
+                      "type": "string"
+                    },
+                    "bankBIC": {
+                      "type": "string"
+                    },
+                    "bankAccountIBAN": {
+                      "type": "string"
+                    },
+                    "bankAccountBSB": {
+                      "type": "string"
+                    },
+                    "accountCreationDate": {
+                      "type": "string"
+                    },
+                    "bankCode": {
+                      "type": "string"
+                    },
+                    "branchCode": {
+                      "type": "string"
+                    },
+                    "bankAccountType": {
+                      "type": "string"
+                    },
+                    "collectionArea": {
+                      "type": "string"
+                    },
+                    "wireRoutingNumber": {
+                      "type": "string"
+                    },
+                    "sortCode": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "customer": {
+          "type": "object",
+          "properties": {
+            "accountId": {
+              "type": "string"
+            },
+            "referenceCustomerId": {
+              "type": "string"
+            },
+            "customerCompanyName": {
+              "type": "string"
+            },
+            "certificateList": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "certificateNo": {
+                    "type": "string"
+                  },
+                  "certificateType": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "legalEntityType": {
+              "type": "string"
+            },
+            "logonId": {
+              "type": "string"
+            },
+            "verificationLevel": {
+              "type": "string"
+            }
+          }
+        },
+        "alipayCustomer": {
+          "type": "object",
+          "properties": {
+            "alipayNo": {
+              "type": "string"
+            },
+            "companyName": {
+              "type": "string"
+            },
+            "region": {
+              "type": "string"
+            }
+          }
+        },
+        "affiliatedCustomer": {
+          "type": "object",
+          "properties": {
+            "alipayNo": {
+              "type": "string"
+            },
+            "companyName": {
+              "type": "string"
+            },
+            "region": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "required": [
+        "result",
+        "responseId",
+        "customer"
+      ]
+    }
+  }
+}

@@ -1,0 +1,377 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Create a Beneficiary",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/create_a_beneficiary.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "accountType": {
+          "type": "string",
+          "enum": [
+            "BANK_ACCOUNT",
+            "DIGITAL_WALLET"
+          ]
+        },
+        "entityType": {
+          "type": "string",
+          "enum": [
+            "COMPANY",
+            "PERSONAL"
+          ]
+        },
+        "relationType": {
+          "type": "string",
+          "enum": [
+            "SAME_NAME",
+            "THIRD_PARTY",
+            "RELATED_MERCHANT"
+          ]
+        },
+        "classificationCode": {
+          "type": "string",
+          "enum": [
+            "0001",
+            "0002",
+            "0003",
+            "0004",
+            "0005"
+          ]
+        },
+        "region": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "bankDetails": {
+          "type": "object",
+          "properties": {
+            "accountHolderName": {
+              "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+            },
+            "accountNumber": {
+              "type": "string"
+            },
+            "iban": {
+              "type": "string"
+            },
+            "bankBIC": {
+              "type": "string"
+            },
+            "routingNumber": {
+              "type": "string"
+            },
+            "bankName": {
+              "type": "string"
+            },
+            "bankLocalName": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "branchBankName": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "bankBranchCode": {
+              "type": "string"
+            },
+            "bankAddress": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "bankCity": {
+              "type": "string"
+            },
+            "bankState": {
+              "type": "string"
+            },
+            "bankPostalCode": {
+              "type": "string"
+            },
+            "beneficiaryRegion": {
+              "type": "string"
+            },
+            "bankAccountLocalName": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "beneficiaryLocalAddress": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "beneficiaryState": {
+              "type": "string"
+            },
+            "beneficiaryPostalCode": {
+              "type": "string"
+            },
+            "beneficiaryDepositType": {
+              "type": "string"
+            },
+            "beneficiaryTIN": {
+              "type": "string"
+            },
+            "cardClientCode": {
+              "type": "string"
+            },
+            "cardClientId": {
+              "type": "string"
+            },
+            "beneficiaryAccountNumberType": {
+              "type": "string"
+            },
+            "cardHolderBirthDate": {
+              "type": "string"
+            },
+            "cardResidential": {
+              "type": "string"
+            },
+            "certificateNo": {
+              "type": "string"
+            }
+          }
+        },
+        "nickname": {
+          "type": "string",
+          "maxLength": 70
+        },
+        "paymentType": {
+          "type": "string",
+          "enum": [
+            "LOCAL",
+            "CROSS"
+          ]
+        },
+        "referenceBeneficiaryId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "serviceCategory": {
+          "type": "string"
+        },
+        "walletDetails": {
+          "type": "object",
+          "properties": {
+            "accountHolderName": {
+              "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+            },
+            "accountNumber": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "walletBrandName": {
+              "type": "string"
+            },
+            "certificateNo": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "accountHolderName",
+            "accountNumber",
+            "walletBrandName"
+          ]
+        }
+      },
+      "required": [
+        "accountType",
+        "entityType",
+        "relationType",
+        "region",
+        "currency"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "id": {
+          "type": "string"
+        },
+        "referenceBeneficiaryId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "accountType": {
+          "type": "string"
+        },
+        "entityType": {
+          "type": "string"
+        },
+        "relationType": {
+          "type": "string"
+        },
+        "classificationCode": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "bankDetails": {
+          "type": "object",
+          "properties": {
+            "accountHolderName": {
+              "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+            },
+            "accountNumber": {
+              "type": "string"
+            },
+            "iban": {
+              "type": "string"
+            },
+            "bankBIC": {
+              "type": "string"
+            },
+            "routingNumber": {
+              "type": "string"
+            },
+            "bankName": {
+              "type": "string"
+            },
+            "bankLocalName": {
+              "type": "string"
+            },
+            "branchBankName": {
+              "type": "string"
+            },
+            "bankBranchCode": {
+              "type": "string"
+            },
+            "bankAccountLocalName": {
+              "type": "string"
+            },
+            "bankAddress": {
+              "type": "string"
+            },
+            "beneficiaryDepositType": {
+              "type": "string",
+              "enum": [
+                "CC",
+                "CP"
+              ]
+            },
+            "cardClientCode": {
+              "type": "string",
+              "enum": [
+                "PASSPORT",
+                "ID_CARD",
+                "DRIVING_LICENSE"
+              ]
+            },
+            "cardClientId": {
+              "type": "string"
+            },
+            "beneficiaryTIN": {
+              "type": "string"
+            },
+            "beneficiaryAccountNumberType": {
+              "type": "string"
+            },
+            "beneficiaryRegion": {
+              "type": "string"
+            },
+            "certificateNo": {
+              "type": "string"
+            },
+            "beneficiaryLocalAddress": {
+              "type": "string"
+            },
+            "cardHolderBirthDate": {
+              "type": "string"
+            },
+            "cardResidential": {
+              "type": "string"
+            },
+            "beneficiaryState": {
+              "type": "string"
+            },
+            "beneficiaryPostalCode": {
+              "type": "string"
+            },
+            "bankCity": {
+              "type": "string"
+            }
+          }
+        },
+        "walletDetails": {
+          "type": "object",
+          "properties": {
+            "accountHolderName": {
+              "$ref": "../../../common/payloads.schema.json#/$defs/UserName"
+            },
+            "walletAccountType": {
+              "type": "string",
+              "enum": [
+                "WORLDFIRST",
+                "ALIPAY"
+              ]
+            },
+            "accountNumber": {
+              "type": "string"
+            },
+            "walletBrandName": {
+              "type": "string"
+            },
+            "iban": {
+              "type": "string"
+            }
+          }
+        },
+        "paymentType": {
+          "type": "string"
+        },
+        "nickname": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

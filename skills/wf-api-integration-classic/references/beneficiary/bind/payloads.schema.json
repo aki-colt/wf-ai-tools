@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "bindBeneficiary 接口接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/bind_beneficiary and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "bindBeneficiaryRequestId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "beneficiaryType": {
+          "type": "string"
+        },
+        "beneficiaryBankAccount": {
+          "type": "object"
+        },
+        "beneficiaryAlipayAccount": {
+          "type": "object"
+        },
+        "thirdPartyIdentity": {
+          "type": "object"
+        },
+        "countryCode": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "beneficiaryNick": {
+          "type": "string",
+          "maxLength": 70
+        },
+        "accessToken": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "templateCategory": {
+          "type": "string"
+        },
+        "referenceBeneficiaryId": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "bindBeneficiaryRequestId",
+        "beneficiaryType"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        },
+        "beneficiary": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "result",
+        "beneficiary"
+      ]
+    }
+  }
+}

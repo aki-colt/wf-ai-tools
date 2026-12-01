@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Query a Report",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/query_a_report.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "report": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "PROCESSING",
+                "SUCCESS",
+                "FAILED"
+              ]
+            },
+            "failureCode": {
+              "type": "string"
+            },
+            "failureMessage": {
+              "type": "string"
+            },
+            "reportType": {
+              "type": "string",
+              "enum": [
+                "ACCOUNT_STATEMENTS_REPORT"
+              ]
+            },
+            "fileFormat": {
+              "type": "string",
+              "enum": [
+                "CSV",
+                "XLSX",
+                "PDF"
+              ]
+            },
+            "fileName": {
+              "type": "string"
+            },
+            "fromDate": {
+              "type": "string"
+            },
+            "toDate": {
+              "type": "string"
+            },
+            "downloadUrl": {
+              "type": "string"
+            },
+            "downloadUrlExpiresAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

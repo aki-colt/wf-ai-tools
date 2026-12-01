@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "consultPayout 接口接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/consult_payout and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "transferFromDetail": {
+          "type": "object"
+        },
+        "transferToDetail": {
+          "type": "object"
+        },
+        "businessSceneCode": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "transferFromDetail",
+        "transferToDetail"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        },
+        "chargeMode": {
+          "type": "string"
+        },
+        "transferFromDetail": {
+          "type": "object"
+        },
+        "transferToDetail": {
+          "type": "object"
+        },
+        "availableQuota": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+        }
+      },
+      "required": [
+        "result",
+        "transferFromDetail",
+        "transferToDetail"
+      ]
+    }
+  }
+}

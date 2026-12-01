@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inquiryBeneficiaryTemplate 接口接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_solution/inquiry_beneficiary_template and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "countryCode": {
+          "type": "string",
+          "maxLength": 2
+        },
+        "currency": {
+          "type": "string"
+        },
+        "beneficiaryType": {
+          "type": "string"
+        },
+        "walletBrandName": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "not": {
+              "required": [
+                "beneficiaryType"
+              ],
+              "properties": {
+                "beneficiaryType": {
+                  "const": "RELATED_MERCHANT_ALIPAY_COMPANY_ACCOUNT"
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "countryCode",
+              "currency"
+            ]
+          }
+        }
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        },
+        "responseId": {
+          "type": "string"
+        },
+        "cardTemplateData": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "localCardTemplateData": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "crossBorderCardTemplateData": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "digitalWalletTemplateData": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "bankAccountTemplateData": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "alipayTemplateData": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "result",
+        "responseId"
+      ]
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Query Card Sensitive Info",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/query_card_sensitive_info.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "accountId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "cardNumber": {
+          "type": "string",
+          "maxLength": 19
+        },
+        "cvv": {
+          "type": "string",
+          "maxLength": 4
+        },
+        "expiryDate": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

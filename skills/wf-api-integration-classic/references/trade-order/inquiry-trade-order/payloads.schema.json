@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inquiryTradeOrder 接口接入指引",
+  "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/inquiry_trade_order and the versioned Classic endpoint guide.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "sceneCode": {
+          "type": "string"
+        },
+        "quotaAccumulationMethod": {
+          "type": "string"
+        },
+        "quotaAccumulationId": {
+          "type": "string"
+        },
+        "tradeType": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "requestId",
+        "sceneCode",
+        "quotaAccumulationMethod",
+        "quotaAccumulationId",
+        "tradeType"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "batchStatus": {
+          "type": "string"
+        },
+        "tradeOrderResults": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "referenceOrderNo": {
+                "type": "string"
+              },
+              "orderStatus": {
+                "type": "string"
+              },
+              "orderType": {
+                "type": "string"
+              },
+              "statusMessage": {
+                "type": "string"
+              },
+              "transAmount": {
+                "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "tradeAmount": {
+                "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "remainAmount": {
+                "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "result",
+        "requestId",
+        "batchStatus"
+      ]
+    }
+  }
+}

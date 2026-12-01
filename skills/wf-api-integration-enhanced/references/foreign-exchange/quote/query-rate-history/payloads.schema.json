@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Query Rate History",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/query_rate_history.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "sellCurrency": {
+          "type": "string"
+        },
+        "buyCurrency": {
+          "type": "string"
+        },
+        "startTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sellCurrency",
+        "buyCurrency",
+        "startTime",
+        "endTime"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "sellCurrency": {
+          "type": "string"
+        },
+        "buyCurrency": {
+          "type": "string"
+        },
+        "currentRate": {
+          "type": "object",
+          "properties": {
+            "clientRate": {
+              "type": "number"
+            },
+            "marketRate": {
+              "type": "number"
+            },
+            "time": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "historicalRates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "clientRate": {
+                "type": "number"
+              },
+              "marketRate": {
+                "type": "number"
+              },
+              "time": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "maxItems": 720
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

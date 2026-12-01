@@ -16,7 +16,7 @@
 
 # WorldFirst API Integration Skills
 
-Packaged WorldFirst (WF) API integration knowledge — endpoint specs, RSA256 signing, request/response models, and production-grade code templates — that an AI coding agent reads to generate working integration code from a natural-language requirement.
+WorldFirst (WF) endpoint guides, JSON Schema, and authentication and webhook rules for AI coding agents. Use the language the user requests or the one used by the target project, then implement HTTPS calls with that project's libraries.
 
 This repository ships **three skills**: two code-generation skills, one per API version, and an end-to-end integration pipeline skill that takes an application from creation to production.
 
@@ -25,67 +25,66 @@ This repository ships **three skills**: two code-generation skills, one per API 
 - To go through the whole journey — create the application, integrate, pass acceptance, go live — from your own AI assistant via the worldfirst CLI, without the Developer Harness console: use [WF API Integration Pipeline](#wf-api-integration-pipeline).
 - To generate integration code for specific endpoints only: pick from the table below.
 
-| | **WF API Integration** | **WF API Integration Upgrade** |
+| | **WorldFirst Classic API** | **WorldFirst Enhanced API** |
 |---|---|---|
-| Directory | [`wf-api-integration/`](skills/wf-api-integration/) | [`wf-api-integration-upgrade/`](skills/wf-api-integration-upgrade/) |
+| Directory | [`wf-api-integration-classic/`](skills/wf-api-integration-classic/) | [`wf-api-integration-enhanced/`](skills/wf-api-integration-enhanced/) |
 | API surface | `/amsin/api/v1/business/*` | `/api/open/v1/*` (Enhanced API) |
-| Language | TypeScript | TypeScript |
+| Languages | Any language with HTTPS support | Any language with HTTPS support |
 | Modules / endpoints | 6 / 26 | 23 / 80 |
-| Extra scope | Transfer, payout and notifications | FX trading, card issuing, OAuth2, files, confirmation letters |
-| Entry point | [SKILL.md](skills/wf-api-integration/SKILL.md) | [SKILL.md](skills/wf-api-integration-upgrade/SKILL.md) |
+| Entry point | [SKILL.md](skills/wf-api-integration-classic/SKILL.md) | [SKILL.md](skills/wf-api-integration-enhanced/SKILL.md) |
 
 > Unsure which prefix applies to you? Check the credentials and endpoint host in your WF onboarding material.
 
 ---
 
-## WF API Integration
+## WorldFirst Classic API
 
 Fund flows and account operations on `/amsin/api/v1/business/*`.
 
 | Domain | Module | Endpoints | Covers |
 |---|---|---|---|
-| Fund Transfer | [Transfer](skills/wf-api-integration/references/transfer/README.md) | 4 | Consult rate/fee, transfer between WF accounts, inquiry, result notification |
-| Payout | [Payout](skills/wf-api-integration/references/payout/README.md) | 4 | Consult, pay to bank card or e-wallet, inquiry, result notification |
-| Beneficiary | [Beneficiary](skills/wf-api-integration/references/beneficiary/README.md) | 6 | Card-template inquiry, bind / remove / edit / list, bind notification |
-| Accounts | [Account Management](skills/wf-api-integration/references/account-management/README.md) | 7 | Account info, balance, FX quota, sub-users, stores, vostro & balance-change notifications |
-| Statements & Reports | [Statement Management](skills/wf-api-integration/references/statement-management/README.md) | 2 | Statement list and detail |
-| Trade Documents | [Trade Order](skills/wf-api-integration/references/trade-order/README.md) | 3 | Submit trade orders (B2C settlement / B2B association), query, notify |
+| Fund Transfer | [Transfer](skills/wf-api-integration-classic/references/transfer/README.md) | 4 | Consult rate/fee, transfer between WF accounts, inquiry, result notification |
+| Payout | [Payout](skills/wf-api-integration-classic/references/payout/README.md) | 4 | Consult, pay to bank card or e-wallet, inquiry, result notification |
+| Beneficiary | [Beneficiary](skills/wf-api-integration-classic/references/beneficiary/README.md) | 6 | Card-template inquiry, bind / remove / edit / list, bind notification |
+| Accounts | [Account Management](skills/wf-api-integration-classic/references/account-management/README.md) | 7 | Account info, balance, FX quota, sub-users, stores, vostro & balance-change notifications |
+| Statements & Reports | [Statement Management](skills/wf-api-integration-classic/references/statement-management/README.md) | 2 | Statement list and detail |
+| Trade Documents | [Trade Order](skills/wf-api-integration-classic/references/trade-order/README.md) | 3 | Submit trade orders (B2C settlement / B2B association), query, notify |
 
 Endpoint-level parameters, examples and error codes live in each module's `<endpoint>/GUIDE.md`; module-level flows and enums live in the module `README.md`.
 
 ---
 
-## WF API Integration Upgrade
+## WorldFirst Enhanced API
 
-The Enhanced API (`/api/open/v1/*`) uses the TypeScript client with typed requests and responses and per-endpoint guides.
+The Enhanced API (`/api/open/v1/*`) provides per-endpoint guides and request and response schemas, with API Key and RSA authentication guidance.
 
 | Domain | Module | Endpoints | Covers |
 |---|---|---|---|
-| Authorization | [oauth2](skills/wf-api-integration-upgrade/references/authorization/oauth2/README.md) | 3 | Start authorization, request access token, revoke token |
-| Accounts | [balance](skills/wf-api-integration-upgrade/references/accounts/balance/README.md) | 2 | Current balances, balance change history |
-| Accounts | [global-accounts](skills/wf-api-integration-upgrade/references/accounts/global-accounts/README.md) | 5 | Open, query, update, close a global receiving account; list |
-| Connected Accounts | [connected-accounts](skills/wf-api-integration-upgrade/references/connected/connected-accounts/README.md) | 3 | Create a connected account (sub-merchant onboarding), query, list |
-| Receiving | [deposits](skills/wf-api-integration-upgrade/references/receiving/deposits/README.md) | 2 | Deposit list and single-deposit detail |
-| Statements & Reports | [statement-report](skills/wf-api-integration-upgrade/references/reporting/statement-report/README.md) | 2 | Statement list and single-statement detail |
-| Beneficiary | [beneficiaries](skills/wf-api-integration-upgrade/references/payouts/beneficiaries/README.md) | 7 | Template inquiry, create / query / list / update / remove, validate |
-| Payout | [payouts](skills/wf-api-integration-upgrade/references/payouts/payouts/README.md) | 3 | Consult fees and rate, create payout, query payout |
-| Foreign Exchange | [quote](skills/wf-api-integration-upgrade/references/foreign-exchange/quote/README.md) | 3 | Live rates, rate history, create binding quote |
-| Foreign Exchange | [deal](skills/wf-api-integration-upgrade/references/foreign-exchange/deal/README.md) | 5 | Create / query / cancel deal, list deals, margin charge records |
-| Foreign Exchange | [settlement](skills/wf-api-integration-upgrade/references/foreign-exchange/settlement/README.md) | 3 | Create settlement, query settlement, list settlements |
-| Foreign Exchange | [reference](skills/wf-api-integration-upgrade/references/foreign-exchange/reference/README.md) | 2 | Trading calendar, supported currency pairs |
-| Issuing | [cardholders](skills/wf-api-integration-upgrade/references/issuing/cardholders/README.md) | 4 | Register cardholder with KYC, query, list, delete |
-| Issuing | [budgets](skills/wf-api-integration-upgrade/references/issuing/budgets/README.md) | 6 | Create / query / list budget accounts, deposit, withdraw, daily balances |
-| Issuing | [otp-management](skills/wf-api-integration-upgrade/references/issuing/otp-management/README.md) | 2 | Query and update whether 3DS OTP is delivered via API |
-| Supporting Services | [file](skills/wf-api-integration-upgrade/references/supporting-service/file/README.md) | 2 | Upload file (base64), get temporary download URL |
-| Supporting Services | [confirmation-letters](skills/wf-api-integration-upgrade/references/supporting-service/confirmation-letters/README.md) | 2 | Create confirmation letter download task, query task and link |
-| Trade Documents | [tradeOrders](skills/wf-api-integration-upgrade/references/supporting-service/tradeOrders/README.md) | 3 | Submit a trade order batch, query batch status, query available settlement quota |
-| payouts | [batch-payouts](skills/wf-api-integration-upgrade/references/payouts/batch-payouts/README.md) | 9 | Batch Payouts |
-| issuing | [cards-management](skills/wf-api-integration-upgrade/references/issuing/cards-management/README.md) | 5 | Cards Management |
-| issuing | [transactions](skills/wf-api-integration-upgrade/references/issuing/transactions/README.md) | 1 | Transactions |
-| reporting | [download-report](skills/wf-api-integration-upgrade/references/reporting/download-report/README.md) | 3 | Download Report |
-| supporting-service | [request-for-information](skills/wf-api-integration-upgrade/references/supporting-service/request-for-information/README.md) | 3 | Request for Information |
+| Authorization | [OAuth 2.0](skills/wf-api-integration-enhanced/references/authorization/oauth2/README.md) | 3 | Start authorization, request access token, revoke token |
+| Accounts | [Balance](skills/wf-api-integration-enhanced/references/accounts/balance/README.md) | 2 | Current balances, balance change history |
+| Accounts | [Global Accounts](skills/wf-api-integration-enhanced/references/accounts/global-accounts/README.md) | 5 | Open, query, update, close a global receiving account; list |
+| Connected Accounts | [Connected Accounts](skills/wf-api-integration-enhanced/references/connected/connected-accounts/README.md) | 3 | Create a connected account (sub-merchant onboarding), query, list |
+| Receiving | [Deposits](skills/wf-api-integration-enhanced/references/receiving/deposits/README.md) | 2 | Deposit list and single-deposit detail |
+| Statements & Reports | [Statement Report](skills/wf-api-integration-enhanced/references/reporting/statement-report/README.md) | 2 | Statement list and single-statement detail |
+| Beneficiary | [Beneficiaries](skills/wf-api-integration-enhanced/references/payouts/beneficiaries/README.md) | 7 | Template inquiry, create / query / list / update / remove, validate |
+| Payout | [Payouts](skills/wf-api-integration-enhanced/references/payouts/payouts/README.md) | 3 | Consult fees and rate, create payout, query payout |
+| Foreign Exchange | [Quote](skills/wf-api-integration-enhanced/references/foreign-exchange/quote/README.md) | 3 | Live rates, rate history, create binding quote |
+| Foreign Exchange | [Deal](skills/wf-api-integration-enhanced/references/foreign-exchange/deal/README.md) | 5 | Create / query / cancel deal, list deals, margin charge records |
+| Foreign Exchange | [Settlement](skills/wf-api-integration-enhanced/references/foreign-exchange/settlement/README.md) | 3 | Create settlement, query settlement, list settlements |
+| Foreign Exchange | [Reference](skills/wf-api-integration-enhanced/references/foreign-exchange/reference/README.md) | 2 | Trading calendar, supported currency pairs |
+| Issuing | [Cardholders](skills/wf-api-integration-enhanced/references/issuing/cardholders/README.md) | 4 | Register cardholder with KYC, query, list, delete |
+| Issuing | [Budget](skills/wf-api-integration-enhanced/references/issuing/budget/README.md) | 6 | Create / query / list budget accounts, deposit, withdraw, daily balances |
+| Issuing | [OTP Management](skills/wf-api-integration-enhanced/references/issuing/otp-management/README.md) | 2 | Query and update whether 3DS OTP is delivered via API |
+| Supporting Services | [File Upload/Download](skills/wf-api-integration-enhanced/references/supporting-service/file-upload-download/README.md) | 2 | Upload file (base64), get temporary download URL |
+| Supporting Services | [Confirmation Letters](skills/wf-api-integration-enhanced/references/supporting-service/confirmation-letters/README.md) | 2 | Create confirmation letter download task, query task and link |
+| Trade Documents | [Trade Orders](skills/wf-api-integration-enhanced/references/supporting-service/trade-orders/README.md) | 3 | Submit a trade order batch, query batch status, query available settlement quota |
+| payouts | [Batch Payouts](skills/wf-api-integration-enhanced/references/payouts/batch-payouts/README.md) | 9 | Batch Payouts |
+| issuing | [Cards Management](skills/wf-api-integration-enhanced/references/issuing/cards-management/README.md) | 5 | Cards Management |
+| issuing | [Transactions](skills/wf-api-integration-enhanced/references/issuing/transactions/README.md) | 1 | Transactions |
+| reporting | [Download Report](skills/wf-api-integration-enhanced/references/reporting/download-report/README.md) | 3 | Download Report |
+| supporting-service | [Request for Information](skills/wf-api-integration-enhanced/references/supporting-service/request-for-information/README.md) | 3 | Request for Information |
 
-The [module and endpoint index](skills/wf-api-integration-upgrade/references/routing.md#模块与接口索引) lists the available interfaces. The [decision tree](skills/wf-api-integration-upgrade/references/routing.md#快速决策树) maps a business question to a module, and each module `README.md` lists its endpoint guides.
+The [module and endpoint index](skills/wf-api-integration-enhanced/references/routing.md#模块与接口索引) lists the available interfaces. The [decision tree](skills/wf-api-integration-enhanced/references/routing.md#快速决策树) maps a business question to a module, and each module `README.md` lists its endpoint guides.
 
 ---
 
@@ -111,25 +110,25 @@ Maintenance: node rules mirror the Harness node skills — `wf-api-intent-recogn
 
 ## Quick Start
 
-Use Node.js 22.18 or later. After the package is published, run these commands from the target project.
+The npm installer requires Node.js 22.18 or later. After publication, run these commands from the target project.
 
 ```bash
 npm exec --package=wf-ai-tools -- worldfirst-skills list
 npm exec --package=wf-ai-tools -- worldfirst-skills install
 ```
 
-The default destination is `.agents/skills` in the current project. Use `install wf-api-integration-upgrade` to install only the Enhanced Skill, or append `--dir .claude/skills` to select a destination. The installer preserves existing files if a skill folder contains different content.
+The default destination is `.agents/skills` in the current project. Use `install wf-api-integration-enhanced` to install only the Enhanced Skill, or append `--dir .claude/skills` to select a destination. The installer accepts legacy names and installs under the current names. If a destination already holds different content, the installer preserves it.
 
-To use the client in a TypeScript project, run `npm install wf-ai-tools`. Follow the relevant guide to configure your environment and authentication. Use the endpoint guide to verify fields and business results.
+Ask your agent for the endpoint you need. It can use the endpoint guide, JSON Schema, and authentication rules to implement the request in your project's language. The single [TypeScript RSA example](examples/rsa.ts) illustrates request signing, raw response verification, and a signed webhook acknowledgment.
 
-- [Classic API TypeScript integration](skills/wf-api-integration/references/common/README.md)
-- [Enhanced API TypeScript integration](skills/wf-api-integration-upgrade/references/common/README.md)
+- [Classic API integration](skills/wf-api-integration-classic/references/common/README.md)
+- [Enhanced API integration](skills/wf-api-integration-enhanced/references/common/README.md)
 
 ## Repository Layout
 
 ```text
 skills/       Classic, Enhanced, and pipeline Agent Skills
-src/api/      TypeScript client, endpoints, models, and callbacks
+examples/     TypeScript RSA signing and verification example
 src/skills/   Skill catalog and installer
 src/cli.ts    npm command entry point
 test/         Offline tests
@@ -137,7 +136,7 @@ test/         Offline tests
 
 ## Common Ground
 
-Both skills use the same RSA256 scheme — `SHA256withRSA`, PKCS#8 private key, X.509 WF public key, signature header `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>`. The TypeScript client verifies RSA responses before parsing them. Verify webhook signatures before processing notifications.
+Both API versions document RSA256 with `SHA256withRSA`, a PKCS#8 private key, an X.509 WorldFirst public key, and a `Signature` header containing `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>`. Verify signatures against the original response or webhook bytes before parsing.
 
 Security rules that apply to any generated code:
 
@@ -150,7 +149,7 @@ Security rules that apply to any generated code:
 
 - Generated code is a starting point: verify business logic, amounts, currencies and status handling in your own review.
 - Where a guide and the live WF documentation disagree, follow the live documentation and raise it so the skill can be corrected.
-- New modules and endpoints are added under the owning skill's `references/` directory; remember to update the skill's routing reference, endpoint registry, and TypeScript types.
+- Add new modules and endpoints under the owning skill's `references/` directory. Keep the routing reference, endpoint guide, and JSON Schema aligned.
 
 ## License
 

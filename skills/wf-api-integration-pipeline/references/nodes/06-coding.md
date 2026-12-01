@@ -1,6 +1,6 @@
 # 节点 6 · 编码
 
-> 对应 Harness 节点 `coding`（skill：wf-coding，接口知识来自 wf-api-integration-upgrade）。
+> 对应 Harness 节点 `coding`（skill：wf-coding，接口知识来自 wf-api-integration-enhanced）。
 
 **目标**：以系分文档为蓝本，在客户工程中生成生产级 WorldFirst 集成代码。
 **完成标志**：集成代码已生成、生成后检查（含编译）通过，并向客户列出全部新增 / 修改的文件。
@@ -21,12 +21,12 @@ WorldFirst 接口持续更新，接口的字段、参数、枚举、错误码**�
 
 ## 第 1 步：准备
 
-1. 读取系分文档 `docs/wf-system-analysis.md` 与进度文件中的 `integration.environment`、`integration.keyManagement`、`authMethod`。
+1. 读取系分文档 `docs/wf-system-analysis.md` 与进度文件中的 `integration.environment`、`integration.keyManagement`、`authMethod`。优先使用客户明确指定的语言，否则使用工程设置节点记录的目标模块语言。仍无法判断时请客户选择。
 2. 按上一节取得每个接口及通用文档的 `.md`。
 3. 确定目标代码位置（优先级从高到低）：
    1. 客户指定的路径；
-   2. 工程里已有的 WorldFirst 集成代码（搜索 `WorldFirstClient` 或同类封装）所在位置，复用不重复生成；
-   3. 按 TypeScript 工程结构放在负责网关或外部调用的目录，例如 `src/integrations/worldfirst/`；
+   2. 工程里已有的 WorldFirst HTTP 或支付集成模块所在位置，复用其现有封装；
+   3. 按目标语言与工程约定放在负责网关或外部调用的目录；
    4. 多模块工程放到负责外部调用的模块（infrastructure / gateway），而非 app / trigger 模块；
    5. 仍无法判断时询问客户，不要默认放置。
 4. 依赖：只补充工程里完全缺失的依赖（JSON 库、HTTP 客户端等已有功能等效依赖时直接复用），不升级、不替换已有依赖。
@@ -42,7 +42,7 @@ WorldFirst 接口持续更新，接口的字段、参数、枚举、错误码**�
 | 通知验签 | HMAC-SHA256（Webhook Secret，校验 `request-time` 时间容差，同时尝试 `signature` 与 `previousSignature`，常量时间比较） | 用平台公钥验签；应答按文档签名 |
 | 公共模型 | Result、错误码、异常；Amount、Address、UserName 等公共类型 | 同左 |
 
-TypeScript 工程复用 `wf-ai-tools` 的 `WorldFirstClient`，将版本设为 `enhanced` 并选择应用的认证方式。认证细节以 `authentication.md` 为准。
+按 `authentication.md` 复用目标工程现有的 HTTP、JSON 和密码学库。若也安装了 Enhanced Skill，可用其共用 RSA 示例核对原文签名和验签过程。
 
 **按接口生成**：每个已集成接口生成 Service 方法与 request / response / domain 模型，字段、类型、必填性、枚举逐一来自该接口的线上 `.md`；新的错误码追加到已有错误码定义末尾，不覆盖已有内容。
 
@@ -57,7 +57,7 @@ TypeScript 工程复用 `wf-ai-tools` 的 `WorldFirstClient`，将版本设为 `
 ## 第 3 步：生成后检查
 
 1. **模型字段一致性**：逐个对比生成的模型与线上 `.md` 的 Request / Response Parameters（字段数量、名称、类型、必填性、枚举），不一致按文档修正后重新检查。
-2. **编译**：运行工程的 TypeScript 类型检查或构建脚本，例如 `npx tsc --noEmit`。编译需要下载依赖而网络不可用时如实说明。
+2. **项目检查**：运行目标工程已有的构建、静态检查或相关测试。检查需要下载依赖而网络不可用时如实说明。
 3. **包名与导入**：包名与目标位置一致、无缺失导入、无循环依赖、注解与配置的包路径正确。
 4. **凭证扫描**：在本次新增 / 修改的文件中搜索 `irak_`、`iwsc_`、`BEGIN PRIVATE KEY`、`BEGIN RSA PRIVATE KEY`，必须没有命中。
 
@@ -66,7 +66,7 @@ TypeScript 工程复用 `wf-ai-tools` 的 `WorldFirstClient`，将版本设为 `
 ```text
 生成后检查完成
 1. 模型字段一致性：PayoutCreateRequest（14 个字段）、PayoutCreateResponse（6 个字段）与线上文档一致
-2. 编译：TypeScript 类型检查通过
+2. 项目检查：目标模块构建通过
 3. 导入：模块路径正确，导入完整，无循环依赖
 4. 凭证扫描：无命中
 ```

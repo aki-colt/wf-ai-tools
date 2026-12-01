@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "List Card Transactions",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/list_card_transactions.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "fromCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "toCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cursor": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "statuses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 9
+        },
+        "cardNo": {
+          "type": "string"
+        },
+        "merchantName": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "cardNickName": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "budgetAccountIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50
+        },
+        "cardId": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "limit",
+        "fromCreatedAt",
+        "toCreatedAt"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "WAITING_DEDUCT",
+                  "PROCESSING",
+                  "WAITING_CLEARANCE",
+                  "SUCCESS",
+                  "FAILED",
+                  "PARTIAL_CANCELLED",
+                  "CANCELLED",
+                  "PARTIAL_REFUNDED",
+                  "REFUNDED"
+                ]
+              },
+              "transactedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "maskedCardNo": {
+                "type": "string",
+                "maxLength": 32
+              },
+              "cardNickName": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "cardId": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "merchantName": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "merchantCategoryCode": {
+                "type": "string",
+                "maxLength": 16
+              },
+              "merchantRegion": {
+                "type": "string"
+              },
+              "authCode": {
+                "type": "string",
+                "maxLength": 32
+              },
+              "tradeRegion": {
+                "type": "string"
+              },
+              "tradeAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "inAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "outAmount": {
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+              },
+              "exchangeRate": {
+                "type": "string",
+                "maxLength": 32
+              },
+              "billType": {
+                "type": "string",
+                "enum": [
+                  "CARD_PAYMENT",
+                  "CARD_REFUND"
+                ]
+              },
+              "payerAccountNo": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "payerBalanceType": {
+                "type": "string",
+                "enum": [
+                  "NORMAL_BALANCE",
+                  "SAME_NAME_TOP_UP_BALANCE",
+                  "BUDGET_BALANCE"
+                ]
+              },
+              "payerBudgetId": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "failureCode": {
+                "type": "string"
+              },
+              "failureMessage": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "nextCursor": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "prevCursor": {
+          "type": "string",
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}

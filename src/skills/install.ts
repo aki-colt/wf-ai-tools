@@ -1,10 +1,11 @@
-import { cp, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm } from "node:fs/promises";
+import { copyFile, cp, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isSkillName } from "./catalog.js";
 import type { SkillName } from "./catalog.js";
 
 const bundledSkills = fileURLToPath(new URL("../../skills/", import.meta.url));
+const rsaExample = fileURLToPath(new URL("../../examples/rsa.ts", import.meta.url));
 
 function isMissing(error: unknown): boolean {
   return (error as NodeJS.ErrnoException).code === "ENOENT";
@@ -49,34 +50,36 @@ async function alreadyInstalled(source: string, target: string): Promise<boolean
 
 export async function installSkills(names: readonly SkillName[], directory: string) {
   if (names.some((name) => !isSkillName(name))) throw new TypeError("Unknown WorldFirst skill");
+  if (names.length === 0) return [];
   const root = resolve(directory);
-  const results = await Promise.all([...new Set(names)].map(async (name) => {
-    const source = join(bundledSkills, name);
-    const target = join(root, name);
-    const installed = await alreadyInstalled(source, target);
-    return { name, source, target, installed };
-  }));
-  if (results.every(({ installed }) => installed)) return results;
-
   await mkdir(root, { recursive: true });
   const staging = await mkdtemp(join(root, ".worldfirst-skills-"));
   try {
-    for (const { name, source, target, installed } of results) {
-      if (installed) continue;
+    const results = [];
+    for (const name of new Set(names)) {
       const stagedSkill = join(staging, name);
-      await cp(source, stagedSkill, { recursive: true, force: false, errorOnExist: true });
-      if (await alreadyInstalled(source, target)) continue;
+      const target = join(root, name);
+      await cp(join(bundledSkills, name), stagedSkill, { recursive: true, force: false, errorOnExist: true });
+      if (name !== "wf-api-integration-pipeline") {
+        await copyFile(rsaExample, join(stagedSkill, "references", "common", "rsa-example.ts"));
+      }
+      results.push({ stagedSkill, target, installed: await alreadyInstalled(stagedSkill, target) });
+    }
+
+    for (const { stagedSkill, target, installed } of results) {
+      if (installed) continue;
+      if (await alreadyInstalled(stagedSkill, target)) continue;
       try {
         await rename(stagedSkill, target);
       } catch (error) {
         const code = (error as NodeJS.ErrnoException).code;
-        if ((code !== "EEXIST" && code !== "ENOTEMPTY") || !await alreadyInstalled(source, target)) {
+        if ((code !== "EEXIST" && code !== "ENOTEMPTY") || !await alreadyInstalled(stagedSkill, target)) {
           throw error;
         }
       }
     }
+    return results;
   } finally {
     await rm(staging, { recursive: true, force: true });
   }
-  return results;
 }

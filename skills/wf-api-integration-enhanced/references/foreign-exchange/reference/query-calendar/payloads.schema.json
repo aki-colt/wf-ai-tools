@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Query Trading Calendar",
+  "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/query_trading_calendar.md",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "dealType": {
+          "type": "string",
+          "enum": [
+            "UNFUNDED_SPOT",
+            "FORWARD"
+          ]
+        },
+        "startDate": {
+          "type": "string"
+        },
+        "endDate": {
+          "type": "string"
+        },
+        "buyCurrency": {
+          "type": "string"
+        },
+        "sellCurrency": {
+          "type": "string"
+        },
+        "calendarType": {
+          "type": "string",
+          "enum": [
+            "DEAL_CALENDAR",
+            "SETTLEMENT_CALENDAR"
+          ]
+        }
+      },
+      "required": [
+        "dealType",
+        "startDate",
+        "endDate",
+        "buyCurrency",
+        "sellCurrency"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+        },
+        "availableDates": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  }
+}
