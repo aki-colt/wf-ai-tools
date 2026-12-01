@@ -1,0 +1,37 @@
+{
+  "name": "wf-ai-tools",
+  "version": "0.1.0",
+  "description": "WorldFirst API integration skills and TypeScript client for Node.js.",
+  "type": "module",
+  "license": "MIT-0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aki-colt/wf-ai-tools.git"
+  },
+  "keywords": ["worldfirst", "agent-skills", "typescript"],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "bin": {
+    "worldfirst-skills": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist/**/*.js", "dist/**/*.d.ts", "skills", "LEGAL.md", "README_zh.md", "resources/logos"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && tsc -p test/tsconfig.json && node --test test/api.test.ts test/skills.test.ts",
+    "prepack": "npm run --silent build"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~5.9.3"
+  }
+}
