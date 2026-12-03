@@ -25,6 +25,8 @@ Get the current status and full details of a payout by ID. Poll this endpoint to
 
 ## Request parameters
 
+Use the WorldFirst payout `id` returned by Create a Payout.
+
 ### Request example
 
 ```json
@@ -34,6 +36,8 @@ Get the current status and full details of a payout by ID. Poll this endpoint to
 ```
 
 ## Response parameters
+
+When the query succeeds, use the top-level `status` for the payout outcome. `FAILED` can include `failureCode` and `failureMessage`. `RETURNED` can include `returnedAmount` and `returnedAt`.
 
 ### Response example
 

@@ -28,16 +28,15 @@
           "description": "Payout order ID"
         },
         "status": {
-          "type": "string",
-          "description": "Payout status: `PROCESSING`, `SUCCESS`, `FAIL`, `RETURN`"
+          "$ref": "../../../common/payloads.schema.json#/$defs/PayoutStatus"
         },
         "failureCode": {
           "type": "string",
-          "description": "Reason code for failure (returned on `status=FAIL`"
+          "description": "Payout failure reason code returned when status is FAILED."
         },
         "failureMessage": {
           "type": "string",
-          "description": "Description of the cause of failure (returned on `status=FAIL` time)"
+          "description": "Payout failure details returned when status is FAILED."
         },
         "businessSceneCode": {
           "type": "string"
@@ -238,12 +237,12 @@
         },
         "returnedAmount": {
           "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
-          "description": "Return amount (returned on `status=RETURN`)"
+          "description": "Amount returned to the payer when status is RETURNED."
         },
         "returnedAt": {
           "type": "string",
           "format": "date-time",
-          "description": "Return Time (returning `status=RETURN` time)"
+          "description": "Time the payout was returned, available when status is RETURNED."
         },
         "promotionList": {
           "type": "array",

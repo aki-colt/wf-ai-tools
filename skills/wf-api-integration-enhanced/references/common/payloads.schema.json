@@ -27,21 +27,58 @@
             "S",
             "F",
             "U"
-          ]
+          ],
+          "description": "API request outcome. S means the request succeeded, F means it failed, and U means the outcome is unknown. Read the resource-level status to track asynchronous processing."
         },
         "resultCode": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Machine-readable result code. SUCCESS accompanies S. For F or U, handle the specific error code using the endpoint documentation."
         },
         "resultMessage": {
           "type": "string",
-          "maxLength": 256
+          "maxLength": 256,
+          "description": "Human-readable message for diagnostics."
         }
       },
       "required": [
         "resultStatus",
         "resultCode"
-      ]
+      ],
+      "if": {
+        "properties": {
+          "resultStatus": {
+            "const": "S"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "resultCode": {
+            "const": "SUCCESS"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "resultCode": {
+            "not": {
+              "const": "SUCCESS"
+            }
+          }
+        }
+      }
+    },
+    "PayoutStatus": {
+      "$comment": "Source: https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview",
+      "type": "string",
+      "enum": [
+        "PROCESSING",
+        "SUCCESS",
+        "FAILED",
+        "RETURNED"
+      ],
+      "description": "Business status of a single payout. A successful payout can later be returned by the receiving bank."
     },
     "Address": {
       "type": "object",

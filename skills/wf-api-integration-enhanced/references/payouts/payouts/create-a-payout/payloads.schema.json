@@ -29,10 +29,12 @@
           "description": "Payment purpose code: `GDS`, `TXS`, `ACM`, `GST`, `COM`, `TOA`, `SAL`"
         },
         "sourceAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Currency debited from the payer. Set value to fix the debit amount. Include currency even when payoutAmount supplies the value."
         },
         "payoutAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Currency received by the beneficiary. Set value to fix the received amount. Include currency even when sourceAmount supplies the value."
         },
         "beneficiary": {
           "type": "object",
@@ -188,7 +190,7 @@
               "type": "string"
             }
           },
-          "description": "Beneficiary information. Provide one of `beneficiaryId`, `bankDetails`, or `walletDetails`"
+          "description": "Beneficiary information for the selected payout route. Include bankDetails for a bank-account payout."
         },
         "payer": {
           "type": "object",
@@ -225,7 +227,9 @@
           "type": "object",
           "properties": {
             "quoteId": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1,
+              "description": "Unexpired transferQuote.quoteId from Consult a Payout."
             },
             "currencyPair": {
               "type": "string",
@@ -243,7 +247,10 @@
               "format": "date-time"
             }
           },
-          "description": "For cross-currency payouts, supply the `quoteId` returned by `consult_a_payout`"
+          "required": [
+            "quoteId"
+          ],
+          "description": "Omit for same-currency payouts. For cross-currency payouts, omit to use the live rate or pass the quote ID from Consult a Payout to lock the rate."
         },
         "fvtPreference": {
           "type": "string",
@@ -376,8 +383,8 @@
           "description": "Unique payout identifier"
         },
         "status": {
-          "type": "string",
-          "description": "Payout status: `PROCESSING`, `SUCCESS`, `FAIL`, `RETURN`"
+          "$ref": "../../../common/payloads.schema.json#/$defs/PayoutStatus",
+          "description": "Payout business status. PROCESSING means the payout is awaiting its outcome."
         },
         "createdAt": {
           "type": "string",
@@ -385,11 +392,11 @@
         },
         "failureCode": {
           "type": "string",
-          "description": "Failure reason code returned when `status=FAIL`"
+          "description": "Payout failure reason code returned when status is FAILED."
         },
         "failureMessage": {
           "type": "string",
-          "description": "Failure details returned when `status=FAIL`"
+          "description": "Payout failure details returned when status is FAILED."
         },
         "payer": {
           "type": "object",

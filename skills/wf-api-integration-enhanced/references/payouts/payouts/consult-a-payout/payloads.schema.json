@@ -16,10 +16,12 @@
           "description": "Payment surpose code. See [PurposeCode](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview)"
         },
         "sourceAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Currency debited from the payer. Set value to fix the debit amount. Include currency even when payoutAmount supplies the value."
         },
         "payoutAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Currency received by the beneficiary. Set value to fix the received amount. Include currency even when sourceAmount supplies the value."
         },
         "beneficiary": {
           "type": "object",
@@ -323,7 +325,7 @@
               "format": "date-time"
             }
           },
-          "description": "Cross-Current Payout's FX quite. Return when currency exchange is required. Enter `quoteId` into new_a_payout to lock this exchange rate"
+          "description": "FX quote returned when conversion is required. Pass its quoteId in Create a Payout before expiresAt to lock the rate."
         },
         "payer": {
           "type": "object",

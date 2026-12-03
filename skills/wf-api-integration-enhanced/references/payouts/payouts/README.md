@@ -1,4 +1,4 @@
-# Payout (Payuts) module
+# Payouts
 
 ## Official documentation
 
@@ -8,9 +8,9 @@
 
 | Endpoint | Directory | Description | Endpoint |
 |------|------|------|----------|
-| Counselling | `consult-a-payout/GUIDE.md` | Pre-check payout and get feed and exchange rate estimates, not physically moving funds | `POST /api/open/v1/payouts/consult` |
-| Create Payout | `create-a-payout/GUIDE.md` | Launch payout to beneficial bank account or e-wallet | `POST /api/open/v1/payouts/create` |
-| Query | `query-a-payout/GUIDE.md` | Query the current status and details from payout order ID | `POST /api/open/v1/payouts/query` |
+| Consult a Payout | `consult-a-payout/GUIDE.md` | Validate routing, estimate fees, and obtain an FX quote | `POST /api/open/v1/payouts/consult` |
+| Create a Payout | `create-a-payout/GUIDE.md` | Initiate a payout to a bank account or e-wallet | `POST /api/open/v1/payouts/create` |
+| Query a Payout | `query-a-payout/GUIDE.md` | Retrieve the current status and details by payout ID | `POST /api/open/v1/payouts/query` |
 
 ## Integration
 
@@ -20,30 +20,21 @@ Configure HTTPS and authentication using the [common integration guide](../../co
 
 ### Same-currency payouts
 
-1. Call `createPayout` Launch payout (no consult)
-2. Call `queryPayout` poll final status when responding to `status=PROCESSING`
-3. Final status is `SUCCESS` (successful) or `FAIL` (failure)
+Use the same currency in `sourceAmount` and `payoutAmount` and omit `transferQuote`. You can call [Create a Payout](create-a-payout/GUIDE.md) directly and use [Consult a Payout](consult-a-payout/GUIDE.md) to pre-check routing or fees.
 
 ### Cross-currency payouts
 
-1. Call `consultPayout` to get the FX quote (`quoteId`).
-2. Pass `quoteId` in `transferQuote.quoteId` of `createPayout` to lock the exchange rate.
-3. Call `queryPayout` poll final status when responding to `status=PROCESSING`
+Use distinct source and payout currencies. To lock the rate, call [Consult a Payout](consult-a-payout/GUIDE.md) and pass its unexpired `transferQuote.quoteId` to [Create a Payout](create-a-payout/GUIDE.md). Omit `transferQuote` to use the live market rate.
 
-### Polling strategy
+### Confirm the payout outcome
 
-- Up to 7 times, exponential backoff: 5/10/20/40/80/160/320 minutes
-- Final status: `SUCCESS` (successful), `FAIL` (failure), `RETURN` (return)
+When `result.resultStatus` is `S`, read the separate payout `status`. For `PROCESSING`, use the WorldFirst payout `id` with [Query a Payout](query-a-payout/GUIDE.md) or process verified [payout webhooks](https://docs.worldfirst.com/wfdocs/api-sdk/listen_for_webhook_events). A payout in `SUCCESS` can subsequently become `RETURNED`.
 
 ## Implementation notes
 
-- `requestId` is the idempotency key. Use a unique value for each new payout, preferably UUID.
-- Specify exactly one of `sourceAmount.value` and `payoutAmount.value`.
-- `sourceAmount.currency` and `payoutAmount.currency` must specify
-- Cross-currence payout must first call `consultPayout` to get `quoteId`, `quoteId` has interpretation time
-- `purposeCode` For required field
-- Beneficial information is provided in three options: `beneficiaryId` (registered beneficial), `bankDetails` (direct pass card details), `walletDetails` (wallet account)
-- The fund-type interface results cannot be assumed: confirmation must be made through `queryPayout` or asynchronous observation
+- Include both amount objects with their own `currency` fields. Set exactly one of `sourceAmount.value` and `payoutAmount.value`.
+- Assign a unique `requestId` to each new payout. Reuse the same `requestId` and payload for retries of that payout. Follow the [API result rules](../../common/README.md#api-results) for failures and unknown outcomes.
+- Provide the payment purpose and beneficiary details for the applicable payout route.
 
 ## Enum reference
 
@@ -51,22 +42,18 @@ Configure HTTPS and authentication using the [common integration guide](../../co
 
 | Value | Description |
 |----|------|
-| `PROCESSING` | Payout Processing |
-| `SUCCESS` | Payout Success |
-| `FAIL` | Payout failed, check `failureCode` and `failureMessage` |
-| `RETURN` | Return, check `returnedAmount` and `returnedAt` |
+| `PROCESSING` | The payment network is processing the payout. |
+| `SUCCESS` | The payout was delivered to the beneficiary. |
+| `FAILED` | The payout failed. Read `failureCode` and `failureMessage`. |
+| `RETURNED` | The receiving bank returned the payout. The query can include `returnedAmount` and `returnedAt`. |
 
 ### BusinessSceneCode
 
 | Value | Description |
 |----|------|
-| `PAYOUT` | Agent Payout |
-| `THIRD_PARTY_TRANSFER` | Transfer to third party bank account |
-| `THIRD_PARTY_PAYOUT` | Payout to third-party card |
-| `SAME_NAME_TRANSFER` | Bank account of the same name |
-| `SAME_NAME_PAYOUT` | The same name as Katigue |
-| `BENEFICIARY_TOKEN_TRANSFER` | Registered transfer between |
-| `PURCHASE_TRANSFER` | Vendor procurement payout |
+| `THIRD_PARTY_PAYOUT` | Payout to a third-party bank account or digital wallet. |
+| `SAME_NAME_PAYOUT` | Withdrawal to a same-name bank account or digital wallet. |
+| `MULTI_ACCOUNT_TRANSFER` | Transfer between parent and sub-accounts. |
 
 ### PurposeCode
 

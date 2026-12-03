@@ -25,10 +25,7 @@ Validate the payout and estimate fees and exchange rates. No funds are moved. Us
 
 ## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `sourceAmount` | Amount | No | The amount of the source currency from the payer account. `sourceAmount` and `payoutAmount` shall be specified `currency`, but only `value`. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types) |
-| `payoutAmount` | Amount | No | `sourceAmount` and `payoutAmount` shall specify the amount received in the target currency `currency`, but only `value`. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types) |
+Include both `sourceAmount` and `payoutAmount` with their respective `currency` fields. Set exactly one of `sourceAmount.value` and `payoutAmount.value`.
 
 ### Request example
 
@@ -70,6 +67,8 @@ Validate the payout and estimate fees and exchange rates. No funds are moved. Us
 
 ## Response parameters
 
+When conversion is required, use the returned `transferQuote.quoteId` before `transferQuote.expiresAt` to lock the rate in [Create a Payout](../create-a-payout/GUIDE.md).
+
 ### Response example
 
 ```json
@@ -85,9 +84,9 @@ Validate the payout and estimate fees and exchange rates. No funds are moved. Us
   "transferQuote": {
     "quoteId": "12345678910xxx",
     "currencyPair": "HKD/USD",
-    "clientRate": "7.892342342",
-    "effectiveAt": "2025-04-19T13:08:56Z",
-    "expiresAt": "2026-04-19T13:08:56Z"
+    "clientRate": 7.892342342,
+    "effectiveAt": "2026-04-19T13:08:56Z",
+    "expiresAt": "2026-04-19T13:09:26Z"
   },
   "payer": {
     "region": "HK",

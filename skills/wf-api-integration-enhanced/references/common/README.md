@@ -15,7 +15,17 @@ Confirm scenario rules and error codes in the [WorldFirst official documentation
 - For delegated accounts, send either `account-id` or `access-token` as specified by the endpoint, at most one per request. OAuth endpoints require neither header. See the [official authentication documentation](https://docs.worldfirst.com/wfdocs/api-sdk/authentication.md) for exceptions such as Connected Accounts.
 - [OAuth authorization](../authorization/oauth2/authorize/GUIDE.md) uses a browser redirect. Build the authorization URL with query parameters, store a randomly generated `state`, and verify it in the callback.
 
-Read `result` and the endpoint's error codes to determine the business outcome. Handle HTTP, network, and signature verification failures separately.
+## API results
+
+After a successful HTTP exchange and any required signature verification, read `result.resultStatus` first. Use `result.resultCode` for programmatic handling. Treat `result.resultMessage` as human-readable text.
+
+| `resultStatus` | Handling |
+|---|---|
+| `S` | The request succeeded and `resultCode` is `SUCCESS`. For asynchronous operations, read the resource-level `status` and use the documented query or webhook to confirm the outcome. |
+| `F` | The request failed. Handle the specific `resultCode` and correct the cause before retrying. |
+| `U` | The outcome is unknown. Query the resource if its identifier is available, or follow the endpoint's rules for retrying the same request. For an idempotent write, reuse the original `requestId` and payload. |
+
+Keep HTTP, network, and signature verification failures distinct from a verified API result. See [WorldFirst Result](https://docs.worldfirst.com/wfdocs/api-sdk/result).
 
 ## Common data types
 
@@ -121,6 +131,6 @@ The npm installer puts the shared TypeScript RSA example at `references/common/r
 
 ## Integration checks
 
-- Check fields, conditions, enum values, and error codes against `GUIDE.md`. Use integer minor currency units and preserve integer precision when serializing and parsing amounts.
-- Generate a unique idempotency ID for every financial write and confirm the final status by query or notification.
+- Check fields and enums against the endpoint's JSON Schema and scenario rules against its `GUIDE.md`. Use integer minor currency units and preserve integer precision when serializing and parsing amounts.
+- Assign a unique `requestId` to each new operation on endpoints that use it as an idempotency key. Reuse it for retries of that operation. Confirm asynchronous outcomes by query or notification.
 - Run the target project's build, static checks, or relevant tests. Manage sandbox and production credentials separately. Avoid logging sensitive responses.
