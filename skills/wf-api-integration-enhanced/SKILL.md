@@ -1,34 +1,37 @@
 ---
 name: wf-api-integration-enhanced
 description: >-
-  查询或通过 HTTPS 接入指定的 WorldFirst（万里汇）Enhanced API（/api/open/v1/），适用于任意语言。
-  覆盖全球收款账户、二级商户管理、单笔付款、批量付款、额度管理、发卡及账单管理、账务账单、外汇、OAuth 2.0、报表下载和补充资料。
-  提供接口指引、JSON Schema、RSA256 签名验签、API Key 认证与 Webhook 处理流程。按用户选择或目标工程确定实现语言。
+  Look up or integrate WorldFirst Enhanced HTTPS APIs (/api/open/v1/) in any language.
+  Covers global accounts, connected accounts, single and batch payouts, budgets, card issuing and
+  card statements, account statements, foreign exchange, OAuth 2.0, report downloads, and requests
+  for information. Provides API guides, JSON Schema, RSA256 signing and verification, API Key
+  authentication, and webhook processing. Use the language requested by the user or infer it from
+  the target project.
 ---
 
 # WorldFirst Enhanced API Skill
 
-通过 HTTPS 接入 WorldFirst (万里汇) Enhanced API，基于 `/api/open/v1/` 前缀。需要创建沙箱应用、执行验收和申请上线时，使用 `wf-api-integration-pipeline`。
+Integrate with the WorldFirst Enhanced API over HTTPS. Enhanced endpoints use `/api/open/v1/`. Use `wf-api-integration-pipeline` to create a sandbox application, complete acceptance tests, and apply to go live.
 
-## 选择接口
+## Select an endpoint
 
-1. 从 [快速决策树、场景匹配和模块索引](references/routing.md) 识别目标模块。
-2. 读取模块 README 的接口列表，再打开对应的 `GUIDE.md` 和同目录的 `payloads.schema.json`。从 [WorldFirst 官方文档索引](https://docs.worldfirst.com/llms.txt) 按模块、方法和路径定位接口页，核对字段、条件必填、枚举和错误码。
-3. OAuth 授权页使用浏览器重定向。按 [OAuth 授权指引](references/authorization/oauth2/authorize/GUIDE.md) 构造 URL 并验证回调。
+1. Identify the target module using the [decision tree, scenarios, and module index](references/routing.md).
+2. Use the module README to find the endpoint, then open its `GUIDE.md` and adjacent `payloads.schema.json`. Find the corresponding page in the [WorldFirst official documentation index](https://docs.worldfirst.com/llms.txt) by module, method, and path. Check fields, conditional requirements, enumerations, and error codes.
+3. OAuth authorization uses a browser redirect. Follow the [OAuth authorization guide](references/authorization/oauth2/authorize/GUIDE.md) to construct the URL and verify the callback.
 
-## 选择语言
+## Select a language
 
-查询接口信息时，直接提供契约和认证规则。需要编写代码时，优先使用用户指定的语言。用户未指定时，根据目标模块的源码、依赖清单和构建工具判断，并沿用其 HTTP、JSON 和密码学库。没有目标工程，或多语言工程有多个同样合适的模块时，请用户选择语言或模块。
+For API lookups, provide the contract and authentication rules directly. When writing code, use the language requested by the user. If the user did not specify a language, infer it from the target module's source files, dependency manifest, and build tools. Reuse the project's HTTP, JSON, and cryptography libraries. Ask the user to choose a language or module if there is no target project, or if several modules in a multilingual project are equally suitable.
 
-## 接入流程
+## Integration workflow
 
-1. 确认网关环境、应用认证方式与安全凭证来源。沙箱和生产使用各自的网关和凭证。
-2. 按 [通用接入指南](references/common/README.md) 使用所选语言的 HTTP 和认证实现，按端点规则附加代理账户请求头。随 Skill 安装的 RSA 示例可用于核对原文签名流程。
-3. 生成工程所需的请求映射和结果处理，按 `GUIDE.md` 核对字段、条件和业务状态。项目已有同类封装时复用。
-4. 运行目标项目已有的构建、静态检查或相关测试，并核对导入路径。
+1. Confirm the gateway environment, the application's authentication mode, and the credential source. Use each environment's own gateways and credentials.
+2. Implement HTTP calls and authentication in the selected language using the [common integration guide](references/common/README.md). Add delegation headers as specified by the endpoint. The RSA example bundled with the skill illustrates how to sign the original bytes.
+3. Generate the request mapping and result handling needed by the project. Use `GUIDE.md` to check fields, conditions, and business statuses. Reuse existing wrappers where available.
+4. Run the target project's existing build, static checks, or relevant tests and verify import paths.
 
-## 安全规则
+## Security rules
 
-- 始终通过 HTTPS 发送请求。RSA 响应必须验签，通知需按所选认证方式在处理业务前验签。
-- 从环境变量、部署侧配置或密钥管理服务加载凭证。避免记录凭证、签名和完整业务载荷。
-- 创建类接口应使用唯一幂等键，重试时保持请求内容一致。资金最终状态通过查询或异步通知确认。
+- Send all requests over HTTPS. Verify RSA-signed responses. Verify notifications using the configured authentication mode before running business logic.
+- Load credentials from environment variables, deployment configuration, or a secrets manager. Avoid logging credentials, signatures, and complete business payloads.
+- Use unique idempotency keys for create operations and keep the request content unchanged on retries. Confirm the final financial status by querying the operation or receiving an asynchronous notification.

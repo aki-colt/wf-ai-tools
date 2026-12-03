@@ -1,131 +1,131 @@
-# worldfirst CLI 使用约定与命令速查
+# Worldfirst CLI use engagement and command to speed it up.
 
-## 调用约定
+## Call the deal.
 
-- 所有命令都加 `--json`，解析 stdout 的统一信封：成功为 `{"ok":true,"data":...}`，失败为 `{"ok":false,"error":{"code":"...","message":"..."}}`。按 `error.code` 决策，不要匹配 message 文案；过程提示走 stderr，不影响解析。
-- 应用级命令每次显式指定应用：
-  - 大多数命令用 `--app-id <ClientId>`；
-  - `acceptance` 系列用 `--client-id <ClientId>`；
-  - `webhooks delete` 没有这两个参数，用只作用于本条命令的环境变量：`WF_CLIENT_ID=<ClientId> worldfirst webhooks delete ...`（PowerShell：先 `$env:WF_CLIENT_ID='<ClientId>'`，执行完 `Remove-Item Env:WF_CLIENT_ID`）。
-- 不要执行 `worldfirst app use`：它会改写客户终端里全局选中的应用；本 skill 一律显式传 ID。
-- 不要传 `--base-url`：服务地址由 CLI 配置统一管理，传入会被持久化改写。
-- `app overview`、`app catalog`、`webhooks events`、`acceptance cases` 的输出较长，一次取全量，不要用 `head` / `tail` 截断。
-- 直接按本文件的模板调用；只有报 `unknown command` / `unknown flag`（CLI 版本差异）时才查 `worldfirst <命令> --help`，并建议客户升级 CLI。
-- 长驻命令（`listen`、`logs tail`）会一直运行到 Ctrl+C，不要在前台阻塞对话：请客户在单独的终端运行；宿主支持后台任务时也可后台运行，用完及时停止。
-- 含换行的 PEM 公钥优先用文件参数（`--key-file`）；没有文件参数的命令（`--public-key`）在 bash/zsh 里用 `"$(cat public_key.pem)"`，在 PowerShell 里用 `(Get-Content -Raw .\public_key.pem)`。
-- 时间参数（如 `logs api --start`）用 RFC3339 UTC 时间（如 `2026-11-19T08:00:00Z`）或毫秒时间戳。
+- All commands are added `--json`, parsing the stdout unified envelope: successful as `{"ok":true,"data":...}`, failed as `{"ok":false,"error":{"code":"...","message":"..."}}`. Press `error.code` for decision, do not match the message file. Process prompting takes, does not affect the resolution.
+- Apply level commands to specify each active application:
+  - Most commands are used `--app-id <ClientId>`.
+  - `acceptance` Series use `--client-id <ClientId>`.
+  - `webhooks delete` Without these two parameters, use the environmental variable that only works for this command: `WF_CLIENT_ID=<ClientId> worldfirst webhooks delete ...` (PowerShell: first `$env:WF_CLIENT_ID='<ClientId>'`, execute `Remove-Item Env:WF_CLIENT_ID`).
+- Do not execute `worldfirst app use`: It rewrites the global application selected in the customer terminal. Ben skill is always visible ID.
+- Do not send `--base-url`: service addresses are centrally managed by the CLI configuration, and entry will be rewritten on a permanent basis.
+- `app overview`, `app catalog`, `webhooks events`, `acceptance cases` output is long, full at once, not cut with `head`/ `tail`.
+- Call direct to the template of this document. Check `worldfirst <Command> --help` only when reporting `unknown command` / `unknown flag` (Variations in CLI version) and recommend customer upgrade CLI.
+- The permanent command (`listen`, `logs tail`) will run up to Ctrl+C, and do not block dialogue at the front: request the client to run at a separate terminal. Hosts can also run backstage while supporting the backstage task.
+- Prefer the file argument (`--key-file`) for a multiline PEM public key. For commands without a file argument (`--public-key`), use `"$(cat public_key.pem)"` in bash/zsh and `(Get-Content -Raw .\public_key.pem)` in PowerShell.
+- Time parameters (e.g. `logs api --start`) with RFC3339 UTC time (e.g. `2026-11-19T08:00:00Z`) or milliseconds.
 
-## 前置检查（每次会话开始执行）
+## Prerequisite checks (run at the start of each session)
 
-1. `worldfirst --version`：命令不存在时，告知客户需要先安装 worldfirst CLI（按 WorldFirst 开发者中心提供的安装说明，支持 macOS 与 Windows），装好后重新打开终端再继续。不要猜测下载地址。
+1. `worldfirst --version`: When the command does not exist, inform the client that it needs to install the installation instructions provided by the worldfirst CLI (press WorldFirstDevelop Center, support macOS and Windows), reopen the terminal when it is installed and continue. Do not guess the download address.
 2. `worldfirst whoami --json`：
-   - `data.authenticated=true`：已登录，继续。`data.expired=true` 时 CLI 会自动刷新凭证，无需处理。
-   - `data.authenticated=false`：请客户在自己的终端执行 `worldfirst login`（浏览器完成设备授权；没有浏览器的环境用 `worldfirst login --no-browser`，手动打开显示的链接），完成后告诉你；你再执行 `worldfirst whoami --verify --json` 确认。不要在对话里前台代跑 `login`，它会一直阻塞到浏览器授权完成。
-3. 需要账号地区或 KYB 认证等级时，执行 `worldfirst whoami --verify --json`，读取 `data.region` 与 `data.server_biz_certification_level`。
+   - `data.authenticated=true`: Login, continue ... `data.expired=true` CLI will automatically update the document, without processing it.
+   - `data.authenticated=false`. Ask the customer to run `worldfirst login` in their own terminal and complete device authorization in the browser. Without a browser, they can run `worldfirst login --no-browser` and open the displayed link manually. After the customer confirms, run `worldfirst whoami --verify --json` to verify. Running `login` in this conversation would block until browser authorization completes.
+3. Execute `worldfirst whoami --verify --json`, read `data.region` and `data.server_biz_certification_level` when the account area or KYB authentication level is required.
 
-## 错误码处理
+## Handle error codes
 
-| 错误 | 含义 | 处理 |
+| Error | Meaning | Processing |
 |---|---|---|
-| `AUTH_REQUIRED` / `AUTH_EXPIRED` | 未登录 / 凭证过期且无法刷新 | 请客户执行 `worldfirst login` 后重试 |
-| `SCOPE_REQUIRED` | 授权范围缺少开发者中心权限 | 请客户执行 `worldfirst login --reauth`，在授权页勾选所需权限 |
-| `AUTH_DENIED` / `AUTH_PENDING_TIMEOUT` | 客户拒绝授权 / 等待授权超时 | 请客户重新执行 `worldfirst login` |
-| message 含 `CLI_APP_NOT_GRANTED` | 该应用未授权给当前 CLI 登录 | 请客户执行 `worldfirst login --reauth`，在授权页勾选该应用 |
-| message 含 `not synchronized` 或 `run worldfirst login` | 本地应用目录未同步（如刚创建或刚上线的应用） | `whoami` 显示已登录时，直接执行 `worldfirst login --json` 静默同步（会话有效时不会弹浏览器），再重试；否则请客户登录 |
-| `APP_REQUIRED` / `APP_MISMATCH` / `CONTEXT_MISMATCH` | 未指定应用 / 多个应用 ID 冲突 | 确认显式传了正确的 ClientId；检查客户环境变量 `WF_CLIENT_ID` 是否与参数冲突 |
-| `NEED_CONFIRMATION` | 写操作缺少 `--consent` / `--yes` | 先取得客户明确同意，再带上对应参数重试 |
-| `WRITE_FORBIDDEN` | 对生产应用执行了写操作或 `trigger` | 改用沙箱 ClientId，或改用生产配置节点规定的命令 |
-| `NETWORK_ERROR` | 网络不可达 | 提示客户检查网络或代理后重试，不要连续重试 |
-| `API_ERROR` | 服务端业务错误 | 读取 message 中的原因与错误码，向客户解释，按节点文件的失败分支处理 |
-| `INVALID_INPUT` | 参数非法 | 修正参数；不确定时查该命令的 `--help` |
-| `INVALID_RESPONSE` / `INTERNAL_ERROR` | 非预期响应 / 内部错误 | 如实告知，建议稍后重试或升级 CLI |
+| `AUTH_REQUIRED` / `AUTH_EXPIRED` | No login / document expired and could not be refreshed | Ask the client to execute `worldfirst login` Retry |
+| `SCOPE_REQUIRED` | Developer Center permissions missing | Ask client to execute `worldfirst login --reauth`, check the required permissions on the authorized page |
+| `AUTH_DENIED` / `AUTH_PENDING_TIMEOUT` | Client denied permission / waiting for authorization timeout | Re-execution of client `worldfirst login` |
+| Message Ham `CLI_APP_NOT_GRANTED` | The application is not authorized to login to the current CLI | Ask client to execute `worldfirst login --reauth`, tick the application on the authorized page |
+| Message contains `not synchronized` or `run worldfirst login` | Local application directory is not synchronized (e.g. application just created or just online) | `whoami` Show login, direct execution of `worldfirst login --json` silent sync (the session is valid without a browser) and try again. Otherwise, ask the client to log in. |
+| `APP_REQUIRED` / `APP_MISMATCH` / `CONTEXT_MISMATCH` | No application / multiple application specified ID conflict | Confirms that the visual transfer is correct ClientId. Checks if the client environment variable `WF_CLIENT_ID` conflicts with parameters |
+| `NEED_CONFIRMATION` | Writing operation missing `--consent` / `--yes` | We'll get the client's express consent, then we'll try again with the corresponding parameters. |
+| `WRITE_FORBIDDEN` | Write-offs performed for production applications or `trigger` | Change Sandbox ClientId, or change the command specified in the implementation consultation step |
+| `NETWORK_ERROR` | The Internet is out of reach. | Remind the client to check the network or proxy to try again, and do not try again on a continuous basis |
+| `API_ERROR` | Service-end business error | Read cause and error code in message, explain to client, and use failed branch of stamp file |
+| `INVALID_INPUT` | Invalid parameters | Amended parameter. Check the command when uncertain `--help` |
+| `INVALID_RESPONSE` / `INTERNAL_ERROR` | Unexpected response / Internal error | If so, it is recommended that it be repeated or upgraded at a later stage CLI |
 
-任何失败都不能当作成功处理，也不能用记忆或推测的数据继续流程。
+No failure can be treated as a success, nor can it continue with memories or presumed data.
 
-## 命令速查
+## Command to check.
 
-### 账号、协议与地区
+### Account number, protocol and area
 
-| 用途 | 命令 | 关键返回 |
+| Use | Command | Key Return |
 |---|---|---|
-| 登录状态 | `worldfirst whoami --json` | `authenticated`、`expired` |
-| 服务端校验、地区、KYB 等级 | `worldfirst whoami --verify --json` | `region`、`server_biz_certification_level` |
-| 协议签约状态 | `worldfirst contract status --json` | `signed` |
-| 协议版本与正文链接 | `worldfirst contract config --json` | `agreementVersion`、`apiProtocolUrl` |
-| 签署协议（需同意） | `worldfirst contract sign --consent --json` | `signed`、`alreadySigned` |
-| 业务网关地址 | `worldfirst config get base_api_url --json` | `value`（登录时按账号地区设置） |
+| Login status | `worldfirst whoami --json` | `authenticated`、`expired` |
+| Serviceend Validation, Area, KYB Level | `worldfirst whoami --verify --json` | `region`、`server_biz_certification_level` |
+| Signing of the agreement, status | `worldfirst contract status --json` | `signed` |
+| Protocol version linked to text | `worldfirst contract config --json` | `agreementVersion`、`apiProtocolUrl` |
+| Signature of agreement (subject to consent) | `worldfirst contract sign --consent --json` | `signed`、`alreadySigned` |
+| Business gateway address | `worldfirst config get base_api_url --json` | `value` (set by account area at login) |
 
-### 应用
+### Apply
 
-| 用途 | 命令 | 关键返回 |
+| Use | Command | Key Return |
 |---|---|---|
-| 可集成接口目录 | `worldfirst app catalog --json` | `categoryList[].moduleList[].interfaceList[]`：`interfaceId`、`funcName`、`requestMethod`、`url`、`docUrl`、`integrated` |
-| 应用列表 | `worldfirst app list --page-size 50 --json` | `dataList[]`：`appId`、`name`、`state`、`appVersion`、`authMethod` |
-| 已授权给当前 CLI 登录的应用 | `worldfirst app granted --json` | `granted_app_ids`（可能不带 `SANDBOX_` 前缀，比对时两边都去掉该前缀） |
-| 创建应用（需同意） | `worldfirst app create --name "<应用名>" --interface-ids <id1,id2> --auth-method <API_KEY\|RSA> --consent --json` | `appId`（`SANDBOX_` 前缀）、`authMethod` |
-| 应用总览（已脱敏） | `worldfirst app overview --app-id <ClientId> --json` | `appInfo`（`name`、`state`、`appVersion`、`authMethod`、`publicKeyInfoList`、`apiKeyInfos` 的 `keyUsage` 与 `ipWhiteList`）、`integratedInterfaces[]`、`webhookConfigs[]` |
-| 应用详情 | `worldfirst app detail --app-id <ClientId> --json` | `state`、`authMethod`、`publicKeyInfoList` |
-| 全量替换集成接口（需同意） | `worldfirst app update-interfaces --app-id <ClientId> --interface-ids <最终全部ID> --json` | — |
+| Aggregable interface directory | `worldfirst app catalog --json` | `categoryList[].moduleList[].interfaceList[]`：`interfaceId`、`funcName`、`requestMethod`、`url`、`docUrl`、`integrated` |
+| Apply List | `worldfirst app list --page-size 50 --json` | `dataList[]`：`appId`、`name`、`state`、`appVersion`、`authMethod` |
+| The application authorized for the current CLI login | `worldfirst app granted --json` | `granted_app_ids` (may not have `SANDBOX_` prefix, take it off both sides of the equation) |
+| Create application (subject to consent) | `worldfirst app create --name "<app-name>" --interface-ids <id1,id2> --auth-method <API_KEY\|RSA> --consent --json` | `appId` (`SANDBOX_` prefix), `authMethod` |
+| Application Overview (dealled) | `worldfirst app overview --app-id <ClientId> --json` | `appInfo` (`name`, `state`, `appVersion`, `authMethod`, `publicKeyInfoList`, `keyUsage` and `ipWhiteList` of `apiKeyInfos`), `integratedInterfaces[]`, `webhookConfigs[]` |
+| Apply Details | `worldfirst app detail --app-id <ClientId> --json` | `state`、`authMethod`、`publicKeyInfoList` |
+| Full replacement integrated interface (subject to consent) | `worldfirst app update-interfaces --app-id <ClientId> --interface-ids <all-interface-ids> --json` | — |
 
 ### Webhook
 
-| 用途 | 命令 | 关键返回 |
+| Use | Command | Key Return |
 |---|---|---|
-| 可订阅事件目录 | `worldfirst webhooks events --app-id <ClientId> [--config-id <配置ID>] --json` | `[].moduleName`、`[].webhookList[]`：`funcName`（事件编码）、`interfaceId`（事件 ID）、`recommended`、`occupied`、`selected` |
-| 订阅配置列表 | `worldfirst webhooks list --app-id <ClientId> --json` | `list[]`：`id`、`name`、`url`、`eventCount` |
-| 新建订阅（需同意） | `worldfirst webhooks subscribe --app-id <ClientId> --name "<名称>" --url <URL> --webhook-id <事件ID列表> --json` | `config.id` |
-| 修改订阅（需同意） | `worldfirst webhooks subscribe --app-id <ClientId> --config-id <配置ID> [--name "<新名称>"] [--url <新URL>] [--webhook-id <全量事件ID>] --json` | 只更新传入字段；传 `--webhook-id` 即全量替换事件 |
-| 删除订阅（需同意） | `WF_CLIENT_ID=<ClientId> worldfirst webhooks delete --id <配置ID> --yes --json` | `deleted` |
+| Subscriptionable event directory | `worldfirst webhooks events --app-id <ClientId> [--config-id <config-id>] --json` | `[].moduleName`, `[].webhookList[]`: `funcName` (event code), `interfaceId` (event ID), `recommended`, `occupied`, `selected` |
+| Subscription Configuration List | `worldfirst webhooks list --app-id <ClientId> --json` | `list[]`：`id`、`name`、`url`、`eventCount` |
+| New Subscriptions (Approved) | `worldfirst webhooks subscribe --app-id <ClientId> --name "<name>" --url <URL> --webhook-id <event-ids> --json` | `config.id` |
+| Modify Subscriptions (Need to agree) | `worldfirst webhooks subscribe --app-id <ClientId> --config-id <config-id> [--name "<new-name>"] [--url <new-URL>] [--webhook-id <all-event-ids>] --json` | Update only the field transfer. Pass `--webhook-id`, the full replacement event |
+| Delete Subscriptions (subject to consent) | `WF_CLIENT_ID=<ClientId> worldfirst webhooks delete --id <config-id> --yes --json` | `deleted` |
 
-### 安全设置
+### Security Settings
 
-| 用途 | 命令 |
+| Use | Command |
 |---|---|
-| 设置沙箱 IP 白名单（API_KEY，全量替换，需同意） | `worldfirst app set-ip-whitelist --app-id <ClientId> --ip "<IPv4,IPv4>" --json` |
-| 完成 API_KEY 沙箱安全设置（不带任何公钥参数） | `worldfirst app set-key --app-id <ClientId> --json` |
-| 上传 RSA 商户公钥（需同意） | `worldfirst app set-key --app-id <ClientId> --key-file <public_key.pem> --json` |
-| 查询 WorldFirst 平台公钥（RSA） | `worldfirst app platform-key --app-id <ClientId> --json` |
+| Set up sandbox IP white list (API_KEY, fully replaced, subject to consent) | `worldfirst app set-ip-whitelist --app-id <ClientId> --ip "<IPv4,IPv4>" --json` |
+| Complete API_KEY sandbox security settings (without any public key arguments) | `worldfirst app set-key --app-id <ClientId> --json` |
+| Upload RSA Business Public Key (subject to consent) | `worldfirst app set-key --app-id <ClientId> --key-file <public_key.pem> --json` |
+| Query WorldFirst Platform public key (RSA) | `worldfirst app platform-key --app-id <ClientId> --json` |
 
-### 集成验收
+### ♪ Acceptance setting ♪
 
-| 用途 | 命令 |
+| Use | Command |
 |---|---|
-| 必过验收用例与进度 | `worldfirst acceptance cases --client-id <ClientId> --json` |
-| 单个用例与步骤进度 | `worldfirst acceptance detail --case-order-id <caseOrderId> --client-id <ClientId> --json` |
-| 激活用例流程（幂等） | `worldfirst acceptance start --case-order-id <caseOrderId> --client-id <ClientId> --json` |
-| 取消运行中的用例流程 | `worldfirst acceptance cancel --case-order-id <caseOrderId> --client-id <ClientId> --json` |
-| API 请求日志 | `worldfirst logs api --app-id <ClientId> --env SANDBOX --start <RFC3339> --size 50 --json` |
-| Webhook 投递日志 | `worldfirst logs notify --app-id <ClientId> --env SANDBOX --start <RFC3339> --json` |
+| Acceptance test cases and progress | `worldfirst acceptance cases --client-id <ClientId> --json` |
+| Individual cases and step progress | `worldfirst acceptance detail --case-order-id <caseOrderId> --client-id <ClientId> --json` |
+| Activate Case Procedure (idempotency) | `worldfirst acceptance start --case-order-id <caseOrderId> --client-id <ClientId> --json` |
+| Cancel the running case process | `worldfirst acceptance cancel --case-order-id <caseOrderId> --client-id <ClientId> --json` |
+| API Request log | `worldfirst logs api --app-id <ClientId> --env SANDBOX --start <RFC3339> --size 50 --json` |
+| Webhook Post Log | `worldfirst logs notify --app-id <ClientId> --env SANDBOX --start <RFC3339> --json` |
 
-### 发布与生产配置
+### Publish with Production Conclude
 
-生产配置命令的 `<ProdClientId>` 为沙箱 ClientId 去掉 `SANDBOX_` 前缀。
+Production configuration command `<ProdClientId>` for sandbox ClientId Remove the prefix `SANDBOX_`.
 
-| 用途 | 命令 |
+| Use | Command |
 |---|---|
-| 提交 Go-Live 审批（需同意） | `worldfirst app approval submit --app-id <ClientId> --action-type GO_LIVE --reason "<原因>" --json` |
-| 查询审批详情 | `worldfirst app approval detail --app-id <ClientId> [--action-type GO_LIVE] [--process-id <processId>] --json` |
-| 审批通过后确认上线（需同意） | `worldfirst app approval activate --app-id <ClientId> --process-id <processId> --json` |
-| 生产环境信息 | `worldfirst app prod-config prod-info --app-id <ProdClientId> --json` |
-| 提交生产公钥（RSA，需同意） | `worldfirst app approval submit --app-id <ProdClientId> --public-key "$(cat public_key.pem)" --reason "设置生产环境公钥" --json` |
-| 查询生产公钥审批 | `worldfirst app approval detail --app-id <ProdClientId> --action-type EDIT_PUBLIC_KEY [--process-id <processId>] --json` |
-| 生产 IP 白名单（API_KEY） | `worldfirst app prod-config ip-whitelist list --app-id <ProdClientId> --json` |
-| 设置生产 IP 白名单（全量替换，需同意） | `worldfirst app prod-config ip-whitelist set --app-id <ProdClientId> --ip "<IPv4,IPv4>" --reason "设置生产环境 IP 白名单" --json` |
-| 检测子账号 | `worldfirst app prod-config sub-accounts --app-id <ProdClientId> --json` |
-| 开通子账号访问权限（需同意） | `worldfirst app prod-config sub-account-auth enable --app-id <ProdClientId> --json` |
+| Submit Go-Live approval (subject to consent) | `worldfirst app approval submit --app-id <ClientId> --action-type GO_LIVE --reason "<reason>" --json` |
+| Query approval details | `worldfirst app approval detail --app-id <ClientId> [--action-type GO_LIVE] [--process-id <processId>] --json` |
+| Confirm online after approval (subject to consent) | `worldfirst app approval activate --app-id <ClientId> --process-id <processId> --json` |
+| Production Information | `worldfirst app prod-config prod-info --app-id <ProdClientId> --json` |
+| Submit production key (RSA, subject to consent) | `worldfirst app approval submit --app-id <ProdClientId> --public-key "$(cat public_key.pem)" --reason "Configure production public key" --json` |
+| Query Production Public Key approval | `worldfirst app approval detail --app-id <ProdClientId> --action-type EDIT_PUBLIC_KEY [--process-id <processId>] --json` |
+| Production IP White List API_KEY | `worldfirst app prod-config ip-whitelist list --app-id <ProdClientId> --json` |
+| Set production IP white list (full replacement, consent required) | `worldfirst app prod-config ip-whitelist set --app-id <ProdClientId> --ip "<IPv4,IPv4>" --reason "Configure production IP allowlist" --json` |
+| Test sub-account | `worldfirst app prod-config sub-accounts --app-id <ProdClientId> --json` |
+| Open sub-account access (subject to consent) | `worldfirst app prod-config sub-account-auth enable --app-id <ProdClientId> --json` |
 
-### 客户自行在单独终端执行的命令（你不得代跑）
+### Commands only the customer may run in a separate terminal
 
-| 用途 | 命令 |
+| Use | Command |
 |---|---|
-| 登录 / 重新授权 | `worldfirst login` / `worldfirst login --reauth` |
-| 查看沙箱 API-KEY 与 Webhook Secret 明文 | `worldfirst app api-key info --app-id <SANDBOX_ClientId>` |
-| 领取生产 API-KEY（仅一次）并查看生产 Webhook Secret | `worldfirst app api-key reveal --app-id <ClientId> --webhook`（终端里输入 `y` 确认） |
-| 再次查看生产 Webhook Secret | `worldfirst app api-key info --app-id <ProdClientId> --webhook` |
-| 为 CLI 配置 RSA 签名私钥（仅调试用 `trigger` 时需要） | `worldfirst api-key set --app-id <ClientId> --file <私钥路径>` |
+| Login / Reauthorise | `worldfirst login` / `worldfirst login --reauth` |
+| View the plaintext sandbox API key and Webhook Secret | `worldfirst app api-key info --app-id <SANDBOX_ClientId>` |
+| Received Production API-KEY (only once) and viewed ProductionWebookScret | `worldfirst app api-key reveal --app-id <ClientId> --webhook` (end-loading] `y` Confirmed) |
+| Look again at the production | `worldfirst app api-key info --app-id <ProdClientId> --webhook` |
+| Configure private key for CLI Signing RSA (required only for trial `trigger`) | `worldfirst api-key set --app-id <ClientId> --file <Path-to-private-key>` |
 
-### 调试工具（可选）
+### Debug Tool (optional)
 
-- `worldfirst listen --app-id <ClientId> --forward-to http://localhost:<端口>`：本地没有公网地址时，把沙箱 Webhook 通知经该连接转发到本地端点（进程运行期间生效，订阅 URL 无需修改）。
-- `worldfirst logs notify ...`：查看 Webhook 投递记录与客户端点的应答。
-- `worldfirst trigger list` / `worldfirst trigger <场景> --app-id <ClientId>`：在沙箱发起真实调用来制造测试事件。会产生真实沙箱数据，执行前征得同意；RSA 应用还需客户先为 CLI 配置签名私钥。只用于调试，不能替代客户集成代码完成验收。
+- `worldfirst listen --app-id <ClientId> --forward-to http://localhost:<Port>`: If there is no local address for the Internet, forward the Sandbox Webhook notification to the local endpoint with the connection (effective during process run, subscription URL does not need to be modified).
+- `worldfirst logs notify ...`: View the Webhook delivery log and client endpoint responses.
+- `worldfirst trigger list` / `worldfirst trigger <Scene> --app-id <ClientId>` make a real sandbox call to generate a test event. Obtain consent before creating sandbox data. For RSA applications, the customer must configure a signing private key for CLI first. Use this for debugging only. Write the customer integration code to complete acceptance.

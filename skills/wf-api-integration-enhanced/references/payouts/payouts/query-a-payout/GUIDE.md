@@ -1,18 +1,20 @@
-# Query a Payout 接口接入指引
+# Query a Payout integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-根据代发单 ID 查询当前状态和完整详情。用于轮询代发完成状态或检查最终结果。
+## Overview
 
-## 官方文档
+Get the current status and full details of a payout by ID. Poll this endpoint to check completion or confirm the final result.
 
-- [query_a_payout 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/query_a_payout)
+## Official documentation
 
-## 请求地址
+- [query_a_payout official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/query_a_payout)
+
+## Endpoint
 
 `POST /api/open/v1/payouts/query`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
@@ -21,13 +23,9 @@
 | `Request-Time` | Yes | ISO 8601 |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | string | Yes | 代发单 ID（由 create_a_payout 返回） |
-
-### 请求示例
+### Request example
 
 ```json
 {
@@ -35,27 +33,9 @@
 }
 ```
 
-## 响应参数
+## Response parameters
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果 |
-| `id` | string | 代发单 ID |
-| `status` | string | 代发状态：`PROCESSING`、`SUCCESS`、`FAIL`、`RETURN` |
-| `failureCode` | string | 失败原因码（`status=FAIL` 时返回） |
-| `failureMessage` | string | 失败原因描述（`status=FAIL` 时返回） |
-| `returnedAmount` | Amount | 退回金额（`status=RETURN` 时返回） |
-| `returnedAt` | datetime | 退回时间（`status=RETURN` 时返回） |
-| `paymentType` | string | 支付通道类型 |
-| `paymentNetwork` | string | 清算网络 |
-| `sourceAmount` | Amount | 源币种金额 |
-| `payoutAmount` | Amount | 目标币种金额 |
-| `feeAmount` | Amount | 总手续费 |
-| `transferQuote` | Quote | 汇率报价 |
-| `purposeCode` | string | 付款用途码 |
-| `reference` | string | 银行转账附言 |
-
-### 响应示例
+### Response example
 
 ```json
 {
@@ -76,16 +56,16 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 |
+| resultCode | resultStatus | Description |
 |------------|--------------|------|
-| `SUCCESS` | S | 成功 |
-| `PARAM_ILLEGAL` | F | 参数非法，检查 id |
-| `FUND_ORDER_NOT_EXIST` | F | 代发单不存在 |
-| `CONTRACT_CHECK_FAIL` | F | 合约校验失败 |
-| `FEATURE_NOT_AVAILABLE` | F | 功能不可用 |
+| `SUCCESS` | S | Success |
+| `PARAM_ILLEGAL` | F | Parameter is illegal, check id |
+| `FUND_ORDER_NOT_EXIST` | F | Payout order does not exist |
+| `CONTRACT_CHECK_FAIL` | F | Agreement validation failed |
+| `FEATURE_NOT_AVAILABLE` | F | Function Not Available |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

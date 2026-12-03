@@ -10,29 +10,36 @@
         "limit": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 100
+          "maximum": 100,
+          "description": "Number of records per page, range of values 1-100. Default when not transmitted 20"
         },
         "cursor": {
-          "type": "string"
+          "type": "string",
+          "description": "Initial request omitted, follow-up request passed on to last responded `nextCursor` or `prevCursor`"
         },
         "sellCurrency": {
           "type": "string",
-          "pattern": "^[A-Z]{3}$"
+          "pattern": "^[A-Z]{3}$",
+          "description": "Filter on sale currency (ISO 4217 letters code, e.g. `USD`)"
         },
         "buyCurrency": {
           "type": "string",
-          "pattern": "^[A-Z]{3}$"
+          "pattern": "^[A-Z]{3}$",
+          "description": "Filter on purchase currency (ISO 4217 letters code, e.g. `HKD`)"
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Filter on transaction status (DealStatus enumeration)"
         },
         "fromCreatedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Create time range start (in ISO 8601 format), with a maximum span of 31 days for use with `toCreatedAt`"
         },
         "toCreatedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "End of creation time frame (in ISO 8601 format)"
         },
         "requestIds": {
           "type": "array"
@@ -43,13 +50,16 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "prevCursor": {
-          "type": "string"
+          "type": "string",
+          "description": "Previous Cursor, returns when the previous page exists"
         },
         "nextCursor": {
-          "type": "string"
+          "type": "string",
+          "description": "Next Cursor, return when more results are available"
         },
         "items": {
           "type": "array",
@@ -164,7 +174,8 @@
                 "type": "string"
               }
             }
-          }
+          },
+          "description": "List of transaction records"
         }
       },
       "required": [

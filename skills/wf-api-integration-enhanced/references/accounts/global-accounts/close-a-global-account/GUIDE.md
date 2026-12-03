@@ -1,33 +1,31 @@
-# Close a Global Account 接口接入指引
+# Close a Global Account integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-永久关闭全局账户。关闭后账户无法收款且无法重新开启，仅 `ACTIVE` 状态的账户可被关闭。
+## Overview
 
-## 官方文档
+Permanently close a global account. Closed accounts cannot receive funds or be reopened. Only `ACTIVE` accounts can be closed.
 
-- [close_a_global_account 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/close_a_global_account)
+## Official documentation
 
-## 请求地址
+- [close_a_global_account official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/close_a_global_account)
+
+## Endpoint
 
 `POST /api/open/v1/globalAccounts/close`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2024-01-01T12:08:56+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2024-01-01T12:08:56+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | string | Yes | 要关闭的账户唯一标识 |
-
-### 请求示例
+### Request example
 
 ```json
 {
@@ -35,29 +33,11 @@
 }
 ```
 
-## 响应参数
+## Response parameters
 
-返回关闭后的完整账户信息，`status` 将变为 `CLOSED`。
+Returns full account information after closing, `status` will become `CLOSED`.
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果 |
-| `id` | string | 账户唯一标识 |
-| `accountName` | string | 账户持有人合法名称 |
-| `nickName` | string | 用户自定义账户标签 |
-| `accountType` | string | 账户类型 |
-| `status` | string | 账户状态，关闭成功后为 `CLOSED` |
-| `closeReason` | string | 关户原因，`status` 为 `CLOSED` 时返回 |
-| `failureReason` | string | 开户失败原因，`status` 为 `FAILED` 时返回 |
-| `accountNumber` | string | 银行账号（账户此前为 `ACTIVE` 时返回） |
-| `iban` | string | 国际银行账号 |
-| `swiftCode` | string | SWIFT/BIC 代码 |
-| `institution` | Institution | 银行机构信息 |
-| `requiredFeatures` | array[RequiredFeature] | 申请的收款能力 |
-| `supportedFeatures` | array[SupportedFeature] | 已开通的收款能力 |
-| `createdAt` | string | 账户创建时间（ISO 8601） |
-
-### 响应示例
+### Response example
 
 ```json
 {
@@ -96,20 +76,20 @@
 }
 ```
 
-> 对象结构（Institution、SupportedFeature、RoutingCode）与 create_a_global_account 相同，详见 [create_a_global_account GUIDE](../create-a-global-account/GUIDE.md)。
+> Object structure (Institution, SupportedFeature, RoutingCode) is the same as the new_a_global_account, for details in [create_a_global_account GUIDE](../create-a-global-account/GUIDE.md).
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 | 排查建议 |
+| resultCode | resultStatus | Description | Troubleshooting |
 |------------|--------------|------|----------|
-| `SUCCESS` | S | 成功 | — |
-| `PARAM_ILLEGAL` | F | 参数非法 | 检查 `id` 是否为有效的账户标识 |
-| `ACCOUNT_NOT_EXIST` | F | 账户不存在 | 验证 `id` 指向的账户是否存在 |
-| `ACCOUNT_STATUS_INVALID` | F | 账户状态不支持此操作 | 仅 `ACTIVE` 账户可关闭，确认账户未已关闭或未失败 |
-| `ACCOUNT_AUTHORIZATION_REQUIRED` | F | 账户未授权 | 联系支持团队获取授权 |
-| `SYSTEM_ERROR` | F | 系统错误 | 重试请求，持续失败请联系支持 |
-| `PERMISSION_DENIED` | F | 无权限 | 验证是否有执行此操作的权限 |
+| `SUCCESS` | S | Success | — |
+| `PARAM_ILLEGAL` | F | Invalid parameters | Check if `id` is a valid account identifier |
+| `ACCOUNT_NOT_EXIST` | F | Account does not exist | Validate the existence of an account to which `id` is directed |
+| `ACCOUNT_STATUS_INVALID` | F | Account status not supported | Only `ACTIVE` accounts can be closed, confirming that the account is not closed or failed |
+| `ACCOUNT_AUTHORIZATION_REQUIRED` | F | Account not authorized | Contact support team to get authorization |
+| `SYSTEM_ERROR` | F | System Error | Retry request, continuing failure please contact support |
+| `PERMISSION_DENIED` | F | No Permissions | Verify whether there is authority to execute this operation |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

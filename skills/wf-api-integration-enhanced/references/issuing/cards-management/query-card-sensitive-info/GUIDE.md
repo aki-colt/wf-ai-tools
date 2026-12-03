@@ -1,43 +1,13 @@
 # Query Card Sensitive Info
 
-> 规格来源：[官方 query_card_sensitive_info](https://docs.worldfirst.com/wfdocs/api-sdk/query_card_sensitive_info)；核对日期：2026-11-18。
-> 生成前先读 [模块 README](../README.md)。保留官方字段、大小写、必填条件及本接口错误表；不要由其他模块推断。
+> Specification source: [Official query_card_sensive_info](https://docs.worldfirst.com/wfdocs/api-sdk/query_card_sensitive_info). Check date: 2026-11-18.
+> Read the [module README](../README.md) before generating code. Use the official field names, case, required-field conditions, and error codes for this endpoint.
 
 `POST /api/open/v1/issuing/cards/querySensitiveInfo`
 
 Retrieve a card's sensitive information (full card number, CVV, expiry date). Handle the response in a PCI-compliant manner.
 
-## Request Parameters
-
-#### id (string, REQUIRED)
-
-Unique card identifier. Max 64 characters.
-
-## Response Parameters
-
-#### result (Result)
-
-See [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result.md).
-
-#### id (string)
-
-Unique card identifier. Max 64 characters.
-
-#### accountId (string)
-
-User account ID. Max 64 characters.
-
-#### cardNumber (string)
-
-Full card number. Max 19 characters.
-
-#### cvv (string)
-
-CVV security code. Max 4 characters.
-
-#### expiryDate (string)
-
-Card expiry date. Format MM/YY.
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
 ## Error Codes
 
@@ -58,13 +28,13 @@ Card expiry date. Format MM/YY.
 | PROCESS_FAIL | F | A general business failure occurred. Do not retry. | Do not retry. Contact WorldFirst support. |
 | UNKNOWN_EXCEPTION | U | An unknown exception occurred. | Server error. Retry later; contact WorldFirst support if it persists. |
 
-## 请求头与认证
+## Request headers and authentication
 
-按应用已配置的认证方式设置请求头。RSA 请求使用 `Client-Id`、`Request-Time` 和 `Signature`，并在解析响应前用原文验签。代理账户按端点规则发送 `account-id` 或 `access-token`，每次请求最多使用一个。详见[通用认证说明](../../../common/README.md)。
+Set the headers for the application's authentication mode. RSA requests use `Client-Id`, `Request-Time`, and `Signature`. Verify the signature against the raw response before parsing it. For delegated accounts, send either `account-id` or `access-token` as specified by the endpoint, at most one per request. See the [common authentication guide](../../../common/README.md).
 
-客户端发送单次请求。调用方按本页契约校验业务参数，并负责幂等重试或异步轮询。避免记录完整请求、响应、卡号、CVV、令牌、下载链接或 RFI 材料。
+The client sends a single request. The caller validates business parameters against this contract and handles idempotent retries or asynchronous polling. Avoid logging full requests, full responses, card numbers, CVVs, tokens, download URLs, or RFI materials.
 
-## 请求 JSON 示例
+## JSON request example
 
 ```json
 {
@@ -72,7 +42,7 @@ Card expiry date. Format MM/YY.
 }
 ```
 
-## 响应 JSON 示例
+## JSON response example
 
 ```json
 {
@@ -89,6 +59,6 @@ Card expiry date. Format MM/YY.
 }
 ```
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

@@ -12,14 +12,16 @@
           "enum": [
             "BANK_ACCOUNT",
             "DIGITAL_WALLET"
-          ]
+          ],
+          "description": "Account type: `BANK_ACCOUNT`, `DIGITAL_WALLET`"
         },
         "entityType": {
           "type": "string",
           "enum": [
             "COMPANY",
             "PERSONAL"
-          ]
+          ],
+          "description": "Entity type: `COMPANY`, `PERSONAL`"
         },
         "relationType": {
           "type": "string",
@@ -27,7 +29,8 @@
             "SAME_NAME",
             "THIRD_PARTY",
             "RELATED_MERCHANT"
-          ]
+          ],
+          "description": "Relationship type: `SAME_NAME`, `THIRD_PARTY`, `RELATED_MERCHANT`"
         },
         "classificationCode": {
           "type": "string",
@@ -40,11 +43,13 @@
           ]
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "Beneficiary area (ISO 3166)"
         },
         "currency": {
           "type": "string",
-          "pattern": "^[A-Z]{3}$"
+          "pattern": "^[A-Z]{3}$",
+          "description": "Currency of account (ISO 4217)"
         },
         "bankDetails": {
           "type": "object",
@@ -132,41 +137,50 @@
             "certificateNo": {
               "type": "string"
             }
-          }
+          },
+          "description": "Bank account details (required when accountType is BANK_ACCOUNT)"
         },
         "nickname": {
           "type": "string",
-          "maxLength": 70
+          "maxLength": 70,
+          "description": "Show name (up to 70 characters)"
         },
         "paymentType": {
           "type": "string",
           "enum": [
             "LOCAL",
             "CROSS"
-          ]
+          ],
+          "description": "Payment method: `LOCAL`, `CROSS`"
         },
         "referenceBeneficiaryId": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Internal Reference ID (maximum 64 characters)"
         },
         "phone": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Contact telephone (maximum 64 characters)"
         },
         "email": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Contact Mailbox (maximum 64 characters)"
         },
         "city": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "City (maximum 64 characters)"
         },
         "address": {
           "type": "string",
-          "maxLength": 256
+          "maxLength": 256,
+          "description": "Street address (maximum 256 characters)"
         },
         "serviceCategory": {
-          "type": "string"
+          "type": "string",
+          "description": "Operational category"
         },
         "walletDetails": {
           "type": "object",
@@ -189,7 +203,8 @@
             "accountHolderName",
             "accountNumber",
             "walletBrandName"
-          ]
+          ],
+          "description": "Walk account details (required at accountType DIGITAL_WALLET)"
         }
       },
       "required": [
@@ -204,35 +219,43 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API Call result"
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "benefisciary unique identification"
         },
         "referenceBeneficiaryId": {
           "type": "string"
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Status: `PROCESSING`, `ACTIVE`, `REJECTED`"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "Region"
         },
         "accountType": {
-          "type": "string"
+          "type": "string",
+          "description": "Account type"
         },
         "entityType": {
-          "type": "string"
+          "type": "string",
+          "description": "Type of entity"
         },
         "relationType": {
-          "type": "string"
+          "type": "string",
+          "description": "Relationship Type"
         },
         "classificationCode": {
           "type": "string"
         },
         "currency": {
           "type": "string",
-          "pattern": "^[A-Z]{3}$"
+          "pattern": "^[A-Z]{3}$",
+          "description": "Currency"
         },
         "bankDetails": {
           "type": "object",
@@ -318,7 +341,8 @@
             "bankCity": {
               "type": "string"
             }
-          }
+          },
+          "description": "Bank account details"
         },
         "walletDetails": {
           "type": "object",
@@ -342,13 +366,16 @@
             "iban": {
               "type": "string"
             }
-          }
+          },
+          "description": "Wallet account details"
         },
         "paymentType": {
-          "type": "string"
+          "type": "string",
+          "description": "Payment method"
         },
         "nickname": {
-          "type": "string"
+          "type": "string",
+          "description": "Show name"
         },
         "phone": {
           "type": "string"
@@ -366,7 +393,8 @@
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Created"
         }
       },
       "required": [

@@ -8,10 +8,12 @@
       "type": "object",
       "properties": {
         "requestId": {
-          "type": "string"
+          "type": "string",
+          "description": "Unique request identifier used as the idempotency key. Use a distinct value, such as UUID, for each operation."
         },
         "bankRegion": {
-          "type": "string"
+          "type": "string",
+          "description": "Region where the bank is located (ISO 3166), e.g. `US`, `GB`, `HK`"
         },
         "requiredFeatures": {
           "type": "array",
@@ -34,10 +36,12 @@
               "paymentType"
             ]
           },
-          "maxItems": 10
+          "maxItems": 10,
+          "description": "The list of the collection capacity requested, specifying a currency for each element + Payment method, up to 10"
         },
         "nickName": {
-          "type": "string"
+          "type": "string",
+          "description": "User custom account label, not displayed on bank state. Default business name when not supplied"
         }
       },
       "required": [
@@ -50,34 +54,44 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Account unique identifier for follow-up queries, update, close operations"
         },
         "accountName": {
-          "type": "string"
+          "type": "string",
+          "description": "Legal name of account holder (bank registration name)"
         },
         "nickName": {
-          "type": "string"
+          "type": "string",
+          "description": "User-defined account label"
         },
         "accountType": {
-          "type": "string"
+          "type": "string",
+          "description": "Account type, currently only supported `CHECKING`"
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Account status: `PROCESSING`, `ACTIVE`, `FAILED`, `CLOSED`"
         },
         "failureReason": {
-          "type": "string"
+          "type": "string",
+          "description": "Opening account failed, `status` returns when `FAILED`"
         },
         "accountNumber": {
-          "type": "string"
+          "type": "string",
+          "description": "Bank account number (for local collection), `status` returns when `ACTIVE`"
         },
         "iban": {
-          "type": "string"
+          "type": "string",
+          "description": "International bank account number (IBAN), applicable to the area supporting IBAN"
         },
         "swiftCode": {
-          "type": "string"
+          "type": "string",
+          "description": "SWIFT/BIC Code (for cross-border remittances)"
         },
         "institution": {
           "type": "object",
@@ -94,7 +108,8 @@
             "branchCode": {
               "type": "string"
             }
-          }
+          },
+          "description": "Information on banking institutions"
         },
         "requiredFeatures": {
           "type": "array",
@@ -112,7 +127,8 @@
                 ]
               }
             }
-          }
+          },
+          "description": "Capacity to collect applications (reflection)"
         },
         "supportedFeatures": {
           "type": "array",
@@ -151,11 +167,13 @@
                 "maxItems": 10
               }
             }
-          }
+          },
+          "description": "Opened collection capacity, `status` returns when `ACTIVE`"
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Account creation time (ISO 8601)"
         }
       },
       "required": [

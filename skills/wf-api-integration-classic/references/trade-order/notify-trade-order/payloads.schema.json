@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "notifyTradeOrder 回调接入指引",
+  "title": "notifyTradeOrder webhook integration guide",
   "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/notify_trade_order and the versioned Classic endpoint guide.",
   "$ref": "#/$defs/request",
   "$defs": {
@@ -8,7 +8,8 @@
       "type": "object",
       "properties": {
         "requestId": {
-          "type": "string"
+          "type": "string",
+          "description": "Same as submitTradeOrder requestId"
         },
         "tradeOrderResults": {
           "type": "array",
@@ -37,7 +38,8 @@
                 "$ref": "../../common/payloads.schema.json#/$defs/Amount"
               }
             }
-          }
+          },
+          "description": "And the results."
         }
       },
       "required": [
@@ -52,10 +54,12 @@
           "type": "object",
           "properties": {
             "resultCode": {
-              "type": "string"
+              "type": "string",
+              "description": "`SUCCESS` / `UNKNOWN_EXCEPTION` / `PROCESS_FAIL`"
             },
             "resultMessage": {
-              "type": "string"
+              "type": "string",
+              "description": "Description of results"
             }
           },
           "required": [

@@ -13,25 +13,31 @@
           "maximum": 100
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Filter by Life Cycle Status (DepositStatus Enumeration)"
         },
         "type": {
-          "type": "string"
+          "type": "string",
+          "description": "Filter by Business Type (DepositType Embrace)"
         },
         "currency": {
           "type": "string",
-          "pattern": "^[A-Z]{3}$"
+          "pattern": "^[A-Z]{3}$",
+          "description": "Filter by currency (three letters code ISO-4217)"
         },
         "fromCreatedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Create time frame start (in ISO 8601 format, include) which must be used in conjunction with `toCreatedAt`"
         },
         "toCreatedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "End of creation time frame (in ISO 8601 format, including), must be used in conjunction with `fromCreatedAt`"
         },
         "cursor": {
-          "type": "string"
+          "type": "string",
+          "description": "Pagination cursor. Omit it on the first request. For later requests, use `nextCursor` or `prevCursor` from the preceding response. The cursor is valid for 7 days"
         }
       }
     },
@@ -39,7 +45,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "items": {
           "type": "array",
@@ -145,13 +152,16 @@
                 "format": "date-time"
               }
             }
-          }
+          },
+          "description": "List of deposit records, in descending order of `createdAt`"
         },
         "nextCursor": {
-          "type": "string"
+          "type": "string",
+          "description": "Next Cursor, empty means no more data"
         },
         "prevCursor": {
-          "type": "string"
+          "type": "string",
+          "description": "Previous Cursor, first page is `null`"
         }
       },
       "required": [

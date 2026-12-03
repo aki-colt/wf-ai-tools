@@ -1,161 +1,13 @@
 # Submit a Batch Payout
 
-> 规格来源：[官方 submit_a_batch_payout](https://docs.worldfirst.com/wfdocs/api-sdk/submit_a_batch_payout)；核对日期：2026-11-18。
-> 生成前先读 [模块 README](../README.md)。保留官方字段、大小写、必填条件及本接口错误表；不要由其他模块推断。
+> Specification source: [Official Submit_a_batch_payout](https://docs.worldfirst.com/wfdocs/api-sdk/submit_a_batch_payout). Check date: 2026-11-18.
+> Read the [module README](../README.md) before generating code. Use the official field names, case, required-field conditions, and error codes for this endpoint.
 
 `POST /api/open/v1/batchPayouts/submit`
 
 Submits a fully validated batch payout for execution. All items must pass validation via [Calculate a Batch Payout](https://docs.worldfirst.com/wfdocs/api-sdk/calculate_a_batch_payout.md) before submission. Depending on the approval policy configured for your WorldFirst account, the batch either enters PENDING_APPROVAL and waits for a reviewer to approve or reject it, or transitions directly to PROCESSING so WorldFirst can begin funding and dispatching each item. Once submitted, items can no longer be added, removed, or modified.
 
-## Request Parameters
-
-#### id (string, REQUIRED)
-
-Unique identifier of the batch payout to submit. The batch must be in INIT status, contain at least one item, and have every item pass validation before submission.
-
-## Response Parameters
-
-#### result (Result)
-
-See [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result.md).
-
-#### id (string)
-
-Unique identifier of the batch payout.
-
-#### status (string)
-
-Batch status after submission. PENDING_APPROVAL when manual review and approval is required; PROCESSING when the batch is dispatched immediately. See [BatchPayoutStatus](https://docs.worldfirst.com/wfdocs/api-sdk/batch_payouts_overview.md#VrCNk).
-
-#### createdAt (datetime)
-
-Time the batch was created, in ISO 8601 extended format.
-
-#### updatedAt (datetime)
-
-Time the batch was most recently updated, in ISO 8601 extended format.
-
-#### submittedAt (datetime)
-
-Time the batch was submitted, in ISO 8601 extended format.
-
-#### requestId (string)
-
-Idempotency key supplied when the batch was created.
-
-#### batchName (string)
-
-Human-readable batch name, if provided at creation.
-
-#### transferMemo (string)
-
-Internal memo attached to the batch, if provided at creation.
-
-#### businessSceneCode (string)
-
-Business scene code set on the batch, if provided at creation. See [BusinessSceneCode](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md#UqJiZ).
-
-#### paymentNetwork (string)
-
-Payment clearing network set on the batch, if provided at creation. See [PaymentNetwork](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md#UFKUW).
-
-#### paymentType (string)
-
-Payment channel type set on the batch, if provided at creation. See [PaymentType](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md).
-
-#### fvtPreference (string)
-
-Full value transfer (FVT) preference set on the batch, if provided at creation. See [FvtPreference](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md).
-
-#### oboPreference (string)
-
-On-behalf-of (OBO) routing preference set on the batch, if provided at creation. See [OboPreference](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md).
-
-#### totalItemCount (integer)
-
-Total number of items currently in the batch. Range: 0 - 100.
-
-#### validItemCount (integer)
-
-Number of items that passed validation. Range: 0 - 100.
-
-#### calculationSummary (CalculationSummary)
-
-Latest reference pricing summary. All totals and rates are indicative — final values are determined at payout processing.
-
-##### lastCalculatedAt (datetime)
-
-Time the batch was most recently priced, in ISO 8601 format. Indicates how recent the reference preview is.
-
-##### currencyPairs (array)
-
-Aggregated reference pricing per currency pair covered by the batch. Up to 10 entries.
-
-###### currencyPair (string)
-
-Currency pair in {sourceCurrency}/{payoutCurrency} format, composed of two ISO 4217 three-letter currency codes (for example, USD/EUR). For same-currency payouts, both codes are identical (for example, USD/USD). See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md).
-
-###### clientRate (decimal)
-
-Indicative exchange rate applied to items in this currency pair for this reference preview. The final rate is determined at payout processing. Up to 6 decimal places.
-
-###### sourceAmount (Amount)
-
-Total amount debited from the payer across all items in this currency pair. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md).
-
-###### payoutAmount (Amount)
-
-Total amount received by beneficiaries across all items in this currency pair. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md).
-
-###### feeRate (string)
-
-Actual service fee rate applied, after any promotional discount. Returned when a service fee is charged.
-
-###### feeAmount (Amount)
-
-Payout service fee for this currency pair, after any promotional discount. Returned when a service fee is charged. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md).
-
-###### feeItemList (array)
-
-Itemized breakdown of the service fee, with one entry per fee item when multiple fee items apply. Returned when a service fee is charged. Up to 10 entries.
-
-**feeItemType (string)** — 路径：`calculationSummary.currencyPairs[].feeItemList[].feeItemType`
-
-Fee item type. See [FeeItemType](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md#gOAUt).
-
-**feeItemAmount (Amount)** — 路径：`calculationSummary.currencyPairs[].feeItemList[].feeItemAmount`
-
-Fee charged for this fee item. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md).
-
-###### originalFeeRate (string)
-
-Service fee rate before promotional discounts. Returned when a promotion applies. Compare with feeRate to see the discount.
-
-###### originalFeeAmount (Amount)
-
-Service fee before promotional discounts. Returned when a promotion applies and a service fee is charged. Compare with feeAmount to see the discount. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md).
-
-###### promotionList (array)
-
-Promotions applied to this currency pair. Returned when a promotion applies. Up to 10 entries.
-
-**promotionName (string)** — 路径：`calculationSummary.currencyPairs[].promotionList[].promotionName`
-
-Name of the promotion.
-
-**promotionType (string)** — 路径：`calculationSummary.currencyPairs[].promotionList[].promotionType`
-
-Type of the promotion.
-
--   `FEE_DISCOUNT`: Service fee discount.
-
-**activeTime (datetime)** — 路径：`calculationSummary.currencyPairs[].promotionList[].activeTime`
-
-Time the promotion takes effect, in ISO 8601 format.
-
-**expiredTime (datetime)** — 路径：`calculationSummary.currencyPairs[].promotionList[].expiredTime`
-
-Time the promotion expires, in ISO 8601 format.
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
 ## Error Codes
 
@@ -174,13 +26,13 @@ Time the promotion expires, in ISO 8601 format.
 | USER_NO_PERMISSION | F | User does not have permission to submit batch payouts. | Retry with a user that has permission to submit batch payouts. |
 | REPEAT_REQ_INCONSISTENT | F | Repeated requests are inconsistent. | Check the batch `status` via \[Query a Batch Payout\](https://docs.worldfirst.com/wfdocs/api-sdk/query_a_batch_payout) before submitting again. |
 
-## 请求头与认证
+## Request headers and authentication
 
-按应用已配置的认证方式设置请求头。RSA 请求使用 `Client-Id`、`Request-Time` 和 `Signature`，并在解析响应前用原文验签。代理账户按端点规则发送 `account-id` 或 `access-token`，每次请求最多使用一个。详见[通用认证说明](../../../common/README.md)。
+Set the headers for the application's authentication mode. RSA requests use `Client-Id`, `Request-Time`, and `Signature`. Verify the signature against the raw response before parsing it. For delegated accounts, send either `account-id` or `access-token` as specified by the endpoint, at most one per request. See the [common authentication guide](../../../common/README.md).
 
-客户端发送单次请求。调用方按本页契约校验业务参数，并负责幂等重试或异步轮询。避免记录完整请求、响应、卡号、CVV、令牌、下载链接或 RFI 材料。
+The client sends a single request. The caller validates business parameters against this contract and handles idempotent retries or asynchronous polling. Avoid logging full requests, full responses, card numbers, CVVs, tokens, download URLs, or RFI materials.
 
-## 请求 JSON 示例
+## JSON request example
 
 ```json
 {
@@ -188,7 +40,7 @@ Time the promotion expires, in ISO 8601 format.
 }
 ```
 
-## 响应 JSON 示例
+## JSON response example
 
 ```json
 {
@@ -279,6 +131,6 @@ Time the promotion expires, in ISO 8601 format.
 }
 ```
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

@@ -1,47 +1,13 @@
 # List Batch Payout Items
 
-> 规格来源：[官方 list_batch_payout_items](https://docs.worldfirst.com/wfdocs/api-sdk/list_batch_payout_items)；核对日期：2026-11-18。
-> 生成前先读 [模块 README](../README.md)。保留官方字段、大小写、必填条件及本接口错误表；不要由其他模块推断。
+> Specification source: [Official list_batch_payout_items](https://docs.worldfirst.com/wfdocs/api-sdk/list_batch_payout_items). Check date: 2026-11-18.
+> Read the [module README](../README.md) before generating code. Use the official field names, case, required-field conditions, and error codes for this endpoint.
 
 `POST /api/open/v1/batchPayouts/listItems`
 
 Retrieves a paginated list of items in a batch payout. Use this endpoint to inspect the validation, execution, or failure state of each item; filter by [BatchPayoutItemStatus](https://docs.worldfirst.com/wfdocs/api-sdk/batch_payouts_overview.md#qo8r6) to focus on items that require attention (for example, INVALID items awaiting cleanup or FAILED items to be investigated).
 
-## Request Parameters
-
-#### id (string, REQUIRED)
-
-Unique identifier of the target existing batch payout.
-
-#### limit (integer)
-
-Number of results per page. Value range: 1–100. Defaults to 20 if omitted.
-
-#### cursor (string)
-
-Pagination cursor. Omit on the first call; pass the nextCursor (or prevCursor) returned by a previous call to move to the next (or previous) page. Max length: 256 characters.
-
-#### status (string)
-
-Filter items by latest status. See [BatchPayoutItemStatus](https://docs.worldfirst.com/wfdocs/api-sdk/batch_payouts_overview.md#qo8r6).
-
-## Response Parameters
-
-#### result (Result)
-
-See [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result.md).
-
-#### items (array)
-
-Batch items on the current page. Max 100 elements. Each item follows the [Query a Payout](https://docs.worldfirst.com/wfdocs/api-sdk/query_a_payout.md) schema, with itemId replacing id. The itemId is the payout identifier; pass it as id to Query a Payout.
-
-#### nextCursor (string)
-
-Cursor for the next page. Returned only when more results are available. Pass it back as cursor to fetch the next page. Max length: 256 characters.
-
-#### prevCursor (string)
-
-Cursor for the previous page. Returned only when a previous page exists. Max length: 256 characters.
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
 ## Error Codes
 
@@ -53,9 +19,9 @@ Cursor for the previous page. Returned only when a previous page exists. Max len
 | BATCH_NOT_EXIST | F | The batch payout does not exist. | Confirm `id` matches a batch returned by \[Create a Batch Payout\](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_batch_payout). |
 | PROCESS_FAIL | F | A general business failure occurred. | Retry with the same `cursor`; if the issue persists, contact WorldFirst support. |
 
-## items[] 完整字段
+## whole field
 
-以下为 Query a Payout 的响应字段（移除外层 result，将 id 改为 itemId）。批次项还可能带 requestId；其 status 使用本模块的 BatchPayoutItemStatus。
+Below are the Query a Payout response field (remove the outer layer result and change the id to itemId). The batch entry may also be accompanied by requestId. Its status uses BatchPayoutItemStatus.
 
 #### itemId (string)
 
@@ -375,13 +341,13 @@ Supplementary business fields for this payout.
 
 Whether settlement materials were migrated.
 
-## 请求头与认证
+## Request headers and authentication
 
-按应用已配置的认证方式设置请求头。RSA 请求使用 `Client-Id`、`Request-Time` 和 `Signature`，并在解析响应前用原文验签。代理账户按端点规则发送 `account-id` 或 `access-token`，每次请求最多使用一个。详见[通用认证说明](../../../common/README.md)。
+Set the headers for the application's authentication mode. RSA requests use `Client-Id`, `Request-Time`, and `Signature`. Verify the signature against the raw response before parsing it. For delegated accounts, send either `account-id` or `access-token` as specified by the endpoint, at most one per request. See the [common authentication guide](../../../common/README.md).
 
-客户端发送单次请求。调用方按本页契约校验业务参数，并负责幂等重试或异步轮询。避免记录完整请求、响应、卡号、CVV、令牌、下载链接或 RFI 材料。
+The client sends a single request. The caller validates business parameters against this contract and handles idempotent retries or asynchronous polling. Avoid logging full requests, full responses, card numbers, CVVs, tokens, download URLs, or RFI materials.
 
-## 请求 JSON 示例
+## JSON request example
 
 ```json
 {
@@ -391,7 +357,7 @@ Whether settlement materials were migrated.
 }
 ```
 
-## 响应 JSON 示例
+## JSON response example
 
 ```json
 {
@@ -436,6 +402,6 @@ Whether settlement materials were migrated.
 }
 ```
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

@@ -1,24 +1,26 @@
-# consultTransfer 接口接入指引
+# consultTransfer integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-在调用 createTransfer API 进行转账之前，集成商可调用此接口获取转账相关信息（如跨币种汇率、手续费等）。
+## Overview
 
-此接口为同步接口，调用后直接返回咨询结果。
+Before calling `createTransfer`, use this endpoint to obtain transfer details such as the cross-currency exchange rate and fees.
 
-## 官方文档
+The endpoint is synchronous and returns the consultation result directly.
 
-- [consultTransfer 官方文档](https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/consult_transfer)
+## Official documentation
 
-## 请求地址
+- [consultTransfer official documentation](https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/consult_transfer)
+
+## Endpoint
 
 `POST /amsin/api/v1/business/fund/consultTransfer`
 
-## 认证方式
+## Authentication
 
-RSA256 Signature — 参见[签名和验签](../../common/README.md)。
+RSA256 Signature-- see [Signature and enhance the signature](../../common/README.md).
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
@@ -27,94 +29,81 @@ RSA256 Signature — 参见[签名和验签](../../common/README.md)。
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Request-Time` | Yes | ISO 8601, e.g. `2019-04-04T12:08:56+08:00` |
 
-## 请求参数
-
-### Root Level
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `transferFromDetail` | TransferFromDetail | **Yes** | 支付方提供的转账详细信息 |
-| `transferToDetail` | TransferToDetail | **Yes** | 收款方接受的转账详细信息 |
+## Request parameters
 
 ### TransferFromDetail Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `transferFromAmount` | Amount | **Yes** | 支付方金额，必须指定 `currency` |
+| `transferFromAmount` | Amount | **Yes** | The amount to be paid, must be specified `currency` |
 
 ### TransferToDetail Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `transferToAmount` | Amount | **Yes** | 收款方金额，必须指定 `currency` |
+| `transferToAmount` | Amount | **Yes** | Payee amount, must be specified `currency` |
 
 ### Amount Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `currency` | String | **Yes** | ISO-4217 货币代码，如 `USD` |
-| `value` | **Long** | Conditional | 最小货币单位的整数。2 位小数币种 x 100，0 位小数币种 x 1 |
+| `currency` | String | **Yes** | ISO-4217 Currency code, e.g. `USD` |
+| `value` | **Long** | Conditional | Integer number of minutes crisis units. 2-digit decimals x 100, 0-digit decimals x 1 |
 
-## 响应参数
+## Response parameters
 
-| Field | Type | Condition | Description |
-|-------|------|-----------|-------------|
-| `result` | Object | Always | `resultStatus` (S/F/U), `resultCode`, `resultMessage` |
-| `transferFromDetail` | TransferFromDetail | S | 支付方转账详情（含计算后的金额、手续费等） |
-| `transferToDetail` | TransferToDetail | S | 收款方转账详情（含汇率、实际到账金额等） |
-
-### 响应 TransferFromDetail Object
+### Response TransferFromDetailObject
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `transferFromMethod` | PaymentMethod | 转账付款方式 |
-| `transferFromAmount` | Amount | 支付方需要支付的金额（计算手续费之前） |
-| `actualTransferFromAmount` | Amount | 实际转账金额（计算手续费之后） |
-| `feeAmount` | Amount | 付款方支付的转账手续费 |
+| `transferFromMethod` | PaymentMethod | Transfer Payer |
+| `transferFromAmount` | Amount | Amount to be paid by the payer (before computing the feed) |
+| `actualTransferFromAmount` | Amount | Actual amount transferred (after calculation of feed) |
+| `feeAmount` | Amount | Payer paid transfer |
 
-### 响应 TransferToDetail Object
+### Response TransferToDetailObject
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `transferToMethod` | PaymentMethod | 收款方式 |
-| `transferToAmount` | Amount | 转账收款金额（计算费用前） |
-| `actualTransferToAmount` | Amount | 实际到账金额（计算手续费之后） |
-| `feeAmount` | Amount | 转账手续费 |
-| `transferQuote` | Quote | 转账汇率信息 |
+| `transferToMethod` | PaymentMethod | beneficial |
+| `transferToAmount` | Amount | Transfers received (before costing) |
+| `actualTransferToAmount` | Amount | Actual amount received (after calculation of feed) |
+| `feeAmount` | Amount | Transfer |
+| `transferQuote` | Quote | Transfer Exchange rate information |
 
-## 错误码
+## Error codes
 
-### 不可重试 (resultStatus=F)
-
-| Code | Handling |
-|------|----------|
-| `PARAM_ILLEGAL` | 检查请求参数 |
-| `PROCESS_FAIL` | 业务失败，不重试 |
-| `INVALID_API` | 确认调用正确的 API |
-| `INVALID_CLIENT` | Client ID 不存在或无效 |
-| `INVALID_SIGNATURE` | 签名无效 |
-| `METHOD_NOT_SUPPORTED` | 确认 HTTP 方法为 POST |
-| `UN_SUPPORT_BUSINESS` | 不支持的业务类型 |
-| `USER_NO_PERMISSION` | 用户无权限 |
-| `CURRENCY_NOT_SUPPORT` | 币种不支持 |
-| `USER_NOT_EXIST` | 用户不存在 |
-| `USER_ACCOUNT_ABNORMAL` | 用户账户状态异常 |
-| `USER_STATUS_ABNORMAL` | 用户状态异常 |
-| `CONTRACT_CHECK_FAIL` | 合约校验失败 |
-
-### 可重试 (resultStatus=U) — 最多 7 次，指数退避：5/10/20/40/80/160/320 分钟
+### Non-retryable (resultStatus=F)
 
 | Code | Handling |
 |------|----------|
-| `UNKNOWN_EXCEPTION` | 重试 |
-| `REQUEST_TRAFFIC_EXCEED_LIMIT` | 重试 |
+| `PARAM_ILLEGAL` | Check request parameters |
+| `PROCESS_FAIL` | Business failure, no retry |
+| `INVALID_API` | Confirm call is correct API |
+| `INVALID_CLIENT` | Client ID does not exist or invalid |
+| `INVALID_SIGNATURE` | # Signature invalid # |
+| `METHOD_NOT_SUPPORTED` | Confirm HTTP by POST |
+| `UN_SUPPORT_BUSINESS` | Not supported business type |
+| `USER_NO_PERMISSION` | User permissions |
+| `CURRENCY_NOT_SUPPORT` | Unsupported currency |
+| `USER_NOT_EXIST` | User does not exist |
+| `USER_ACCOUNT_ABNORMAL` | User Account status anomaly |
+| `USER_STATUS_ABNORMAL` | User status anomaly |
+| `CONTRACT_CHECK_FAIL` | Agreement validation failed |
 
-## 接入方式
+### retry (resultStatus = U) — maximum 7 times, exponential backoff: 5/10/20/40/80/ 160/320 minutes
 
-按[通用接入指南](../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+| Code | Handling |
+|------|----------|
+| `UNKNOWN_EXCEPTION` | Try again |
+| `REQUEST_TRAFFIC_EXCEED_LIMIT` | Try again |
 
-## 实现要点
+## Integration
 
-1. **参数校验**：transferFromAmount.currency 不为空；transferToAmount.currency 不为空；value 至少指定一个
-2. **调用**：用所选语言的 HTTP 客户端发送已签名的 HTTPS 请求
-3. **结果处理**：`S` → 返回；`F`/`U` → 按本页错误码表处理
+Follow the [common integration guide](../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.
+
+## Implementation details
+
+1. **Parameter Validation**: transferFromAmount.currency is not empty. transferToAmount.currency is not empty. value at least one.
+2. **Call**: Send HTTPS requests that have been signed in the HTTP client in the selected language
+3. **Result processing**: `S`  returns. `F` / `U`  Processed by wrong list of pages

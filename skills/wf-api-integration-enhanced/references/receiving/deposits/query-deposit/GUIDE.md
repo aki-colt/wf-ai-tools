@@ -1,33 +1,31 @@
-# Query a Deposit 接口接入指引
+# Query a Deposit integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-根据存款 ID 查询单笔存款的完整详情，包括来源金额、入账金额、手续费、汇率信息、付款方支付方式等。
+## Overview
 
-## 官方文档
+Get the complete details of a deposit by ID, including source and credited amounts, fees, exchange rates, and the payer's payment method.
 
-- [query_a_deposit 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/query_a_deposit)
+## Official documentation
 
-## 请求地址
+- [query_a_deposit official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/query_a_deposit)
+
+## Endpoint
 
 `POST /api/open/v1/deposits/query`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2026-05-22T10:15:30+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2026-05-22T10:15:30+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | string | Yes | 存款唯一标识，使用 List Deposits 返回的 ID 或存款 webhook 通知中的 ID |
-
-### 请求示例
+### Request example
 
 ```json
 {
@@ -35,83 +33,64 @@
 }
 ```
 
-## 响应参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `id` | string | 存款唯一标识 |
-| `accountId` | string | 收款商户的 WorldFirst 账户 ID |
-| `type` | string | 存款业务类型（DepositType 枚举） |
-| `status` | string | 存款生命周期状态（DepositStatus 枚举） |
-| `sourceAmount` | Amount | 付款方发送的原始金额（货币转换和手续费扣除前） |
-| `amount` | Amount | 实际入账金额（货币转换和手续费扣除后），status 为 SUCCESS/PARTIAL_REFUNDED/REFUNDED 时返回 |
-| `refundedAmount` | Amount | 累计退款金额，status 为 PARTIAL_REFUNDED/REFUNDED 时返回 |
-| `feeAmount` | Amount | 手续费金额，币种与 sourceAmount.currency 一致，status 为 SUCCESS/PARTIAL_REFUNDED/REFUNDED 时返回 |
-| `quote` | Quote | 跨币种汇率详情，仅跨币种转换完成后返回，同币种存款不返回 |
-| `initiatingPaymentMethod` | InitiatingPaymentMethod | 付款方支付方式详情，当付款方信息可识别时返回 |
-| `receiveMethod` | ReceiveMethod | 收款方式，表示资金如何接收 |
-| `reference` | string | 付款方转账备注/附言，当付款方提供了备注时返回 |
-| `createdAt` | datetime | 存款记录创建时间（ISO 8601 格式） |
-| `succeededAt` | datetime | 资金入账时间（ISO 8601 格式），status 为 SUCCESS/PARTIAL_REFUNDED 时返回 |
-| `refundedAllAt` | datetime | 全额退款时间（ISO 8601 格式），status 为 REFUNDED 时返回 |
+## Response parameters
 
 ### Quote Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `currencyPair` | string | 汇率货币对，由两个 ISO 4217 三字母代码以斜杠分隔（如 EUR/USD） |
-| `clientRate` | string | 应用于此存款的汇率 |
+| `currencyPair` | string | Exchange ratte pair, separated by two ISO 4217 letters (e.g. EUR/USD) |
+| `clientRate` | string | Exchange rate applied to this deposit |
 
 ### InitiatingPaymentMethod Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `paymentAccountType` | string | 付款方账户类型：BANK_ACCOUNT 或 DIGITAL_WALLET |
-| `bankDetails` | BankDetail | 银行账户详情，当 paymentAccountType 为 BANK_ACCOUNT 时返回 |
-| `walletDetails` | WalletDetail | 数字钱包详情，当 paymentAccountType 为 DIGITAL_WALLET 时返回 |
+| `paymentAccountType` | string | Payer Account Type: BANK_ACCOUNT or DIGITAL_WALLET |
+| `bankDetails` | BankDetail | Bank account details, return when paymentAccountType is BANK_ACCOUNT |
+| `walletDetails` | WalletDetail | Number Wallet Details, returns when paymentAccountType is DIGITAL_WALLET |
 
 ### BankDetail Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `accountHolderName` | UserName | 账户持有人姓名 |
-| `accountNumber` | string | 银行账号（脱敏） |
-| `bankBIC` | string | SWIFT/BIC 代码 |
-| `bankName` | string | 银行名称 |
+| `accountHolderName` | UserName | Name of account holder |
+| `accountNumber` | string | Bank account number (disallergic) |
+| `bankBIC` | string | SWIFT/BIC Code |
+| `bankName` | string | Bank name |
 
 ### WalletDetail Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `accountHolderName` | UserName | 账户持有人姓名 |
-| `walletBrandName` | string | 数字钱包品牌（WalletBrandName 枚举） |
-| `accountNumber` | string | 钱包账号（脱敏） |
+| `accountHolderName` | UserName | Name of account holder |
+| `walletBrandName` | string | Digital Wallet Brand ((WalletBrandName enumerates) |
+| `accountNumber` | string | Wallet account number (disallergic) |
 
 ### UserName Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `firstName` | string | 名（given name） |
-| `middleName` | string | 中间名 |
-| `lastName` | string | 姓（family name） |
-| `fullName` | string | 全名 |
+| `firstName` | string | Name (given name) |
+| `middleName` | string | Intermediate name |
+| `lastName` | string | (family name) |
+| `fullName` | string | Full Name |
 
 ### ReceiveMethod Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `type` | string | 收款账户类型：VA（Global Account）或 RA（Receiving Account） |
-| `accountNumber` | string | 收款账号（脱敏） |
+| `type` | string | Recital account type: VA (Global Account) or RA (Receiving Account) |
+| `accountNumber` | string | Collection account number (disallergic) |
 
 ### Amount Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `currency` | string | 币种代码（ISO-4217） |
-| `value` | integer | 金额值，最小货币单位（如 USD 100.00 → value = 10000） |
+| `currency` | string | Currency code (ISO-4217) |
+| `value` | integer | Amount value, MINOR CURRENcy unit (e.g. USD 100.00  value = 10000) |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -145,14 +124,14 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 |
+| resultCode | resultStatus | Description |
 |------------|--------------|------|
-| `SUCCESS` | S | 查询成功 |
-| `DEPOSIT_NOT_FOUND` | F | 存款不存在或无权访问，不可重试 |
-| `INVALID_PARAMETER` | F | 参数非法，不可重试 |
+| `SUCCESS` | S | Query succeeded |
+| `DEPOSIT_NOT_FOUND` | F | Deposits do not exist or do not have access rights, cannot be re-tested |
+| `INVALID_PARAMETER` | F | Parameter is illegal, cannot be retryed |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

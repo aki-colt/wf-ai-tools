@@ -1,80 +1,80 @@
-# 节点 5 · 系分设计
+# Step 5 .
 
-> 对应 Harness 节点 `sys_analysis`（skill：wf-sys-analysis）。
+> Corresponds to Harness step `sys_analysis` (skill: wf-sys-analysis).
 
-**目标**：确定密钥管理方案与接入参数（只收集元信息），结合接口文档与客户工程结构产出系统分析设计文档。
-**完成标志**：`<工程目录>/docs/wf-system-analysis.md` 已生成，并在对话中输出了结构化摘要。
+**Objective**: Identify key management options and access parameters (mechanical information only), analyse design documents in conjunction with interface documents and client engineering structure output systems.
+**Signing completed**: `<project-directory>/docs/wf-system-analysis.md` has been generated, and a structured summary has been produced during the dialogue.
 
-## 本节点用到的事实
+## The fact that Ben Step used
 
-- ClientId、认证方式：进度文件与 `app overview`（不要再问客户）。
-- API Base URL：取法同基础信息节点（`worldfirst config get base_api_url --json` → 账号地区对应的网关）。
-- 已集成接口：`app overview` 的 `integratedInterfaces`（`url`、`requestMethod`、`funcName`）。
-- 工程目录与环境报告：工程设置节点的记录。
+- ClientId, authentication method: progress file with `app overview` (no more questions from clients).
+- API Base URL: access to base information step (`worldfirst config get base_api_url --json`  account area corresponding gateway).
+- Integrated interface: `integratedInterfaces` (`url`, `requestMethod`, `funcName`) of `app overview`.
+- Project Directory and Environmental Report: Record of Project Settings Step.
 
-需要保护的凭证随认证方式不同：
+The documents to be protected vary according to the means of authentication:
 
-| 认证方式 | 凭证 1（秘密） | 凭证 2 |
+| Method of authentication | Certificate 1 (secret) | Certificate 2 |
 |---|---|---|
-| API_KEY | API-KEY（请求认证） | Webhook Secret（秘密，用于通知 HMAC 验签） |
-| RSA | 商户私钥（请求签名） | WorldFirst 平台公钥（非秘密但需防篡改，用于验证响应与通知签名） |
+| API_KEY | API-KEY (Request for accreditation) | Webhook Secret used for HMAC verification of notifications. |
+| RSA | Business private key (request signature) | WorldFirst Platform public key (non-secret but subject to tampering to verify response and notification signature) |
 
-两项凭证采用同一种管理方案。**严禁索取或收集凭证内容本身**：凭证不会出现在系分文档与生成的代码中，本节点只确定它们的存储与加载机制。
+The two certificates use the same management formula. **It is strictly forbidden to ask for or collect the contents of the documents themselves**: The certificates do not appear in the serial files and the code generated, and this step only determines the storage and loading mechanism.
 
-## 第 1 步：选择密钥管理方案
+## Step 1: Select a key management scheme
 
-先简短说明本节点目标与已知的 ClientId、API Base URL，此时不读文件、不做工程分析。然后询问（说明「生产系统中凭证不应进入代码库，代码只保留获取机制」）：
+A brief description of this step target and known ClientId, API Base URL, without reading the file, without engineering analysis. Then asking (specify that "documentation in the production system should not enter the code library, the code will only retain the access mechanism"):
 
-1. **环境变量注入**：凭证通过环境变量注入，适合容器化 / K8s / 云原生部署
-2. **外部配置文件**：凭证放在部署目录的配置文件中，由运维注入、不进 Git，适用于由部署环境挂载配置文件的服务
-3. **KMS 密钥托管**：凭证托管在 KMS，配置中只存 keyId 或密文引用，运行时获取，适合有安全合规要求的团队
-4. **配置中心**：凭证存于 Nacos / Apollo / Vault 等配置中心的加密配置项，适合已有配置中心的团队
+1. **Environmental Variable Injection**: Certificates injected through environmental variables suitable for containerization / K8s / cloud native deployment
+2. **External Profile**: The voucher is placed in the configuration file of the deployment directory, is infused by the carrier, does not enter Git, and applies to the service that the configuration file is mounted by the deployment environment
+3. **KMS Key Host**: The certificate is hosted in KMS, only keyId or classified references are stored in the configuration, when obtained, for teams with security compliance requirements.
+4. **Configure Centre**: The certificate is stored in encryption configurations for configuration centres such as Nacos / Apollo / Vault and is suitable for the team of existing configuration centres
 
-## 第 2 步：按方案收集接入参数（只收集元信息）
+## Step 2: Collect access parameters by programme (mechanical information only)
 
-只问所选方案对应的参数；每项给出默认值，客户可直接采用。不得要求客户提供凭证内容。
+Ask only the parameters of the selection. Each given default value, the client can use it directly. Clients may not be required to provide documentation.
 
-| 方案 | 参数 | RSA 默认值 | API_KEY 默认值 |
+| Programme | Parameters | RSA Default value | API_KEY Default value |
 |---|---|---|---|
-| 环境变量 | 凭证 1 变量名 / 凭证 2 变量名 | `WF_PRIVATE_KEY` / `WF_WF_PUBLIC_KEY` | `WORLDFIRST_API_KEY` / `WORLDFIRST_WEBHOOK_SECRET` |
-| 外部配置文件 | 配置文件路径（相对部署目录） | `config/wf-credentials.properties` | `config/wf-credentials.properties` |
-| | 凭证 1 配置项 / 凭证 2 配置项 | `wf.private-key` / `wf.wf-public-key` | `wf.api-key` / `wf.webhook-secret` |
+| Environmental variables | Certificate 1 Variable / Certificate 2 Variable | `WF_PRIVATE_KEY` / `WF_WF_PUBLIC_KEY` | `WORLDFIRST_API_KEY` / `WORLDFIRST_WEBHOOK_SECRET` |
+| External Profile | Profile Path (Relative Deployment Directory) | `config/wf-credentials.properties` | `config/wf-credentials.properties` |
+| | Certificate 1 configuration item / voucher 2 configuration item | `wf.private-key` / `wf.wf-public-key` | `wf.api-key` / `wf.webhook-secret` |
 
-**KMS 或配置中心**：
+**KMS or centre configuration** ：
 
-1. 先问集成深度：1）生成完整集成代码（引入对应 SDK 并完整实现获取逻辑）　2）生成 Provider 骨架 + TODO（获取逻辑由客户补全）。
-2. 选完整集成时再问提供方（KMS 与配置中心只问其一）：
-   - KMS：阿里云 KMS / AWS KMS（Secrets Manager）/ 其它 KMS
-   - 配置中心：Nacos / Apollo / HashiCorp Vault / 其它配置中心
-   - 选「其它」时明确告知：暂不支持为该提供方生成完整代码，编码阶段将生成 Provider 骨架 + TODO，需要客户自行完成凭证获取调用；然后按骨架模式收集参数。
-3. 参数默认值：
+1. Integrator depth: 1) Generate complete integration code (incorporates corresponding SDK and complete acquisition logic) 2) Generate Provider bone + TODO (get logic completed by client).
+2. Ask the provider when selecting the full integration (KMS and the configuration centre only ask one):
+   - KMS: Aliun KMS / AWS KMS (Secrets Manager)/ Other KMS
+   - Configure Centre: Nacos / Apollo / HashiCorp Vault / Other Configuration Centre
+   - Selecting "other" clearly states: temporarily not supported to generate the full code for the provider, the coding phase will generate the Provider bone + TODO, requiring the client to complete the call for the document itself, and then collect the parameters in the skeleton mode.
+3. Parameters default:
 
-| 提供方 | 参数 | RSA 默认值 | API_KEY 默认值 |
+| Provider | Parameters | RSA Default value | API_KEY Default value |
 |---|---|---|---|
-| 阿里云 KMS | 凭证 1 secretName / 凭证 2 secretName / regionId | `wf-private-key` / `wf-public-key` / `cn-hangzhou` | `wf-api-key` / `wf-webhook-secret` / `cn-hangzhou` |
-| AWS KMS | 凭证 1 Secret ID / 凭证 2 Secret ID / Region | `wf/private-key` / `wf/public-key` / `ap-southeast-1` | `wf/api-key` / `wf/webhook-secret` / `ap-southeast-1` |
-| Nacos | 凭证 1 dataId / 凭证 2 dataId / group | `wf.private-key` / `wf.public-key` / `DEFAULT_GROUP` | `wf.api-key` / `wf.webhook-secret` / `DEFAULT_GROUP` |
-| Apollo | 凭证 1 key / 凭证 2 key / namespace | `wf.private-key` / `wf.public-key` / `application` | `wf.api-key` / `wf.webhook-secret` / `application` |
-| Vault | 凭证 1 secret 路径 / 凭证 2 secret 路径 | `secret/wf/private-key` / `secret/wf/public-key` | `secret/wf/api-key` / `secret/wf/webhook-secret` |
-| 骨架模式（KMS） | 凭证 1 / 凭证 2 标识配置项名 | `wf.kms.private-key-id` / `wf.kms.wf-public-key-id` | `wf.kms.api-key-id` / `wf.kms.webhook-secret-id` |
-| 骨架模式（配置中心） | 凭证 1 / 凭证 2 配置项名 | `wf.private-key` / `wf.public-key` | `wf.api-key` / `wf.webhook-secret` |
+| Ali Yun KMS | Certificate 1 secretName / Certificate 2 secretName / regionId | `wf-private-key` / `wf-public-key` / `cn-hangzhou` | `wf-api-key` / `wf-webhook-secret` / `cn-hangzhou` |
+| AWS KMS | Certificate 1 Secret ID / Certificate 2 Secret ID / Region | `wf/private-key` / `wf/public-key` / `ap-southeast-1` | `wf/api-key` / `wf/webhook-secret` / `ap-southeast-1` |
+| Nacos | Certificate 1 dataId / Certificate 2 dataId / group | `wf.private-key` / `wf.public-key` / `DEFAULT_GROUP` | `wf.api-key` / `wf.webhook-secret` / `DEFAULT_GROUP` |
+| Apollo | Certificate 1 key / voucher 2 key / namespace | `wf.private-key` / `wf.public-key` / `application` | `wf.api-key` / `wf.webhook-secret` / `application` |
+| Vault | Document 1 secret path / voucher 2 secret path | `secret/wf/private-key` / `secret/wf/public-key` | `secret/wf/api-key` / `secret/wf/webhook-secret` |
+| Bones mode (KMS) | Certificate 1 / Certificate 2 Identification Profile Name | `wf.kms.private-key-id` / `wf.kms.wf-public-key-id` | `wf.kms.api-key-id` / `wf.kms.webhook-secret-id` |
+| Bones mode (configuration centre) | voucher 1 / voucher 2 configuration entry | `wf.private-key` / `wf.public-key` | `wf.api-key` / `wf.webhook-secret` |
 
-参数确认后写入进度文件 `integration.keyManagement`（方案、深度、提供方、参数名）。
+Write progress file `integration.keyManagement` (programme, depth, provider, parameter name) after parameter confirmation.
 
-## 第 3 步：分析并生成系分文档
+## Step 3: Analysis and generation of the division documents
 
-1. 按 [06-coding「接口定义获取」](06-coding.md#接口定义获取) 取得每个已集成接口的线上文档（`.md`），接口字段、参数、错误码以线上文档为唯一权威来源，不得凭记忆臆造；同时取得认证与 Webhook 的通用文档。文档无法访问时，告知客户「无法获取最新接口定义」并停止。
-2. 结合工程目录的代码结构，分析 WorldFirst 集成的切入点（放在哪个模块 / 包、如何接入现有配置与 HTTP 能力）。
-3. 告知客户将写入 `docs/wf-system-analysis.md`（目录不存在先创建；文件已存在时询问覆盖还是在原文基础上更新），文档包含：
-   1. **集成架构**：应用 ↔ WorldFirst 网关的调用链路，以及 Webhook 回调链路。
-   2. **集成接口清单**：逐个列出 endpoint、method、业务用途与线上文档链接。
-   3. **配置参数**：Client ID、API Base URL（列出实际值），沙箱与生产分环境配置的方式。
-   4. **认证与密钥管理方案**（独立章节）：记录认证方式、所选方案、集成深度、服务提供方和代码中的凭证加载入口。接入参数只写变量名、配置项名、keyId 等元信息，**凭证内容严禁写入**。RSA 平台公钥轮换时更新部署配置。API_KEY 的 Webhook Secret 轮换重叠期兼容 `signature` 与 `previousSignature`。凭证不得进入 Git、数据库和日志。
-   5. **请求认证与签名验签设计**：
-      - API_KEY：请求头 `Authorization: Bearer <API-KEY>`，不发送 `Client-Id`、`Request-Time`、`Signature`；仅走 HTTPS；
-      - RSA：请求按 SHA256withRSA 签名（签名串、`Signature` 头格式），响应强制验签，验签失败按异常处理。
-   6. **Webhook 接收端点设计**：基于原始请求体先验签（API_KEY 为 HMAC-SHA256 并校验 `request-time` 时间容差；RSA 用平台公钥验签）；以事件 `id` 做幂等去重；处理后返回 HTTP 200 与 `{"result":{"resultStatus":"S","resultCode":"SUCCESS","resultMessage":"success"}}`（RSA 集成按文档对应答签名）；了解失败重试策略。具体规则以线上文档为准。
-   7. **异常处理与重试策略**：写操作携带唯一 `requestId` 保证幂等；`REPEAT_REQ_INCONSISTENT` / `REPEAT_REQUEST` 的处理；结果未知时先查询，不换新 `requestId` 重复发起；超时与重试配置。
-   8. **联调与验收说明**：沙箱联调方式（必要时用 `worldfirst listen` 转发 Webhook 到本地）；集成验收用例由集成代码发起调用。
-4. 在对话中输出文档的结构化摘要（Markdown）。
-5. 本节点 `DONE`：写入 `integration.sysAnalysisDoc`，询问是否进入编码。
+1. Press [06-coding "Interface Definition Get"](06-coding.md#fetch-api-definitions) to get a line document (`.md`) for each integrated interface, interface field, parameter, error code using the line document as the sole authoritative source, cannot be invented by memory... and to obtain authentication and Webhook common documents. When the document is not accessible, inform the client that the latest interface definition is not available and stop.
+2. Analyze WorldFirst integrated entry points (in which module/ package, how to access existing configurations and HTTP capabilities) in conjunction with the code structure of the project directory.
+3. Inform the client that the folder will be written to `docs/wf-system-analysis.md` (does not exist to create first. Query overwrite if the file already exists or update it on a raw content basis), the document contains:
+   1. **Integrated architecture**: Apply the call links of the WorldFirst gateway, and the Webhook callback link.
+   2. **Integrated Interface List**: List endpoint, method, business use linked to online documents.
+   3. **Configure Parameters**: Client ID, API Base URL (list actual values), sandbox and the way the production sub-environment is configured.
+   4. **Authentication and key management scheme** (Independent chapter): Recording authentication, selection of options, integration depth, proofs in service providers and codes plus mouths. Access parameters only write variable names, configuration item names, meta-information such as keyId. **The content of the certificate is strictly forbidden.**. RSA platform public key update deployment configurations. API_KEY Webhook Seecret rotation overlap period compatible `signature` with `previousSignature`. Certificates cannot enter Git, database and log.
+   5. **Request authentication and signature design** ：
+      - API_KEY: Request head `Authorization: Bearer <API-KEY>`, do not send `Client-Id`, `Request-Time`, `Signature`. Only go HTTPS.
+      - RSA: Request for permission to use SHA256with RSA signature (signature, `Signature` head format), respond to mandatory the signature, signature treatment filed.
+   6. **Webhook Receiving Peer Design**. Verify the signature using the original request body. For API_KEY, use HMAC-SHA256 and check the allowed time difference for `request-time`. For RSA, verify with the platform public key. Deduplicate by event `id`. After processing, send HTTP 200 with `{"result":{"resultStatus":"S","resultCode":"SUCCESS","resultMessage":"success"}}`. In a RSA integration, sign the acknowledgment as documented. Follow the retry policy in the current online documentation.
+   7. **Anomalous treatment and retesting strategy**. Use a unique `requestId` for idempotent writes. Describe handling for `REPEAT_REQ_INCONSISTENT` and `REPEAT_REQUEST`, as well as timeout and retry configuration. If the result is unknown, query it before taking further action and retain the original `requestId`.
+   8. **Connect with description**: sandbox mode of communication (transmit `worldfirst listen` Webhook to local, if necessary).
+4. Output the structured summary of the document in the dialogue (Markdown).
+5. This node `DONE`: Write `integration.sysAnalysisDoc`, asking if code is entered.

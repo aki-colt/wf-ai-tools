@@ -1,91 +1,79 @@
-# notifyBindBeneficiary 回调接入指引
+# notifyBindBeneficiary webhook integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the notification payload (root) and acknowledgment (`#/$defs/response`).
 
-收款人绑定成功后，WF 主动调用此接口将收款人绑定结果通知给集成商。
+## Overview
 
-这是一个**入站回调**（WF → 集成商），与其他出站 API 不同，需要：
-1. 接收 WF 的 HTTP 请求并**验签**
-2. 处理业务逻辑
-3. 构建响应并**签名**后返回
+WorldFirst calls this endpoint to notify the integrator that a beneficiary was bound successfully.
 
-在收到通知后，集成商需正确发送响应。若不向 WF 发送响应信息，WF 会重新发送最多 **7 次**请求通知。
+This is an **inbound webhook** from WorldFirst to the integrator. The integrator must follow these steps.
+1. Receive the WorldFirst HTTP request and **verify its signature**.
+2. Process the business event.
+3. Build and **sign** the response, then return it.
 
-## 官方文档
+Acknowledge each notification. If WorldFirst does not receive the acknowledgment, it resends the notification up to **seven times**.
 
-- [notifyBindBeneficiary 官方文档](https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/notify_bind_beneficiary)
+## Official documentation
 
-## 入站请求（WF → 集成商）
+- [notifyBindBeneficiary official documentation](https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/notify_bind_beneficiary)
 
-### 请求头
+## Inbound request (WF → integrator)
+
+### Request headers
 
 | Header | Description |
 |--------|-------------|
 | `Client-Id` | WF client identifier |
-| `Signature` | `algorithm=RSA256, keyVersion=2, signature=*****`，集成商需验签 |
+| `Signature` | `algorithm=RSA256, keyVersion=2, signature=*****` The integrator must verify the signature |
 | `Content-Type` | `application/json; charset=UTF-8` |
-| `Request-Time` | ISO 8601，如 `2019-04-04T12:08:56+08:00` |
-
-### 请求参数
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `bindBeneficiaryRequestId` | String | **Yes** | 集成商定义的幂等请求 ID，最大 64 字符 |
-| `result` | Result | **Yes** | 收款人绑定结果 |
-| `beneficiary` | Beneficiary | **Yes** | 收款人信息（仅 result.resultStatus=S 时有值） |
+| `Request-Time` | ISO 8601, e.g. `2019-04-04T12:08:56+08:00` |
 
 ### Beneficiary
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `beneficiaryToken` | String | **Yes** | Base64 加密的收款人银行账户信息 |
-| `bindBeneficiaryRequestId` | String | **Yes** | 集成商定义的幂等请求 ID |
-| `beneficiaryBankAccount` | Object | No | 收款人银行账户信息 |
-| `countryCode` | String | No | 收款行所在国家/地区，ISO-3166 2 位字母 |
-| `currency` | String | No | 币种，ISO-4217 3 位字母 |
-| `beneficiaryType` | String | No | 账户类型 |
-| `beneficiaryNick` | String | No | 收款人昵称 |
-| `status` | String | **Yes** | 收款人是否可用：`SUCCESS` / `FAIL` |
-| `referenceBeneficiaryId` | String | No | 集成商定义的收款人唯一 ID，最大 64 字符 |
+| `beneficiaryToken` | String | **Yes** | Base64 encrypted bank account information |
+| `bindBeneficiaryRequestId` | String | **Yes** | Integrator-defined idempotent request ID. |
+| `beneficiaryBankAccount` | Object | No | Information between different banks account |
+| `countryCode` | String | No | Country/area of the receiving line, ISO-3166 2 letters |
+| `currency` | String | No | Currency, ISO-4217 3-bit letter |
+| `beneficiaryType` | String | No | Account type |
+| `beneficiaryNick` | String | No | nickname for beneficiory |
+| `status` | String | **Yes** | Benefisary Available: `SUCCESS` / `FAIL` |
+| `referenceBeneficiaryId` | String | No | Only ID integrator defined for beneficiory, max. 64 characters |
 
-## 出站响应（集成商 → WF）
+## Outbound response (integrator → WF)
 
-返回前**必须签名**。
+Back Before **Must signature**.
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `result.resultCode` | String | **Yes** | `SUCCESS` / `UNKNOWN_EXCEPTION` / `PROCESS_FAIL` |
-| `result.resultStatus` | String | **Yes** | `S` / `F` / `U` |
-| `result.resultMessage` | String | No | 结果描述 |
+## Processing workflow
 
-## 处理流程
+1. Extract `Signature`, use WorldFirst public key to verify original callback request
+2. Signature conversion failed returns HTTP 400, not SUCCESS
+3. Parsing NotifyBindBeneficiaryRequest
+4. Do as bindBeneficiaryRequestId **Idempotency check**, processed and returned directly SUCCESS
+5. **Asynchronous processing** business logic
+6. Build NotifyBindBeneficiaryResponse with resultCode set to SUCCESS.
+7. Use vendor prevate key for original answer byte signature, write to the header of `Response-Time` and `Signature`
+8. Return Response
 
-1. 提取 `Signature`，用 WorldFirst 公钥验证原始回调请求
-2. 验签失败 → 返回 HTTP 400，不返回 SUCCESS
-3. 解析 NotifyBindBeneficiaryRequest
-4. 以 bindBeneficiaryRequestId 做**幂等判断**，已处理则直接返回 SUCCESS
-5. **异步处理** beneficiary 业务逻辑
-6. 构建 NotifyBindBeneficiaryResponse（resultCode=SUCCESS）
-7. 用商户私钥对原始应答字节签名，写入 `Response-Time` 和 `Signature` 响应头
-8. 返回响应
+> Signature returns SUCCESS asynchronous processing as soon as the authentication is complete, avoids the timeout triggering retry.
 
-> 签名验证完成后立即返回 SUCCESS，业务逻辑异步处理，避免超时触发重试。
+## WorldFirst retry policy
 
-## WF 重试策略
+WF Try again seven times, when no response has been received: 2 min ~ 10 min ~ 10 m ~ 1h ~ 2h ~ 6h ~ 15h.
 
-未收到有效响应时，WF 重试 7 次，间隔：2 min → 10 min → 10 min → 1h → 2h → 6h → 15h。
-
-## 错误码
+## Error codes
 
 | Code | resultStatus | Description |
 |------|-------------|-------------|
-| `SUCCESS` | S | 处理成功 |
-| `PROCESS_FAIL` | F | 业务失败，WF 不再重试 |
-| `UNKNOWN_EXCEPTION` | U | 未知异常，WF 将重试 |
+| `SUCCESS` | S | Processed successfully |
+| `PROCESS_FAIL` | F | Business failed, WF not retrying |
+| `UNKNOWN_EXCEPTION` | U | Unknown error, WF will retry |
 
-## 示例
+## Examples
 
-### 请求体示例（WF → 集成商）
+### Request body example (WF → integrator)
 
 ```json
 {
@@ -103,7 +91,7 @@
 }
 ```
 
-### 响应体示例（集成商 → WF）
+### Response body example (integrator → WF)
 
 ```json
 {
@@ -115,6 +103,6 @@
 }
 ```
 
-## 接入方式
+## Integration
 
-用目标语言的 HTTP 服务接收已注册回调路径。按[通用接入指南](../../common/README.md)验证原始请求并签署应答，按本页要求实现幂等。载荷见同目录的 [JSON Schema](payloads.schema.json)。
+Receive webhook requests at the registered callback path with the target language's HTTP server. Follow [common integration guide](../../common/README.md) to verify the raw request and sign the acknowledgment. Apply this guide's idempotency rule and use the adjacent [JSON Schema](payloads.schema.json) for payloads.

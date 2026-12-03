@@ -12,14 +12,16 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "otpApiNotifyPreference": {
           "type": "string",
           "enum": [
             "ON",
             "OFF"
-          ]
+          ],
+          "description": "3DS OTP notification via API delivery: `ON` (received through API), `OFF` (not received through API)"
         }
       },
       "required": [

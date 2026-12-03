@@ -10,10 +10,12 @@
         "limit": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 100
+          "maximum": 100,
+          "description": "Number of records per page. Value range 1–100. Defaults to 20."
         },
         "cursor": {
-          "type": "string"
+          "type": "string",
+          "description": "Pagination cursor token taken from the previous response's nextCursor or prevCursor. Omit for the first page."
         },
         "status": {
           "type": "string",
@@ -23,18 +25,22 @@
             "FROZEN",
             "FAILED",
             "CANCELLED"
-          ]
+          ],
+          "description": "Filter by card status. Omit to include all statuses (including CANCELLED).\n\n-   `PENDING`: Card application submitted, awaiting review or production.\n-   `ACTIVE`: Card is activated and ready for transactions.\n-   `FROZEN`: Card is frozen; transactions are paused and can be resumed.\n-   `FAILED`: Card creation failed (terminal).\n-   `CANCELLED`: Card cancelled (terminal)."
         },
         "last4Digits": {
           "type": "string",
-          "maxLength": 4
+          "maxLength": 4,
+          "description": "Filter by the last 4 digits of the card number (exact match). Max 4 characters."
         },
         "cardNickName": {
           "type": "string",
-          "maxLength": 120
+          "maxLength": 120,
+          "description": "Filter by card nickname (fuzzy match). Max 120 characters."
         },
         "budgetId": {
-          "type": "string"
+          "type": "string",
+          "description": "The unique ID assigned by WorldFirst to identify a budget account. When specified, only cards under this budget account are returned; if omitted, cards under the primary budget account are returned by default."
         }
       }
     },
@@ -42,7 +48,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "See [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result.md)."
         },
         "items": {
           "type": "array",
@@ -51,43 +58,54 @@
             "properties": {
               "id": {
                 "type": "string",
-                "maxLength": 64
+                "maxLength": 64,
+                "description": "Unique card identifier. Max 64 characters."
               },
               "status": {
-                "type": "string"
+                "type": "string",
+                "description": "Current card status."
               },
               "createdAt": {
                 "type": "string",
-                "format": "date-time"
+                "format": "date-time",
+                "description": "Creation timestamp. ISO 8601 extended format."
               },
               "cardholderId": {
                 "type": "string",
-                "maxLength": 64
+                "maxLength": 64,
+                "description": "Associated cardholder ID. Max 64 characters."
               },
               "mediaType": {
-                "type": "string"
+                "type": "string",
+                "description": "Card media type (VIRTUAL or PHYSICAL)."
               },
               "cardBrand": {
-                "type": "string"
+                "type": "string",
+                "description": "Card network brand (VISA or MASTERCARD)."
               },
               "cardNumber": {
                 "type": "string",
-                "maxLength": 19
+                "maxLength": 19,
+                "description": "Masked card number. Max 19 characters."
               },
               "last4Digits": {
                 "type": "string",
-                "maxLength": 4
+                "maxLength": 4,
+                "description": "Last 4 digits of the card number. Max 4 characters."
               },
               "cardNickName": {
                 "type": "string",
-                "maxLength": 120
+                "maxLength": 120,
+                "description": "Merchant-defined friendly name. Max 120 characters."
               },
               "metadata": {
-                "type": "object"
+                "type": "object",
+                "description": "Merchant-defined metadata. Up to 50 keys."
               }
             }
           },
-          "maxItems": 100
+          "maxItems": 100,
+          "description": "Card summary array. Maximum 100 entries. Each element includes only summary fields; fetch full transaction limits and authorization controls via Query a Card."
         },
         "nextCursor": {
           "type": [

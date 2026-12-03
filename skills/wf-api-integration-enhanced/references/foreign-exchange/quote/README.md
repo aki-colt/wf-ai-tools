@@ -1,52 +1,52 @@
-# 外汇报价（Quote）模块
+# Foreign exchange quite (Quote) module
 
-## 官方文档
+## Official documentation
 
-- [WorldFirst 开发者文档 - Quote Overview](https://docs.worldfirst.com/wfdocs/api-sdk/quote_overview)
+- [WorldFirst Developer Document - Quote Overview](https://docs.worldfirst.com/wfdocs/api-sdk/quote_overview)
 - [query_rates](https://docs.worldfirst.com/wfdocs/api-sdk/query_rates) | [query_rate_history](https://docs.worldfirst.com/wfdocs/api-sdk/query_rate_history) | [create_a_quote](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_quote)
 
-## 接口列表
+## Endpoints
 
-| 接口 | 目录 | 说明 | Endpoint |
+| Endpoint | Directory | Description | Endpoint |
 |------|------|------|----------|
-| 查询实时汇率 | `query-rates/GUIDE.md` | 批量查询一个或多个货币对的实时汇率 | `POST /api/open/v1/fx/rates/query` |
-| 查询历史汇率 | `query-rate-history/GUIDE.md` | 查询指定货币对在时间范围内的历史汇率（按小时粒度） | `POST /api/open/v1/fx/rates/queryHistory` |
-| 创建绑定报价 | `create-quote/GUIDE.md` | 生成具有约束力的 FX 报价，锁定汇率用于后续交易 | `POST /api/open/v1/fx/quotes/create` |
+| Query in real time | `query-rates/GUIDE.md` | Batch query real time for one or more currencies | `POST /api/open/v1/fx/rates/query` |
+| Query History | `query-rate-history/GUIDE.md` | Queries the history of the specified currency over time | `POST /api/open/v1/fx/rates/queryHistory` |
+| Create binding quite | `create-quote/GUIDE.md` | Create a binding FX quote and lock the exchange rate for a later deal. | `POST /api/open/v1/fx/quotes/create` |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../common/README.md)配置 HTTPS 和认证，从目标接口的 `GUIDE.md` 及同目录的 `payloads.schema.json` 获取请求和响应规则。
+Configure HTTPS and authentication using the [common integration guide](../../common/README.md). Read the endpoint's `GUIDE.md` and adjacent `payloads.schema.json` for request and response rules.
 
-## 注意事项
+## Implementation notes
 
 ### query_rates
-- `rateConditions` 必填，支持最多 50 个查询条件
-- 每个条件中 `sellAmount` 和 `buyAmount` 至少提供一个，且只能有一侧包含 `value`
-- 可选 `settlementDate` 参数用于查询特定结算日的汇率
-- 响应中的 `rateDetails` 列表顺序与请求中的 `rateConditions` 顺序一致
+- `rateConditions` Required, supports up to 50 query conditions
+- `sellAmount` and `buyAmount` in each condition provide at least one, and only one side contains `value`
+- Optional `settlementDate` parameter to query exchange rate for a particular settlement date
+- The response `rateDetails` list order is consistent with the request `rateConditions` order
 
 ### query_rate_history
-- `sellCurrency`、`buyCurrency`、`startTime`、`endTime` 均为必填
-- 时间范围使用 ISO 8601 格式（UTC）
-- 返回按小时粒度的历史汇率数据，最多 720 条记录
-- 当查询范围包含当前时间时，`currentRate` 字段返回最新汇率
+- `sellCurrency`, `buyCurrency`, `startTime`, `endTime` are required
+- Time-frame use ISO 8601 format (UTC)
+- Returns history by hour particle size, maximum 720 records
+- The `currentRate` field returns the most recent exchange rate when the query range contains the current time
 
 ### create_a_quote
-- `dealType` 必填，支持 `SPOT`、`UNFUNDED_SPOT`、`FORWARD` 三种类型
-- `sellAmount` 和 `buyAmount` 至少提供一个，且只能有一侧包含 `value`
-- `FORWARD` 类型必须提供 `creditSupport`（保证金信息）和 `settlementPeriod`（结算周期）
-- `UNFUNDED_SPOT` 和 `FORWARD` 类型必须提供 `settlementPeriod`
-- `SPOT` 类型禁止提供 `settlementPeriod`
-- 报价具有有效期（`expiresAt`），必须在过期前使用 `quoteId` 创建交易
+- `dealType` Required, supports `SPOT`, `UNFUNDED_SPOT`, `FORWARD` three types
+- `sellAmount` and `buyAmount` provide at least one, and only one side contains `value`
+- `FORWARD` type must provide `creditSupport` (Guardy information) and `settlementPeriod` (settlement cycle)
+- The `UNFUNDED_SPOT` and `FORWARD` types must be provided `settlementPeriod`
+- `SPOT` Type prohibited provision `settlementPeriod`
+- Quote has value period (`expiresAt`), must use `quoteId` to create a transaction before expiry
 
-## 枚举类型说明
+## Enum reference
 
-### DealType（交易类型）
-- `SPOT`: 标准即期交易，自动结算
-- `UNFUNDED_SPOT`: 无资金即期交易，需要显式结算
-- `FORWARD`: 远期交易，需要保证金和结算周期
+### DealType (type of transaction)
+- `SPOT`: Standard spotter, automatic settlement
+- `UNFUNDED_SPOT`: Unfunded spot-off transactions, requiring explicit settlement
+- `FORWARD`: Forward transactions, requiring bond and settlement period
 
-### SettlementMode（结算模式）
-- `FIXED`: 固定结算日期
-- `FLEXIBLE`: 灵活结算日期
-- `WINDOWED`: 窗口结算周期（需要 `startDate`）
+### SettlementMode (settlement mode)
+- `FIXED`: Fixed settlement date
+- `FLEXIBLE`: Flexible settlement date
+- `WINDOWED`: Window clearing cycle (required `startDate`)

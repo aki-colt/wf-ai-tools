@@ -8,7 +8,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Unique file identifier returned by Upload a File interface"
         }
       },
       "required": [
@@ -19,24 +20,30 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Unique file identifier"
         },
         "fileName": {
-          "type": "string"
+          "type": "string",
+          "description": "Original filename"
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "File original upload time, ISO 8601 format"
         },
         "downloadUrl": {
-          "type": "string"
+          "type": "string",
+          "description": "Temporary download links, value period 1 hour. Returns only when `resultStatus` is `S`"
         },
         "downloadUrlExpiresAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Download link exit time, ISO 8601 format. Returns only when `resultStatus` is `S`"
         }
       },
       "required": [

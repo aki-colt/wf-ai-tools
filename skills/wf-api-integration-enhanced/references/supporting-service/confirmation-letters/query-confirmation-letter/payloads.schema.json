@@ -9,7 +9,8 @@
       "properties": {
         "id": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "The only identifier for downloading a task returns by the Creative a Consultation Letter interface. Maximum 64 characters"
         }
       },
       "required": [
@@ -20,10 +21,12 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Download Task Identifier (Ref)"
         },
         "status": {
           "type": "string",
@@ -31,25 +34,31 @@
             "PROCESSING",
             "SUCCESS",
             "FAILED"
-          ]
+          ],
+          "description": "Task status: `PROCESSING` (processed), `SUCCESS` (successed), `FAIL` (failed)"
         },
         "downloadUrl": {
           "type": "string",
-          "maxLength": 2048
+          "maxLength": 2048,
+          "description": "Presignature download links, only returns if `status` is `SUCCESS`. Maximum 2,048 characters"
         },
         "downloadUrlExpiresAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Download link extension time, return only when `status` is `SUCCESS`. ISO 8601 extension"
         },
         "failureCode": {
-          "type": "string"
+          "type": "string",
+          "description": "Business failure code, return only when `status` is `FAIL`"
         },
         "failureMessage": {
-          "type": "string"
+          "type": "string",
+          "description": "Pure text description of the cause of failure, returns only when `status` is `FAIL`"
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Task creation time, ISO 8601 extension"
         }
       },
       "required": [

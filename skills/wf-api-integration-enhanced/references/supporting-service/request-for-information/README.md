@@ -1,30 +1,30 @@
-# 补充资料 RFI（Request for Information）模块
+# Supporting information RFI (Request for Information) Module
 
-官方规格：[概览](https://docs.worldfirst.com/wfdocs/api-sdk/request_for_information_overview)；核对日期：2026-11-18。
+Official specification: [Overview](https://docs.worldfirst.com/wfdocs/api-sdk/request_for_information_overview). Check date: 2026-11-18.
 
-## 接口列表
+## Endpoints
 
-| 接口 | GUIDE 路径 | Endpoint |
+| Endpoint | GUIDE Path | Endpoint |
 |---|---|---|
 | `retrieve_an_rfi` | [retrieve-an-rfi/GUIDE.md](retrieve-an-rfi/GUIDE.md) | `POST /api/open/v1/rfis/query` |
 | `response_to_an_rfi` | [response-to-an-rfi/GUIDE.md](response-to-an-rfi/GUIDE.md) | `POST /api/open/v1/rfis/respond` |
 | `list_rfis` | [list-rfis/GUIDE.md](list-rfis/GUIDE.md) | `POST /api/open/v1/rfis/list` |
 
-## 集成流程与边界
+## Integration workflow and scope
 
-- 列表仅返回摘要；必须 retrieve 获得 questions，按 questions[].id 填 answers[].questionId，不用 auditKey 替代 ID。auditKey 为开放字符串。
-- 只在 ACTION_REQUIRED 状态答复；成功进入 ANSWERED 等待审核，不等于 CLOSED。审核后可重新进入 ACTION_REQUIRED；仅有 expiresAt 才会过期。
-- answers 为 1–50 项；按 answerType 提供 files/text/textList；附件最多 10 个且每个最多 7 MB，文本列表最多 20 项。
-- 附件先用现有 File 模块上传，把返回 id/fileName 映射为 fileId/fileName。只回答服务端请求的问题，并完成 required=true 的项。
-- query 请求体只有 id；respond 无 requestId。重复答复非 ACTION_REQUIRED 的 RFI 返回 RFI_INVALID_STATUS，无副作用。超时后先 retrieve 确认状态，再决定是否补交，不能伪造成功。
-- 代理账户按单次请求设置 `account-id` 头。列表请求体的 `accountId` 用于过滤。经 OAuth 授权时可按端点规则使用 `access-token` 头。每次请求最多发送这两个头中的一个。
-- 错误处理按具体 GUIDE；RFI 的 PROCESS_FAIL 文档允许稍后重试，不将其他模块同码的策略机械套用。
+- List returns only the summary. Retrieve must get questions, press questions[].id to fill answers[]. questionId, without auditKey replacing ID. auditKey to open string.
+- Answer only in ACTION_REQUIRED status. Successful entry ANSWERED pending review does not amount to CLOSED. Re-entry after review ACTION_REQUIRED. Only expiresAt will expire.
+- Answers are 1-50 items. Provide files/text/textList by answerType. Annexes up to 10 and up to 7 MB each, text lists up to 20 items.
+- The attachments are uploaded using the existing File module and the returns id/fileName are mapd as fileId/fileName. Only answer the service-end request and complete the required=true entry.
+- query request only id. recspond none requestId. Repeated reply RFI to non ACTION_REQUIRED returns RFI_INVALID_STATUS without side effects. Overtime before retrieve confirms status, and then decide whether to make a replacement, and not to falsify success.
+- The proxy account is set up on a single request `account-id` header. The list request 's `accountId` is used for filtering. The `access-token` header may be used in accordance with the endpoint rule when authorized by the OAuth. Each request sends up to one of these two heads.
+- The PROCESS_FAIL document for error processing in specific GUIDE. RFI allows later retrying, without applying other module-coded tactical machines.
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../common/README.md)配置 HTTPS 和认证，从目标接口的 `GUIDE.md` 及同目录的 `payloads.schema.json` 获取请求和响应规则。
+Configure HTTPS and authentication using the [common integration guide](../../common/README.md). Read the endpoint's `GUIDE.md` and adjacent `payloads.schema.json` for request and response rules.
 
-## 枚举参考
+## Enum reference
 
 
 ### RfiStatus

@@ -1,97 +1,13 @@
 # List Reports
 
-> 规格来源：[官方 list_reports](https://docs.worldfirst.com/wfdocs/api-sdk/list_reports)；核对日期：2026-11-18。
-> 生成前先读 [模块 README](../README.md)。保留官方字段、大小写、必填条件及本接口错误表；不要由其他模块推断。
+> Specification source: [Official list_reports](https://docs.worldfirst.com/wfdocs/api-sdk/list_reports). Check date: 2026-11-18.
+> Read the [module README](../README.md) before generating code. Use the official field names, case, required-field conditions, and error codes for this endpoint.
 
 `POST /api/open/v1/reports/list`
 
 Retrieve a paginated list of report tasks created by the current account, ordered by creation time (most recent first). Use the cursor fields to page through results. Download links are not included in list responses; call Query a Report to obtain a fresh downloadUrl for a specific report.
 
-## Request Parameters
-
-#### limit (integer)
-
-Maximum number of records to return per page. Range: 1–100. Defaults to 20 if not provided.
-
-#### cursor (string)
-
-Pagination cursor. Omit for the first page; pass the nextCursor or prevCursor from a previous response to fetch the adjacent page. Max length: 2048 characters.
-
-#### fromCreatedAt (datetime)
-
-Filter for report tasks created at or after this time, following the ISO 8601 standard. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md).
-
-#### toCreatedAt (datetime)
-
-Filter for report tasks created at or before this time, following the ISO 8601 standard. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md).
-
-## Response Parameters
-
-#### result (Result)
-
-See [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result.md).
-
-#### items (array)
-
-List of report tasks matching the query. In list responses, download links are not included; call Query a Report to obtain them.
-
-##### id (string)
-
-Unique report task identifier. Use this ID to call Query a Report.
-
-##### status (string)
-
-Report generation task status. See [ReportStatus](https://docs.worldfirst.com/wfdocs/api-sdk/download_report_overview.md). Transaction-level statuses are defined by [StatementStatus](https://docs.worldfirst.com/wfdocs/api-sdk/statement_report_overview.md#Ihfc3).
-
--   `PROCESSING`: The report is being generated.
--   `SUCCESS`: The report is ready; call Query a Report to obtain the download link.
--   `FAILED`: Report generation failed; see failureCode and failureMessage.
-
-##### failureCode (string)
-
-Business failure reason code. Returned when status is FAILED. This is an open value passed through from the downstream system, not a fixed enum; handle unknown values gracefully.
-
-##### failureMessage (string)
-
-Business failure reason description. Returned when status is FAILED. Use it together with failureCode to determine the root cause.
-
-##### reportType (string)
-
-Report type.
-
--   `ACCOUNT_STATEMENTS_REPORT`: Account statement report.
-
-##### fileFormat (string)
-
-Output file format.
-
--   `CSV`: Comma-separated values format.
--   `XLSX`: Microsoft Excel (XLSX) format.
--   `PDF`: PDF format.
-
-##### fileName (string)
-
-File name. Returned once the file name has been determined.
-
-##### fromDate (string)
-
-Start date of the report data range (inclusive), following the ISO 8601 standard. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md).
-
-##### toDate (string)
-
-End date of the report data range (inclusive), following the ISO 8601 standard. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md).
-
-##### createdAt (datetime)
-
-Creation time, following the ISO 8601 standard. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md).
-
-#### nextCursor (string)
-
-Cursor for the next page. Returned when more records are available; pass it as cursor to fetch the next page. Absent on the last page.
-
-#### prevCursor (string)
-
-Cursor for the previous page. Returned when a previous page exists; pass it as cursor to fetch the previous page.
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
 ## Error Codes
 
@@ -103,13 +19,13 @@ Cursor for the previous page. Returned when a previous page exists; pass it as c
 | AUTHORIZATION_NOT_EXIST | F | The authorization does not exist. Verify the OAuth token and retry. | Verify the `access-token`; re-authorize if it has expired. |
 | PROCESS_FAIL | F | A general business failure occurred. Do not retry. | Do not retry. Contact customer support if the issue persists. |
 
-## 请求头与认证
+## Request headers and authentication
 
-按应用已配置的认证方式设置请求头。RSA 请求使用 `Client-Id`、`Request-Time` 和 `Signature`，并在解析响应前用原文验签。代理账户按端点规则发送 `account-id` 或 `access-token`，每次请求最多使用一个。详见[通用认证说明](../../../common/README.md)。
+Set the headers for the application's authentication mode. RSA requests use `Client-Id`, `Request-Time`, and `Signature`. Verify the signature against the raw response before parsing it. For delegated accounts, send either `account-id` or `access-token` as specified by the endpoint, at most one per request. See the [common authentication guide](../../../common/README.md).
 
-客户端发送单次请求。调用方按本页契约校验业务参数，并负责幂等重试或异步轮询。避免记录完整请求、响应、卡号、CVV、令牌、下载链接或 RFI 材料。
+The client sends a single request. The caller validates business parameters against this contract and handles idempotent retries or asynchronous polling. Avoid logging full requests, full responses, card numbers, CVVs, tokens, download URLs, or RFI materials.
 
-## 请求 JSON 示例
+## JSON request example
 
 ```json
 {
@@ -119,7 +35,7 @@ Cursor for the previous page. Returned when a previous page exists; pass it as c
 }
 ```
 
-## 响应 JSON 示例
+## JSON response example
 
 ```json
 {
@@ -144,6 +60,6 @@ Cursor for the previous page. Returned when a previous page exists; pass it as c
 }
 ```
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

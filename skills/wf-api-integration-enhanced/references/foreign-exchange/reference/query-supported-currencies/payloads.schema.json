@@ -13,7 +13,8 @@
             "SPOT",
             "UNFUNDED_SPOT",
             "FORWARD"
-          ]
+          ],
+          "description": "Filter by transaction type, return only the currency supported by the transaction type to the value valid for... `SPOT` (immediate), `UNFUNDED_SPOT` (no immediate capital), `FORWARD` (remote)"
         }
       },
       "required": [
@@ -24,7 +25,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "currencyPairs": {
           "type": "array",
@@ -40,7 +42,8 @@
                 "pattern": "^[A-Z]{3}$"
               }
             }
-          }
+          },
+          "description": "Supported list of currency pairs"
         }
       },
       "required": [

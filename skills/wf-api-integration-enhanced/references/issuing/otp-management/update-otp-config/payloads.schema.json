@@ -12,7 +12,8 @@
           "enum": [
             "ON",
             "OFF"
-          ]
+          ],
+          "description": "Whether to receive 3DS OTP notifications through API: `ON` (receipt), `OFF` (non-receipt). Other values returned `PARAM_ILLEGAL`"
         }
       },
       "required": [
@@ -23,7 +24,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API Call results (`resultStatus` S/F/U, `resultCode`, `resultMessage`). `resultStatus=S` means the configuration is updated"
         }
       },
       "required": [

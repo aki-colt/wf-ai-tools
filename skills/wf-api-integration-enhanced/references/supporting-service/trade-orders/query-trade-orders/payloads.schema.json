@@ -8,7 +8,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Batch ID, returned using submit interface `id`"
         }
       },
       "required": [
@@ -19,16 +20,20 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Batch identification"
         },
         "batchRequestId": {
-          "type": "string"
+          "type": "string",
+          "description": "Echo of the idempotency key supplied on submission"
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Batch process status (BatchStatus enumeration)"
         },
         "tradeOrders": {
           "type": "array",
@@ -63,15 +68,18 @@
                 "type": "string"
               }
             }
-          }
+          },
+          "description": "The result of each order, return after batch processing is completed"
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Batch creation time (in ISO 8601 extension format)"
         },
         "completedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Batch processing completion time, returns when status is COMPLETED"
         }
       },
       "required": [

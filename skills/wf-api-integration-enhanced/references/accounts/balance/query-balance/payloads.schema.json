@@ -12,7 +12,8 @@
           "items": {
             "type": "string",
             "pattern": "^[A-Z]{3}$"
-          }
+          },
+          "description": "ISO 4217 list of currency codes, up to 50. Returns all currencies empty"
         },
         "balanceTypes": {
           "type": "array",
@@ -24,10 +25,12 @@
               "BUDGET_BALANCE",
               "OVERFLOW_BALANCE"
             ]
-          }
+          },
+          "description": "Balance type, default `NORMAL_BALANCE`. Optional value: `NORMAL_BALANCE`, `SAME_NAME_TOP_UP_BALANCE`, `BUDGET_BALANCE`"
         },
         "budgetAccountId": {
-          "type": "string"
+          "type": "string",
+          "description": "Budget account ID. When `balanceTypes` contains `BUDGET_BALANCE` **Required**"
         }
       },
       "allOf": [
@@ -56,7 +59,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "balances": {
           "type": "array",
@@ -78,7 +82,8 @@
               }
             }
           },
-          "maxItems": 500
+          "maxItems": 500,
+          "description": "List of Balances"
         }
       },
       "required": [

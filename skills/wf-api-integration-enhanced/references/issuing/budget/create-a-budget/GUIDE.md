@@ -1,35 +1,32 @@
-# Create a Budget 接口接入指引
+# Create a Budget integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-创建预算账户，用于划拨并持有发卡消费资金。单个商户账户**最多持有 3 个预算账户**，超出返回 `BUDGET_ACCOUNT_NUMBER_OVER_LIMIT`；预算账户一经创建**不可关闭**。创建成功后 `status` 为 `ACTIVE`，返回的 `id` 用于后续查询、入金、出金。
+## Overview
 
-## 官方文档
+Create a budget account to allocate and hold funds for card spending. A merchant account can hold **at most three budgets**. Exceeding the limit returns `BUDGET_ACCOUNT_NUMBER_OVER_LIMIT`. Created budgets **cannot be closed**. The initial `status` is `ACTIVE`. Use the returned `id` to query, fund, or withdraw from the budget.
 
-- [create_a_budget 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_budget)
-- 枚举取值（`BudgetStatus`、`BalanceType`）见本模块 [README](../README.md)
+## Official documentation
 
-## 请求地址
+- [create_a_budget official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_budget)
+- Embrace value (`BudgetStatus`, `BalanceType`) see this module [README](../README.md)
+
+## Endpoint
 
 `POST /api/open/v1/issuing/budgets/create`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2026-08-08T08:00:00+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2026-08-08T08:00:00+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `requestId` | string | Yes | 幂等键，最大 64 字符；每次创建请求需唯一（建议 UUID），重试须复用同一取值以免重复创建 |
-| `name` | string | No | 预算账户名称，最大 50 字符；不传时由系统自动分配名称 |
-
-### 请求示例
+### Request example
 
 ```json
 {
@@ -38,17 +35,9 @@
 }
 ```
 
-## 响应参数
+## Response parameters
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `id` | string | 预算账户唯一标识，最大 64 字符；用于后续 query / deposit / withdraw |
-| `name` | string | 预算账户名称，回显请求值；请求未传时为系统自动分配的名称 |
-| `status` | string | 预算账户当前状态：`ACTIVE`（已激活可用，非终态）、`FAILED`（创建失败，终态） |
-| `createdAt` | datetime | 预算账户创建时间，ISO 8601 扩展格式（如 `2026-08-08T12:46:26Z`） |
-
-### 响应示例
+### Response example
 
 ```json
 {
@@ -64,20 +53,20 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 | Troubleshooting |
+| resultCode | resultStatus | Description | Troubleshooting |
 |------------|--------------|------|-----------------|
-| `SUCCESS` | S | 创建成功 | 预算账户已创建并可用 |
-| `BUDGET_ACCOUNT_NUMBER_OVER_LIMIT` | F | 预算账户数量超限 | 单个账户最多 3 个预算账户，改用 `list_budgets` 核对并复用已有账户 |
-| `USER_NOT_EXIST` | F | 用户不存在 | 使用正确的用户信息重试 |
-| `AUTHORIZATION_NOT_EXIST` | F | 授权关系不存在 | 重试前确认 `account-id` / `access-token` 授权关系有效 |
-| `CONTRACT_CHECK_FAIL` | F | 合约校验失败 | 联系万里汇支持确认合约状态后重试 |
-| `REPEAT_REQ_INCONSISTENT` | F | 相同 `requestId` 参数不一致 | 该 `requestId` 已被不同参数的请求占用，保持参数完全一致或改用新的 `requestId` |
-| `PARAM_ILLEGAL` | F | 参数非法 | 核对 `name` 长度（≤50）等字段是否符合本规范 |
-| `PROCESS_FAIL` | F | 通用业务失败 | **不要重试**，联系万里汇支持 |
-| `UNKNOWN_EXCEPTION` | U | 未知异常 | 使用相同 `requestId` 稍后重试；若问题持续联系万里汇支持 |
+| `SUCCESS` | S | Create successful | Budget account created and available |
+| `BUDGET_ACCOUNT_NUMBER_OVER_LIMIT` | F | Budget accounts were overstretched | Up to 3 budget accounts for individual accounts, reassigned to `list_budgets` to reconcile and reuse existing accounts |
+| `USER_NOT_EXIST` | F | User does not exist | Try again using the correct user information |
+| `AUTHORIZATION_NOT_EXIST` | F | Authorization does not exist | Confirm `account-id` / `access-token` validity of authorization relationship before retry |
+| `CONTRACT_CHECK_FAIL` | F | Agreement validation failed | Contact WorldFirst to support contract confirmation status retry |
+| `REPEAT_REQ_INCONSISTENT` | F | The same `requestId` parameter is inconsistent | This `requestId` has been occupied by requests from different parameters, maintaining complete alignment of parameters or changing to a new `requestId` |
+| `PARAM_ILLEGAL` | F | Invalid parameters | Check `name` length (#50) if the paragraph is in conformity with this norm |
+| `PROCESS_FAIL` | F | Generic business failure | **Don't try again.**, Contact WorldFirst support |
+| `UNKNOWN_EXCEPTION` | U | Unknown error | Use the same `requestId` to try again later. If the problem continues to be connected WorldFirst supports |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

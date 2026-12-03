@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "inquiryAvailableQuota 接口使用指南",
+  "title": "inquiryAvailableQuota Guidance for the use of interfaces",
   "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/inquiry_available_quota and the versioned Classic endpoint guide.",
   "$ref": "#/$defs/request",
   "$defs": {
@@ -8,13 +8,16 @@
       "type": "object",
       "properties": {
         "quotaAccumulationMethod": {
-          "type": "string"
+          "type": "string",
+          "description": "FX Conversation Cumulative mode: `USER_ID` / `RECEIVING_ACCOUNT` / `VIRTUAL_ACCOUNT` / `BENEFICIARY`"
         },
         "quotaAccumulationId": {
-          "type": "string"
+          "type": "string",
+          "description": "Cumulative mode identification (User ID/RA/ VA/ External Platform User ID)"
         },
         "currency": {
-          "type": "string"
+          "type": "string",
+          "description": "Currency (ISO 4217 criteria, e.g. \" USD \")"
         },
         "tradeType": {
           "type": "string"
@@ -30,19 +33,24 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../common/payloads.schema.json#/$defs/Result",
+          "description": "API Call result"
         },
         "quotaAccumulationMethod": {
-          "type": "string"
+          "type": "string",
+          "description": "FX Conversation Cumulative"
         },
         "quotaAccumulationId": {
-          "type": "string"
+          "type": "string",
+          "description": "Accumulation identification"
         },
         "availableQuota": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Declarable FX level (including Currence and value)"
         },
         "tradeType": {
-          "type": "string"
+          "type": "string",
+          "description": "Type of trade (return on `BENEFICIARY`)"
         }
       },
       "required": [

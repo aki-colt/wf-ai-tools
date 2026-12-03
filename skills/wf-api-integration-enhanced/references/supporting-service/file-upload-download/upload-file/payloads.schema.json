@@ -8,10 +8,12 @@
       "type": "object",
       "properties": {
         "fileContent": {
-          "type": "string"
+          "type": "string",
+          "description": "Base64 encoded file content, original file size does not exceed 7 MB"
         },
         "fileName": {
-          "type": "string"
+          "type": "string",
+          "description": "Original filename (including extension), allowing extensions: `pdf`, `jpg`, `jpeg`, `png`, not allowed characters: `, / : * ? \" < > \\|` (both comma and vertical) not exceeding 256 characters in length"
         }
       },
       "required": [
@@ -23,17 +25,21 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "The only file identifier for the system allocation"
         },
         "fileName": {
-          "type": "string"
+          "type": "string",
+          "description": "Original filename"
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "File upload time, ISO 8601 format"
         }
       },
       "required": [

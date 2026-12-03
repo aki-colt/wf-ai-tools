@@ -1,22 +1,24 @@
-# Validate a Beneficiary 接口接入指引
+# Validate a Beneficiary integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-预校验收款人信息而不实际创建。用于在调用 create_a_beneficiary 前验证字段格式和约束是否符合要求，提前发现字段级错误。
+## Overview
 
-## 官方文档
+Validate beneficiary data without creating a record. Use this endpoint before `create_a_beneficiary` to check formats and constraints and identify field-level errors.
 
-- [validate_a_beneficiary 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/validate_a_beneficiary)
+## Official documentation
 
-## 请求地址
+- [validate_a_beneficiary official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/validate_a_beneficiary)
+
+## Endpoint
 
 `POST /api/open/v1/beneficiaries/validate`
 
-## 请求参数
+## Request parameters
 
-与 create_a_beneficiary 请求参数相同。
+Same arguments as the request for create_a_beneficiary.
 
-### 请求示例
+### Request example
 
 ```json
 {
@@ -33,31 +35,26 @@
 }
 ```
 
-## 响应参数
+## Response parameters
+
+#### validationErrors Subparameter
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `result` | Result | API 调用结果，见 [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result)。result 为 SUCCESS 且 validationErrors 为空数组时表示校验通过 |
-| `validationErrors` | array | 字段级校验错误列表（全部通过时为空数组，最多 50 条） |
+| `field` | string | Validate failed field path (point separated, e.g. `bankDetails.sortCode`). Up to 256 characters |
+| `type` | string | Error type: `FIELD_OPTION_NOT_MATCH` (value not in allowed option), `FIELD_PATTERN_NOT_MATCH` (value not matching) |
+| `desc` | string | Pure text error description. Up to 512 characters |
+| `restrictionRegex` | string | Regular expression to match (returned when `type` is `FIELD_PATTERN_NOT_MATCH`) |
+| `restrictionOptions` | array | List of permitted options (returned when `type` is `FIELD_OPTION_NOT_MATCH`) |
 
-#### validationErrors 子参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `field` | string | 校验失败的字段路径（点号分隔，如 `bankDetails.sortCode`）。最多 256 字符 |
-| `type` | string | 错误类型：`FIELD_OPTION_NOT_MATCH`（值不在允许选项中）、`FIELD_PATTERN_NOT_MATCH`（值不匹配正则） |
-| `desc` | string | 纯文本错误描述。最多 512 字符 |
-| `restrictionRegex` | string | 需匹配的正则表达式（`type` 为 `FIELD_PATTERN_NOT_MATCH` 时返回） |
-| `restrictionOptions` | array | 允许的选项值列表（`type` 为 `FIELD_OPTION_NOT_MATCH` 时返回） |
-
-#### restrictionOptions 子参数
+#### restrictionOptions Subparameter
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `optionName` | string | 选项显示名称 |
-| `optionValue` | string | 选项提交值 |
+| `optionName` | string | Options display name |
+| `optionValue` | string | Option submission value |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -70,7 +67,7 @@
 }
 ```
 
-### 校验失败响应示例
+### Example of a validation failure response
 
 ```json
 {
@@ -90,18 +87,18 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 | 排查建议 |
+| resultCode | resultStatus | Description | Troubleshooting |
 |------------|--------------|------|------------|
-| `SUCCESS` | S | 成功 | — |
-| `PARAM_ILLEGAL` | F | 参数不合法 | 查看 `validationErrors` 中的字段级错误详情，修正后重试 |
-| `PROCESS_FAIL` | F | 业务处理失败 | 不可重试，联系 WorldFirst 技术支持 |
-| `UN_SUPPORT_BUSINESS` | F | 不支持的业务 | 确认参数值在支持范围内后重试 |
-| `USER_NO_PERMISSION` | F | 用户无权限 | 使用有权限的用户账号重试 |
-| `INVALID_CLIENT` | F | 客户端无效 | 确认 Client ID 存在且有效 |
-| `USER_NOT_EXIST` | F | 用户不存在 | 使用有效的用户凭证重试 |
+| `SUCCESS` | S | Success | — |
+| `PARAM_ILLEGAL` | F | Invalid Parameter | View field level error details in `validationErrors`, fix and try again |
+| `PROCESS_FAIL` | F | Business processing failure | Non-retry, contact WorldFirst technical support |
+| `UN_SUPPORT_BUSINESS` | F | Not supported | Retry after confirming parameter values in support range |
+| `USER_NO_PERMISSION` | F | User permissions | Retry using the authorized user account |
+| `INVALID_CLIENT` | F | Client invalid | Confirm Clit ID exists and is valid |
+| `USER_NOT_EXIST` | F | User does not exist | Retry using a valid user voucher |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

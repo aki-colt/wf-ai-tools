@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "consultTransfer 接口接入指引",
+  "title": "consultTransfer integration guide",
   "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/consult_transfer and the versioned Classic endpoint guide.",
   "$ref": "#/$defs/request",
   "$defs": {
@@ -27,7 +27,8 @@
           },
           "required": [
             "transferFromAmount"
-          ]
+          ],
+          "description": "Detailed information on transfers provided by payers"
         },
         "transferToDetail": {
           "type": "object",
@@ -49,7 +50,8 @@
           },
           "required": [
             "transferToAmount"
-          ]
+          ],
+          "description": "Details of transfers accepted by beneficial"
         }
       },
       "required": [
@@ -61,13 +63,16 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../common/payloads.schema.json#/$defs/Result",
+          "description": "`resultStatus` (S/F/U), `resultCode`, `resultMessage`"
         },
         "transferFromDetail": {
-          "type": "object"
+          "type": "object",
+          "description": "Details of the transfer by the payer (including calculated amounts,fee etc.)\n\nResponse condition: S."
         },
         "transferToDetail": {
-          "type": "object"
+          "type": "object",
+          "description": "Details of transfers made between different types of transactions (including actual amounts to account, etc.)\n\nResponse condition: S."
         }
       },
       "required": [

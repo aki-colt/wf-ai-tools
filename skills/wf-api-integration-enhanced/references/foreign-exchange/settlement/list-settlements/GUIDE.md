@@ -1,48 +1,39 @@
-# List Settlements 接口接入指引
+# List Settlements integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-分页查询 FX 结算记录列表，支持按关联交易 ID、卖出币种、买入币种、结算状态和创建时间范围过滤。采用游标分页，适用于结算对账和批量跟踪结算状态等场景。
+## Overview
 
-## 官方文档
+List FX settlements with cursor pagination. Filter by deal ID, sell currency, buy currency, settlement status, and creation time range. Use this endpoint for reconciliation and bulk status tracking.
 
-- [list_settlements 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/list_settlements)
-- 枚举取值（`SettlementStatus`、`SettlementAccountType`）见 [Settlement Overview](https://docs.worldfirst.com/wfdocs/api-sdk/settlement_overview)
+## Official documentation
 
-## 请求地址
+- [list_settlements official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/list_settlements)
+- Embrace value (`SettlementStatus`, `SettlementAccountType`) see [Settlement Overview](https://docs.worldfirst.com/wfdocs/api-sdk/settlement_overview)
+
+## Endpoint
 
 `POST /api/open/v1/fx/settlements/list`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2026-04-02T04:10:00+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2026-04-02T04:10:00+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `limit` | integer | No | 每页记录数，取值范围 1-100；不传时默认 20 |
-| `cursor` | string | No | 分页游标；首次请求省略，后续请求传入上次响应的 `nextCursor` 或 `prevCursor` |
-| `dealId` | string | No | 按关联交易 ID 过滤 |
-| `sellCurrency` | string | No | 按卖出币种过滤（ISO 4217 三字母代码） |
-| `buyCurrency` | string | No | 按买入币种过滤（ISO 4217 三字母代码） |
-| `status` | string | No | 按结算状态过滤（SettlementStatus 枚举） |
-| `fromCreatedAt` | datetime | No | 创建时间范围起始（ISO 8601 格式）；最大查询跨度 30 天 |
-| `toCreatedAt` | datetime | No | 创建时间范围结束（ISO 8601 格式） |
+### Cursor pagination
 
-### 游标分页说明
+- **Initial request**: No transmission `cursor`, API returns `nextCursor`
+- **Follow-up request**: Send the last response to `nextCursor` as `cursor`
+- **Last Page**: `nextCursor` is `null`, meaning no more data
+- **Time frame**: The maximum span between `fromCreatedAt` and `toCreatedAt` is 30 days, and the excess query needs to be reduced in time window batches
 
-- **首次请求**：不传 `cursor`，API 返回 `nextCursor`
-- **后续请求**：将上次响应的 `nextCursor` 作为 `cursor` 传入
-- **最后一页**：`nextCursor` 为 `null`，表示无更多数据
-- **时间范围**：`fromCreatedAt` 与 `toCreatedAt` 的最大跨度为 30 天，超范围查询需缩小时间窗口分批拉取
-
-### 请求示例
+### Request example
 
 ```json
 {
@@ -54,7 +45,7 @@
 }
 ```
 
-> 带游标的后续请求示例：
+> Examples of follow-up requests with cursor:
 
 ```json
 {
@@ -67,61 +58,54 @@
 }
 ```
 
-## 响应参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `items` | array[SettlementRecord] | 结算记录列表 |
-| `nextCursor` | string | 下一页游标，有更多结果时返回 |
-| `prevCursor` | string | 上一页游标 |
+## Response parameters
 
 ### SettlementRecord Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `id` | string | 结算唯一标识符 |
-| `sellAmount` | Amount | 卖出金额 |
-| `buyAmount` | Amount | 买入金额 |
-| `quote` | SettlementQuote | 报价信息 |
-| `dealId` | string | 关联交易 ID，仅 FORWARD/UNFUNDED_SPOT 结算返回 |
-| `settlementDate` | string | 期望结算日期（YYYY-MM-DD），仅 FORWARD/UNFUNDED_SPOT 结算返回 |
-| `beneficiary` | Beneficiary | 收款人信息，仅结算目标为银行账户时返回 |
-| `reference` | string | 业务参考号，作为银行账单描述传递给收款行 |
-| `memo` | string | 交易备注 |
-| `feeAmount` | Amount | 手续费金额，FORWARD/UNFUNDED_SPOT 且银行账户出金时返回 |
-| `status` | string | 结算状态（SettlementStatus 枚举）：PROCESSING、SUCCESS、FAILED |
-| `createdAt` | datetime | 结算创建时间（ISO 8601 格式） |
-| `settledAt` | datetime | 结算完成时间，`status` 为 SUCCESS 时返回 |
-| `failedAt` | datetime | 结算失败时间，`status` 为 FAILED 时返回 |
-| `failureCode` | string | 失败结果码，`status` 为 FAILED 时返回 |
-| `failureMessage` | string | 失败原因描述，`status` 为 FAILED 时返回 |
+| `id` | string | Settlement unique identifier |
+| `sellAmount` | Amount | Sell amount |
+| `buyAmount` | Amount | Buy amount |
+| `quote` | SettlementQuote | Quote Info |
+| `dealId` | string | Linked transfer ID, only FORWARD/UNFUNDED_SPOT settlement returns |
+| `settlementDate` | string | Expected settlement date (YYYY-MM-DD, FORWARD/UNFUNDED_SPOT settlement only returns |
+| `beneficiary` | Beneficiary | beneficial information, return only when clearing target is bank account |
+| `reference` | string | Business reference number, transmitted as a bank statement to the collecting authority |
+| `memo` | string | Transaction note |
+| `feeAmount` | Amount | Feed amount, FORWARD/UNFUNDED_SPOT returns when cash is paid |
+| `status` | string | Settlement status(SettlementStatus enumeration): PROCESSING, SUCCESS, FAILED |
+| `createdAt` | datetime | Settlement creation time (in ISO 8601 format) |
+| `settledAt` | datetime | Settlement completion time, `status` returns when SUCCESS |
+| `failedAt` | datetime | Settlement failed time, `status` returns when FAILED |
+| `failureCode` | string | Failed result code, `status` returns when FAILED |
+| `failureMessage` | string | Description of the cause of failure, `status` returns when FAILED |
 
 ### SettlementQuote Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `quoteId` | string | 本笔结算使用的报价 ID |
-| `currencyPair` | string | 货币对，格式为 `sell/buy`（如 `USD/HKD`） |
-| `clientRate` | decimal | 成交汇率，8 位小数 |
-| `effectiveAt` | datetime | 报价生效时间（ISO 8601 格式） |
-| `expiresAt` | datetime | 报价过期时间（ISO 8601 格式） |
+| `quoteId` | string | Price used in this settlement ID |
+| `currencyPair` | string | Currency pair, in `sell/buy` (e.g. `USD/HKD`) |
+| `clientRate` | decimal | Dealed exchange rate, 8-bit decimal |
+| `effectiveAt` | datetime | Quote Entry into Force Time (in ISO 8601 format) |
+| `expiresAt` | datetime | Quote interpretation time (in ISO 8601 format) |
 
 ### Beneficiary Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `beneficiaryId` | string | 收款人 ID |
-| `accountType` | string | 收款人账户类型（SettlementAccountType 枚举），当前仅支持 `BANK_ACCOUNT` |
+| `beneficiaryId` | string | Payee ID |
+| `accountType` | string | beneficial account type ((SettlementAccountType enumeration), currently only supported `BANK_ACCOUNT` |
 
 ### Amount Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `currency` | string | 币种代码（ISO-4217） |
-| `value` | integer | 金额值，最小货币单位（如 USD 100.00 → value = 10000） |
+| `currency` | string | Currency code (ISO-4217) |
+| `value` | integer | Amount value, MINOR CURRENcy unit (e.g. USD 100.00  value = 10000) |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -159,17 +143,17 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 | Troubleshooting |
+| resultCode | resultStatus | Description | Troubleshooting |
 |------------|--------------|------|-----------------|
-| `SUCCESS` | S | 查询成功 | — |
-| `PARAM_ILLEGAL` | F | 参数非法 | 检查 `limit` 是否在 1-100 区间，`fromCreatedAt`/`toCreatedAt` 是否为合法 ISO 8601 格式且跨度不超过 30 天 |
-| `INVALID_CURSOR` | F | 游标无效或已过期 | 去掉 `cursor` 从第一页重新查询 |
-| `USER_NOT_EXIST` | F | 用户不存在 | 验证 API 凭据和商户账户 |
-| `AUTHORIZATION_NOT_EXIST` | F | 授权不存在 | 确保 API Key 具有 FX 结算查询权限 |
-| `UNKNOWN_EXCEPTION` | U | 未知异常，可重试 | 稍后重试，若问题持续联系技术支持 |
+| `SUCCESS` | S | Query succeeded | — |
+| `PARAM_ILLEGAL` | F | Invalid parameters | Check whether `limit` is valid between 1-100 and `fromCreatedAt` / `toCreatedAt` in ISO 8601 format and does not exceed 30 days |
+| `INVALID_CURSOR` | F | Cursor invalid or expired | Remove `cursor` Retrieve from page one |
+| `USER_NOT_EXIST` | F | User does not exist | Validate API certificates and business accounts |
+| `AUTHORIZATION_NOT_EXIST` | F | Delegation does not exist | Ensure that API Key has FX settlement query privileges |
+| `UNKNOWN_EXCEPTION` | U | Unknown error, retry | Try again later, if the problem continues to contact technical support |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

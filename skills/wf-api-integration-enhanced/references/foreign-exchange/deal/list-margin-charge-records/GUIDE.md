@@ -1,47 +1,39 @@
-# List Margin Charge Records 接口接入指引
+# List Margin Charge Records integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-分页查询远期交易（FORWARD）的保证金追缴记录，支持按交易 ID、保证金场景、状态和创建时间范围过滤，用于跟踪保证金的冻结、追加与释放。采用游标分页。
+## Overview
 
-## 官方文档
+List forward-deal margin calls with cursor pagination. Filter by deal ID, margin scenario, status, and creation time range. Use the records to track margin holds, top-ups, and releases.
 
-- [list_margin_charge_records 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/list_margin_charge_records)
-- 枚举取值（`MarginScene`、`MarginAction`、`MarginChargeStatus`、`MarginCancelReason`）见 [Deal Overview](https://docs.worldfirst.com/wfdocs/api-sdk/deal_overview)
+## Official documentation
 
-## 请求地址
+- [list_margin_charge_records official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/list_margin_charge_records)
+- Embrace value (`MarginScene`, `MarginAction`, `MarginChargeStatus`, `MarginCancelReason`) see [Deal Overview](https://docs.worldfirst.com/wfdocs/api-sdk/deal_overview)
+
+## Endpoint
 
 `POST /api/open/v1/fx/deals/listMarginChargeRecords`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2026-04-02T04:10:00+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2026-04-02T04:10:00+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `limit` | integer | No | 每页记录数，取值范围 1-100；不传时默认 20 |
-| `cursor` | string | No | 分页游标；首次请求省略，后续请求传入上次响应的 `nextCursor` 或 `prevCursor` |
-| `dealId` | string | No | 按交易 ID 过滤，仅返回指定交易关联的保证金记录 |
-| `scene` | string | No | 按保证金场景过滤（MarginScene 枚举，如 `INITIAL_MARGIN`） |
-| `status` | string | No | 按保证金追缴状态过滤（MarginChargeStatus 枚举，如 `SUCCESS`） |
-| `fromCreatedAt` | datetime | No | 创建时间范围起始（ISO 8601 格式）；最大查询跨度 31 天 |
-| `toCreatedAt` | datetime | No | 创建时间范围结束（ISO 8601 格式） |
+### Cursor pagination
 
-### 游标分页说明
+- **Initial request**: No transmission `cursor`, API returns `nextCursor`
+- **Follow-up request**: Send the last response to `nextCursor` as `cursor`
+- **Last Page**: `nextCursor` is `null`, meaning no more data
+- **Time frame**: The maximum span between `fromCreatedAt` and `toCreatedAt` is 31 days, and the excess query needs to be reduced in time window batches
 
-- **首次请求**：不传 `cursor`，API 返回 `nextCursor`
-- **后续请求**：将上次响应的 `nextCursor` 作为 `cursor` 传入
-- **最后一页**：`nextCursor` 为 `null`，表示无更多数据
-- **时间范围**：`fromCreatedAt` 与 `toCreatedAt` 的最大跨度为 31 天，超范围查询需缩小时间窗口分批拉取
-
-### 请求示例
+### Request example
 
 ```json
 {
@@ -51,7 +43,7 @@
 }
 ```
 
-> 带游标的后续请求示例：
+> Examples of follow-up requests with cursor:
 
 ```json
 {
@@ -62,42 +54,35 @@
 }
 ```
 
-## 响应参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `items` | array[MarginChargeRecord] | 保证金追缴记录列表 |
-| `nextCursor` | string | 下一页游标，为空表示无更多数据 |
-| `prevCursor` | string | 上一页游标 |
+## Response parameters
 
 ### MarginChargeRecord Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `id` | string | 保证金追缴记录唯一标识 |
-| `dealId` | string | 关联交易 ID |
-| `scene` | string | 保证金场景（MarginScene 枚举，如 `INITIAL_MARGIN`） |
-| `action` | string | 保证金动作类型（MarginAction 枚举，如 `FREEZE`） |
-| `status` | string | 保证金追缴状态（MarginChargeStatus 枚举） |
-| `cancelReason` | string | 取消原因（MarginCancelReason 枚举），`status` 为 CANCELLED 时返回 |
-| `amount` | Amount | 保证金金额 |
-| `dueAt` | datetime | 保证金缴纳截止时间，适用时返回 |
-| `closeOutAt` | datetime | 强制平仓触发时间，触发强平时返回 |
-| `succeededAt` | datetime | 完成时间，`status` 为 SUCCESS 时返回 |
-| `failedAt` | datetime | 追缴失败时间，追缴失败时返回 |
-| `cancelledAt` | datetime | 取消时间，`status` 为 CANCELLED 时返回 |
-| `closedOutAt` | datetime | 强制平仓完成时间，`status` 为 CLOSED_OUT 时返回 |
-| `createdAt` | datetime | 记录创建时间（ISO 8601 格式） |
+| `id` | string | Unique identification of bond recovery records |
+| `dealId` | string | Associated transaction ID |
+| `scene` | string | Guaranteed gold scene (MarginScene list, e.g. `INITIAL_MARGIN`) |
+| `action` | string | Bond action type (MarginAction list, e.g. `FREEZE`) |
+| `status` | string | Guarantee recovery status (e.g. MarginChargeStatus) |
+| `cancelReason` | string | Cancel Reason ((MarginCancelReason list), `status` returns when CANCELLED |
+| `amount` | Amount | Amount of guarantee |
+| `dueAt` | datetime | Guarantee payment deadline, return when applicable |
+| `closeOutAt` | datetime | Force silo trigger time to trigger return on force level |
+| `succeededAt` | datetime | Completion time, `status` returns when SUCCESS |
+| `failedAt` | datetime | Recovery failure time, return when recovery fails |
+| `cancelledAt` | datetime | Cancel time, return when `status` is CANCELLED |
+| `closedOutAt` | datetime | Force silo completion time, return when `status` is CLOSED_OUT |
+| `createdAt` | datetime | Record creation time (in ISO 8601 format) |
 
 ### Amount Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `currency` | string | 币种代码（ISO-4217） |
-| `value` | integer | 金额值，最小货币单位（如 USD 25.00 → value = 2500） |
+| `currency` | string | Currency code (ISO-4217) |
+| `value` | integer | Amount value, MINOR CURRENcy unit (e.g. USD 25.00  value = 2,500) |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -121,20 +106,20 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-官方契约当前仅列出 `SUCCESS`，其余结果码遵循 WF 通用错误码规范（`resultStatus` 为 `F`/`U`）。
-下表列出客户端 `WfErrorCode` 已定义、本接口可能命中的通用码（非契约逐条枚举，仅供排查参考）：
+The official contract currently lists only `SUCCESS`, and the remaining result code follows the WF Universal Error Code (`resultStatus` is `F`/ `U`).
+The following table lists the client `WfErrorCode` defined generic numbers that this interface may have been killed (non-contractual item by item, for reference only):
 
-| resultCode | resultStatus | 说明 | Troubleshooting |
+| resultCode | resultStatus | Description | Troubleshooting |
 |------------|--------------|------|-----------------|
-| `SUCCESS` | S | 查询成功 | — |
-| `PARAM_ILLEGAL` | F | 参数非法 | 检查 `limit` 是否在 1-100 区间、时间参数是否为合法 ISO 8601 格式且跨度不超过 31 天 |
-| `INVALID_CURSOR` | F | 游标无效或已过期 | 去掉 `cursor` 从第一页重新查询 |
-| `AUTHORIZATION_NOT_EXIST` | F | 授权不存在 | 确保 API Key 具有 FX 交易权限 |
-| `USER_NOT_EXIST` | F | 用户不存在 | 验证 API 凭据和商户账户 |
-| `UNKNOWN_EXCEPTION` | U | 未知异常，可重试 | 携带交易 ID 与时间重试，若问题持续联系技术支持 |
+| `SUCCESS` | S | Query succeeded | — |
+| `PARAM_ILLEGAL` | F | Invalid parameters | Check if `limit` is in between 1-100, the time parameter is valid ISO 8601 formatted and does not exceed 31 days |
+| `INVALID_CURSOR` | F | Cursor invalid or expired | Remove `cursor` Retrieve from page one |
+| `AUTHORIZATION_NOT_EXIST` | F | Delegation does not exist | Ensure that API Key has FX transactional privileges |
+| `USER_NOT_EXIST` | F | User does not exist | Validate API certificates and business accounts |
+| `UNKNOWN_EXCEPTION` | U | Unknown error, retry | Carry transaction ID and time retry, if continuing contact with technical support |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

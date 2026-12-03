@@ -8,7 +8,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Payout order ID (returned by create_a_payout)"
         }
       },
       "required": [
@@ -19,31 +20,39 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API Call result"
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Payout order ID"
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Payout status: `PROCESSING`, `SUCCESS`, `FAIL`, `RETURN`"
         },
         "failureCode": {
-          "type": "string"
+          "type": "string",
+          "description": "Reason code for failure (returned on `status=FAIL`"
         },
         "failureMessage": {
-          "type": "string"
+          "type": "string",
+          "description": "Description of the cause of failure (returned on `status=FAIL` time)"
         },
         "businessSceneCode": {
           "type": "string"
         },
         "purposeCode": {
-          "type": "string"
+          "type": "string",
+          "description": "Payment purpose code"
         },
         "sourceAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Source amount"
         },
         "payoutAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Target amount"
         },
         "transferQuote": {
           "type": "object",
@@ -66,7 +75,8 @@
               "type": "string",
               "format": "date-time"
             }
-          }
+          },
+          "description": "FX quite"
         },
         "payer": {
           "type": "object",
@@ -197,7 +207,8 @@
           }
         },
         "feeAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Total fee"
         },
         "feeItemList": {
           "type": "array",
@@ -226,11 +237,13 @@
           "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
         },
         "returnedAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Return amount (returned on `status=RETURN`)"
         },
         "returnedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Return Time (returning `status=RETURN` time)"
         },
         "promotionList": {
           "type": "array",
@@ -275,13 +288,16 @@
           "enum": [
             "LOCAL",
             "CROSS"
-          ]
+          ],
+          "description": "Payment channel type"
         },
         "paymentNetwork": {
-          "type": "string"
+          "type": "string",
+          "description": "Clearing network"
         },
         "reference": {
-          "type": "string"
+          "type": "string",
+          "description": "Bank transfer reference"
         },
         "transferMemo": {
           "type": "string"

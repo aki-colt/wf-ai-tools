@@ -1,104 +1,104 @@
-# 节点 2 · Webhook 订阅
+# Step 2 Subscription
 
-> 对应 Harness 节点 `webhook`（skill：wf-webhook-setting）。
+> Corresponds to Harness Node `webhook` (skill: wf-webhook-setting).
 
-**目标**：为应用订阅需要的 Webhook 事件通知，支持查看、新增、修改、删除订阅。
-**完成标志**：应用至少有 1 个订阅配置；或应用从未设置过订阅、客户选择「暂不设置」（记为 `SKIPPED`）。
+**Objective**: Support for viewing, adding, modifying, deleting subscriptions for the application of the Webhook Event Notification for subscriptions.
+**Signing completed**: Apply at least 1 subscription configuration... or apply no subscriptions, the client chooses "not set yet" (remember `SKIPPED`).
 
-## 产品限制
+## Product restrictions
 
-- 一个应用最多 **5** 个订阅配置：已有 5 个时不再提供新增，引导客户修改或删除已有配置。
-- 一个事件只能被一个订阅配置订阅：已被其它配置订阅的事件（`occupied=true`）不得出现在任何新增或追加选项里。
-- 每个订阅配置最多 **100** 个事件。
+- A maximum of **5** subscription configurations is applied: no new settings are provided when 5 are in place, leading clients to modify or delete existing configurations.
+- An event can only be subscribed to by one subscription configuration: an event that has been configured (`occupied=true`) may not appear in any new or additional options.
+- Maximum number of **100** events per subscription configuration.
 
-## 数据源
+## Sources
 
-- 当前订阅关系：`worldfirst app overview --app-id <ClientId> --json` 的 `webhookConfigs`（`id`、`name`、`url`、`eventGroups[].events[].eventCode`）。
-- 可订阅事件目录（唯一来源，无静态兜底）：`worldfirst webhooks events --app-id <ClientId> --json`，按模块分组；每个事件：
+- Current subscription: `webhookConfigs` (`id`, `name`, `url`, `eventGroups[].events[].eventCode` of `worldfirst app overview --app-id <ClientId> --json`.
+- Subscriptionable event directory (sole source, no static pocket): `worldfirst webhooks events --app-id <ClientId> --json`, grouped by module. Each event:
 
-| 字段 | 用法 |
+| Fields | Usage |
 |---|---|
-| `moduleName` | 英文模块名，展示时用下表转中文 |
-| `funcName` / `url` | 事件编码（两者相同，如 `payouts.SUCCESS`），一律以返回原文为准（如 `FAIL`、`CANCELED` 这类拼写不得自行改写） |
-| `interfaceId` | `webhooks subscribe --webhook-id` 需要的事件 ID，只能从这里取得 |
-| `recommended` | 后端按应用已选方案算出的推荐事件，推荐集直接取它 |
-| `occupied` | 已被本应用其它配置订阅，排除 |
-| `selected` | 已被指定配置订阅（带 `--config-id` 查询时有意义） |
+| `moduleName` | English module name, switch to Chinese in the following table for presentation |
+| `funcName` / `url` | Event encoding (the same, for example `payouts.SUCCESS`), always based on return raw content (e.g. `FAIL`, `CANCELED` such spelling cannot be rewrited by itself) |
+| `interfaceId` | `webhooks subscribe --webhook-id` Required event ID, can only be obtained from here |
+| `recommended` | Backends direct access to recommended events based on application of selected options |
+| `occupied` | The event is subscribed by another configuration in this application. Exclude it. |
+| `selected` | Already subscribed by the specified configuration. This applies when the query includes `--config-id`. |
 
-模块名中文对照（表中没有的模块直接用 `moduleName` 原名，不要自己编中文）：
+(Modules not available in the table are used directly in the `moduleName` original name, do not compose Chinese):
 
-| moduleName | 中文名 | 典型事件 |
+| moduleName | Chinese Name | Typical event |
 |---|---|---|
-| GlobalAccounts | 全球收款账户 | `globalAccounts.ACTIVE/FAILED` → 全球账户状态变更通知 |
-| Balance | 余额管理 | `balances.CHANGED` → 余额变动通知 |
-| Payouts | 全球付款 | `payouts.SUCCESS/FAILED` → 付款结果通知 |
-| Beneficiaries | 收款人管理 | `beneficiaries.ACTIVE/REJECTED` → 收款人绑定结果通知 |
-| Settlement | 外汇交割 | `fx.settlements.*` → 外汇交割结果通知 |
-| ForwardDeal | 远期外汇 | `fx.deals.*` → 远期外汇交易状态 / 保证金变更通知 |
-| ConfirmationLetter | 凭证文件 | `confirmationLetters.*` → 凭证生成完成通知 |
+| GlobalAccounts | Global recording account | `globalAccounts.ACTIVE/FAILED`  Global account status change notice |
+| Balance | Balance management | `balances.CHANGED` Notification of changes in balance |
+| Payouts | Global payments | `payouts.SUCCESS/FAILED`  Notification of payment results |
+| Beneficiaries | beneficial management | `beneficiaries.ACTIVE/REJECTED` _ BENEFISIARY QUICKING RESULTS |
+| Settlement | Foreign exit setlement | `fx.settlements.*`  announcement of results for foreign exchange settlement |
+| ForwardDeal | forward foreign exchange | `fx.deals.*`  Forward foreign exchange transaction status/ bond change notice |
+| ConfirmationLetter | Documents supporting documents | `confirmationLetters.*`  Notice of completion of document generation |
 
-事件目录不含中文描述，按「模块中文名 + 状态」生成说明：SUCCESS→结果成功、FAILED/FAIL→结果失败、CANCELED/CANCELLED→已取消、PENDING→待处理、OVERDUE→已逾期、CHANGED→变动；同类事件的成功、失败可合并描述（如 `payouts.*` 统一为「付款结果通知」）。客户问到目录里没有的事件，回复「该事件暂未对你开放订阅」。
+The event directory does not contain a description in Chinese, produces a description by "module Chinese name + status": SUCCESS  the result was successful, FAILED/FAIL the result failed, CANCELED/CANCELLED  cancelled, PENDING  the process is pending, OVERDUE  overdue, CHANGED  the event has been changed. The failure can be described together (e.g. `payouts.*` unified to "notification of payment results"). The client asks about an event that is not in the directory, and replies that "the event is not open to subscription".
 
-## 第 0 步：展示订阅关系
+## Step 0: Show Subscriptions
 
-读取 `app overview`：
+Read `app overview`:
 
-- **已有订阅**：用表格展示（名称、URL、事件数与事件编码），说明「共 N 个订阅配置」，然后询问：1）新增订阅（订阅数未满 5 个时才提供）　2）修改某个订阅　3）订阅已满足需要，完成本节点。客户选择完成 → 本节点 `DONE`。
-- **没有订阅**：进入第 1 步。
+- **Synchronising folder**: Show (name, URL, event number and event code), describe "N subscription configurations" and ask: 1) New subscriptions (to be provided less than 5 times) 2) Modify a subscription 3) The subscriptions have met the need to complete this step. Clients have selected to complete this step `DONE`.
+- **No subscriptions**: Enter step 1.
 
-## 第 1 步：推荐事件确认（新增流程第 1 步）
+## Step 1: Recommended Event Confirmation (New Process Step 1)
 
-执行 `webhooks events`（一次取全量），推荐集 = `recommended=true` 且 `occupied=false` 的事件，记下每个事件的 `interfaceId` 供第 3 步复用。推荐集为空（或推荐事件都已被订阅）时跳过本步，直接进入第 2 步。
+Execute `webhooks events` (one full take), recommended set = `recommended=true` and `occupied=false` events, write down `interfaceId` for each event for use in step 3. Skip this step when the recommended collection is empty (or the recommended event has been subscribed), and go straight to step 2.
 
-`recommended` 全部为 false 时，按已集成 API 的分类兜底推荐：账户管理→GlobalAccounts、Balance；全球付款→Payouts、Beneficiaries；外汇交易→Settlement、ForwardDeal；文件与凭证管理→ConfirmationLetter；其余分类暂无对应模块。仍无法识别时推荐全部可订阅事件。
+`recommended` When all is false, recommend in the bottom of the classification of API that has been integrated: account management GlobalAccounts, Balance. Global payments — Payouts, Beneficiaries. Foreign transaction — Setlement, ForwardDeal. Document and documentation management — ConfirmationLetter. The rest of the classification has no corresponding module.
 
-先说：「我先根据你集成的 API 推荐应该订阅的 Webhook 事件。」然后按模块分组编号列出推荐事件（中文说明 + 事件编码），说明**默认全部选中**，客户可回复要排除的编号。选项：
+First: " I recommend the Webhook event that you should subscribe to based on your API integration... " , then group the recommended event by module number (in Chinese + Event Code), description **Select All by Default**, client can reply to the number to be excluded. Option:
 
-1. 确认订阅这些事件，进入命名与 URL 配置
-2. 继续添加其它分类的事件
-3. 应用从未设置过订阅时：暂时不设置 Webhook；否则：放弃本次新增
+1. Confirm subscription to these events, enter name and configuration URL
+2. Events that continue to add other categories
+3. Apply never set subscriptions: not set Webhook. Otherwise: discard this addition
 
-- 选 1 → 已选事件即最终清单，进入第 3 步；客户把事件全部排除时提示「请至少选择一个事件才能继续」并重新确认。
-- 选 2 → 进入第 2 步。
-- 「暂时不设置」→ 本节点记为 `SKIPPED`，告知客户以后可随时回来订阅，询问是否进入安全设置。
-- 「放弃本次新增」→ 确认放弃，回到第 0 步展示现有订阅。
+- Select 1 § Selected events are final lists, enter step 3. Clients remove all events from the list by prompting "please select at least one event to continue" and reconfirming them.
+- Option two: enter step two.
+- "Not set for the time being" notes this step as `SKIPPED`, informs the client that subscriptions can be made at any time, and asks if the security settings are in place.
+- "Forget the new one" confirms waiver, returns step 0 to show the existing subscriptions.
 
-## 第 2 步：选模块 → 选事件（新增流程第 2 步）
+## Step 2: Select Module  Select Events (Add Process Step 2)
 
-1. 列出所有「仍有可订阅事件」的模块（附「N 个可订阅事件」），请客户选模块；
-2. 按所选模块列出全部未订阅且 `occupied=false` 的事件，**默认不选中**，每次最多 4 个模块，请客户选择；
-3. 至少选 1 个后，最终清单 = 第 1 步已选（如有）+ 本步已选，进入第 3 步。
+1. Lists all modules for "There are still Subscriptionable Events" (with "N Subscription Events"), and select the modules for the client.
+2. List all unsubscribeed `occupied=false` events by selected module, **Default not selected**, up to 4 modules per module, with client selection.
+3. After at least one, the final list = step 1 has been selected (if any) + this step has been selected, entering step 3.
 
-客户要「全部」时，选中所有模块的全部可订阅事件（排除已占用，不超过 100 个）。
+When the client wants to "all", select all available subscriptions for all modules (excluding occupied, no more than 100).
 
-## 第 3 步：命名与 URL，执行订阅
+## Step 3: Nam and URL, execute subscriptions
 
-1. 请客户确认订阅名称与接收 URL：
-   - 名称 3–30 个字符（字母、数字、中文、下划线），需在应用内唯一。建议名：单分类「WF_」+ 关键词 +「事件通知」；双分类拼接两个关键词；三个及以上「WF_」+ 主关键词 +「综合事件通知」。
-   - URL 必须是有效的 http/https 地址，用于接收 WorldFirst 的 POST 通知。客户暂时没有公网地址时，可先填写计划使用的地址，联调阶段用 `worldfirst listen --app-id <ClientId> --forward-to http://localhost:<端口>` 把沙箱通知转发到本地（见 cli.md「调试工具」）。
-2. 把最终事件清单换算成事件 ID：直接复用 `webhooks events` 返回的 `interfaceId`（期间发生过订阅变更、或已拿不到该结果时才重新查询）。某个事件找不到 ID 时，说明它暂不可订阅并从清单移除，**不得猜测或沿用历史 ID**。
-3. 复述「名称、URL、N 个事件」，客户确认后执行：
+1. Clients are requested to confirm subscription name and receipt URL:
+   - Name 3–30 characters (letters, numbers, Chinese, underlined), only. Recommended name: Single Category "WF_ "+ keyword + " Event Notification". Double Categorization with two keywords. Three and more "WF_ "+ Keyword + "Composite Event Notification".
+   - URL must be a valid http/https address, a POST notification for receiving WorldFirst. When a customer has no public Internet address for the time being, the intended address may be filled in and the caller ' s `worldfirst listen --app-id <ClientId> --forward-to http://localhost:<Port>` forward the Sandbox notification to the local (see cli.md " debugging tool " ).
+2. Converting the final event list to an event ID: directly reused `webhooks events` returned `interfaceId` (subscription changes occurred during the period, or retraced when the result was not available). When an event is not available ID, indicate that it is not for the time being to subscribe to and remove it from the list, **No speculation or history ID**.
+3. Repeat "Name, URL, N Event", after customer confirmation execute:
 
    ```bash
-   worldfirst webhooks subscribe --app-id <ClientId> --name "<名称>" --url <URL> --webhook-id <事件ID列表> --json
+   worldfirst webhooks subscribe --app-id <ClientId> --name "<name>" --url <URL> --webhook-id <event-ids> --json
    ```
 
-4. **成功**：根据返回的 `config` 更新订阅关系，用表格展示，告知「订阅成功」。本节点 `DONE`，询问客户继续新增，还是进入安全设置。
-5. **失败**：解释原因（名称重复、URL 非法、事件已被占用、超出数量限制等），重新询问名称 / URL 或调整事件清单，直到成功。
+4. **Success**: Update the subscription relationship according to the returned `config`, display it on a table, inform "subscribe success". This step `DONE`, ask the client whether to continue adding it or enter the security settings.
+5. **Failed**: Explain the reason (name repeated, URL illegal, event occupied, exceeding number limit, etc.), re-examine name / URL or adjust the list of events until success.
 
-## 修改订阅（客户说「修改订阅 X」或在第 0 步选择修改）
+## Modify Subscriptions (clients say "modify X" or select changes at step 0)
 
-1. 从 `app overview` 定位该配置的 ID、名称、URL 与当前事件。
-2. 询问要做什么：1）增加订阅事件　2）删除订阅事件　3）修改名称或 URL　4）删除整个订阅　5）放弃修改。
-3. **增加事件**：执行 `webhooks events --app-id <ClientId> --config-id <配置ID> --json`，先列出「存在本配置未订阅、且未被其它配置占用的事件」的模块，再按所选模块列出可增加的事件（默认不选中）。确认后执行 `webhooks subscribe --app-id <ClientId> --config-id <配置ID> --webhook-id <当前事件ID + 新增事件ID 的全量>`。
-4. **删除事件**：编号列出该配置当前订阅的事件，请客户给出要删除的编号，展示保留清单并确认，执行 `webhooks subscribe --app-id <ClientId> --config-id <配置ID> --webhook-id <保留事件ID>`。保留清单不能为空；要全部删除时改为删除整个订阅。
-5. **修改名称或 URL**：展示现值，收集新值并确认后执行 `webhooks subscribe --app-id <ClientId> --config-id <配置ID> [--name "<新名称>"] [--url <新URL>]`。
-6. **删除整个订阅**：明确告知删除后不再接收这些事件，客户确认后执行 `WF_CLIENT_ID=<ClientId> worldfirst webhooks delete --id <配置ID> --yes --json`。
-7. **放弃修改**：确认放弃，展示原订阅关系。
-8. 每次变更成功后展示最新订阅关系；失败时解释原因继续引导。
+1. Position the configuration from `app overview` ID, name, URL and current event.
+2. Ask the customer to choose an action. 1) Add events. 2) Remove events. 3) Change the name or URL. 4) Delete the subscription. 5) Cancel the change.
+3. **Add Events**: Execute `webhooks events --app-id <ClientId> --config-id <config-id> --json`, first list the module "events with this configuration not subscribed to and not occupied by another configuration" and then list the additional events by the selected module (default not selected). Execute after confirmation `webhooks subscribe --app-id <ClientId> --config-id <config-id> --webhook-id <Full-amount-of-current-event-ID-+-new-event-ID>`.
+4. **Remove Event**: Numbering of the configuration of the current subscription, requesting the client to give the number to delete, displaying the retention list and confirming, executable `webhooks subscribe --app-id <ClientId> --config-id <config-id> --webhook-id <Keep-Event-ID>`. The retention list cannot be empty. To delete all of it, delete the entire subscription.
+5. **Change Name or URL**: Show present value, collect new values and confirm and execute `webhooks subscribe --app-id <ClientId> --config-id <config-id> [--name "<new-name>"] [--url <new-URL>]`.
+6. **Delete Full Subscription**: Explicit notification that these events are no longer accepted, client confirmation will be executed `WF_CLIENT_ID=<ClientId> worldfirst webhooks delete --id <config-id> --yes --json`.
+7. **Discard Changes**: Confirming waiver, displaying original subscription.
+8. The latest subscriptions are displayed after each change has been successful.
 
-## 边界
+## Scope
 
-- 客户不确定要订阅哪些事件时，简要介绍每类事件的用途。
-- 客户中途改主意，允许回到之前的步骤修改选择。
-- `webhooks events` / `app overview` 调用失败（网络不可达、未授权等）时，说明真实原因并建议重试；严禁凭记忆罗列事件或编造事件编码与 ID。
+- Clients don't know which events they're going to subscribe to, and brief them on the purpose of each type of event.
+- Clients change their minds, allowing them to go back to the previous steps to change their choices.
+- If `webhooks events` or `app overview` fails, explain the actual cause, such as network access or authorization, and suggest retrying. Never invent event codes or IDs.

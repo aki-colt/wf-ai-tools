@@ -1,44 +1,30 @@
-# inquiryBeneficiaryTemplate 接口接入指引
+# inquiryBeneficiaryTemplate integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-查询指定国家/币种/账户类型的卡模版信息，确定绑定收款人时需要传递哪些字段。
+## Overview
 
-## 官方文档
+Get the card template for the specified country, currency, and account type to identify the fields required to bind a beneficiary.
 
-- [inquiryTemplate 官方文档](https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_solution/inquiry_beneficiary_template)
+## Official documentation
 
-## 请求地址
+- [inquiryTemplate official documentation](https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_solution/inquiry_beneficiary_template)
+
+## Endpoint
 
 `POST /amsin/api/v1/business/account/inquiryBeneficiaryTemplate`
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `countryCode` | String | Conditional | ISO-3166 2 位字母，最大 2 字符 |
-| `currency` | String | Conditional | ISO-4217 3 位字母 |
-| `beneficiaryType` | String | Conditional | 账户类型 |
-
-### beneficiaryType 值
+### beneficiaryType Value
 
 | Value | Description |
 |-------|-------------|
-| `THIRD_PARTY_PERSONAL_BANK_ACCOUNT` | 第三方个人银行账户 |
-| `THIRD_PARTY_COMPANY_BANK_ACCOUNT` | 第三方企业银行账户 |
-| `PERSONAL_BANK_ACCOUNT` | 个人银行账户（同名） |
-| `COMPANY_BANK_ACCOUNT` | 企业银行账户（同名） |
+| `THIRD_PARTY_PERSONAL_BANK_ACCOUNT` | Third-party individual bank account |
+| `THIRD_PARTY_COMPANY_BANK_ACCOUNT` | Third-party business bank account |
+| `PERSONAL_BANK_ACCOUNT` | Personal bank account (same name) |
+| `COMPANY_BANK_ACCOUNT` | Business bank account (same name) |
 
-## 响应参数
+## Integration
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API result |
-| `responseId` | String | 唯一响应 ID |
-| `cardTemplateData` | List\<CardTemplateField\> | 标准卡模版字段列表 |
-| `localCardTemplateData` | List\<CardTemplateField\> | 本地清算网络模版 |
-| `crossBorderCardTemplateData` | List\<CardTemplateField\> | 跨境清算网络模版 |
-
-## 接入方式
-
-按[通用接入指南](../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

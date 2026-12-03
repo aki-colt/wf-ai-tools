@@ -1,36 +1,31 @@
-# Query Rate History 接口接入指引
+# Query Rate History integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-查询指定货币对在时间范围内的历史汇率数据，按小时粒度返回。当查询范围包含当前时间时，还会返回最新汇率快照。
+## Overview
 
-## 官方文档
+Get hourly historical rates for a currency pair in the requested time range. If the range includes the present time, the latest rate snapshot is also returned.
 
-- [query_rate_history 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/query_rate_history)
+## Official documentation
 
-## 请求地址
+- [query_rate_history official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/query_rate_history)
+
+## Endpoint
 
 `POST /api/open/v1/fx/rates/queryHistory`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2026-04-02T10:00:00+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2026-04-02T10:00:00+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `sellCurrency` | string | Yes | 卖出币种（ISO 4217 三字母代码） |
-| `buyCurrency` | string | Yes | 买入币种（ISO 4217 三字母代码） |
-| `startTime` | datetime | Yes | 查询时间范围起始（ISO 8601 格式） |
-| `endTime` | datetime | Yes | 查询时间范围结束（ISO 8601 格式），按小时间隔返回汇率数据直到此时间 |
-
-### 请求示例
+### Request example
 
 ```json
 {
@@ -41,25 +36,17 @@
 }
 ```
 
-## 响应参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `sellCurrency` | string | 卖出币种（回显请求值） |
-| `buyCurrency` | string | 买入币种（回显请求值） |
-| `currentRate` | RateHistoryDetail | 最新汇率快照，当查询时间范围包含当前时间且汇率服务可提供实时报价时返回 |
-| `historicalRates` | array[RateHistoryDetail] | 历史汇率快照列表（按小时间隔），最多 720 个元素 |
+## Response parameters
 
 ### RateHistoryDetail Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `clientRate` | decimal | 客户端汇率，8 位小数 |
-| `marketRate` | decimal | 市场参考汇率，8 位小数，仅当汇率服务提供市场汇率时返回 |
-| `time` | datetime | 汇率快照时间戳（ISO 8601 格式） |
+| `clientRate` | decimal | Client exthange rate, 8-bit decimal |
+| `marketRate` | decimal | Market reference exthange rate, 8-digit decimal, only return when exchange rate service provision market is available |
+| `time` | datetime | Exchange rate snapshot time stamp (in ISO 8601 format) |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -90,17 +77,17 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 |
+| resultCode | resultStatus | Description |
 |------------|--------------|------|
-| `SUCCESS` | S | 查询成功 |
-| `UNKNOWN_EXCEPTION` | U | 未知异常，联系技术支持 |
-| `PARAM_ILLEGAL` | F | 参数非法，检查必填字段和时间范围 |
-| `USER_NOT_EXIST` | F | 用户不存在或未完成 KYC 验证 |
-| `AUTHORIZATION_NOT_EXIST` | F | 授权关系不存在 |
-| `CURRENCY_NOT_SUPPORTED` | F | 指定的币种不支持 |
+| `SUCCESS` | S | Query succeeded |
+| `UNKNOWN_EXCEPTION` | U | Unknown error, contact technical support |
+| `PARAM_ILLEGAL` | F | Parameter is illegal, check required field and time frame |
+| `USER_NOT_EXIST` | F | The user does not exist or has not completed KYC verification. |
+| `AUTHORIZATION_NOT_EXIST` | F | Authorization does not exist |
+| `CURRENCY_NOT_SUPPORTED` | F | Not specified |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

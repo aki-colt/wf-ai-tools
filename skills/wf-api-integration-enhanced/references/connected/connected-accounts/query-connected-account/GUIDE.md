@@ -1,33 +1,31 @@
-# Query a Connected Account 接口接入指引
+# Query a Connected Account integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-根据 WorldFirst 分配的账户 ID 查询单个关联账户的完整详情，包括注册状态、法律实体信息、联系信息、协议记录和审核结果等。
+## Overview
 
-## 官方文档
+Get complete details for a connected account by its WorldFirst ID, including registration status, legal entity and contact information, agreements, and review results.
 
-- [query_a_connected_account 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/query_a_connected_account)
+## Official documentation
 
-## 请求地址
+- [query_a_connected_account official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/query_a_connected_account)
+
+## Endpoint
 
 `POST /api/open/v1/accounts/query`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2026-04-12T10:00:00+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2026-04-12T10:00:00+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | string | Yes | WorldFirst 分配的唯一商户标识符（Account ID），从 Create a Connected Account 响应或 Webhook 通知中获取 |
-
-### 请求示例
+### Request example
 
 ```json
 {
@@ -35,81 +33,65 @@
 }
 ```
 
-## 响应参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `id` | string | WorldFirst 分配的唯一商户标识符（Account ID） |
-| `referenceAccountId` | string | 集成商侧的商户标识符 |
-| `status` | string | 账户注册状态（AccountStatus 枚举） |
-| `registrationRegion` | string | 注册国家/地区（ISO 3166-1 alpha-2 代码） |
-| `registrationLegalName` | string | 注册的法律实体名称 |
-| `legalEntityInfo` | LegalEntityInfo | 法律实体信息，SDK 注册但尚未提交 KYC 的账户可能为 `null` |
-| `contact` | Contact | 联系信息 |
-| `agreements` | Agreements | 协议记录 |
-| `reasonCode` | string | 审核原因代码，仅在 `status` 为 `REJECT` 时返回 |
-| `auditDetails` | array[AuditDetail] | 审核拒绝详情，仅在 `status` 为 `REJECT` 时返回，最多 50 条 |
-| `createdAt` | datetime | 账户创建时间（ISO 8601 格式） |
-| `updatedAt` | datetime | 账户最后更新时间（ISO 8601 格式） |
+## Response parameters
 
 ### LegalEntityInfo Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `legalEntityType` | string | 法律实体类型：`INDIVIDUAL`（个人）或 `COMPANY`（企业/公司） |
-| `company` | Company | 公司法律实体详情，当 legalEntityType 为 COMPANY 时返回 |
-| `businessProfile` | BusinessProfile | 商业档案，包括主要业务活动和经营地址 |
-| `relatedParties` | array[RelatedParty] | 关联方列表（UBO、董事、法定代表人等） |
+| `legalEntityType` | string | Type of legal entity: `INDIVIDUAL` (individual) or `COMPANY` (enterprise/corporate) |
+| `company` | Company | Details of the legal entity of the company, return when legalEntityType is COMPANY |
+| `businessProfile` | BusinessProfile | Business archives, including major business activities and business addresses |
+| `relatedParties` | array[RelatedParty] | List of associated parties (UBO, directors, legal representatives, etc.) |
 
 ### Company Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `companyType` | string | 公司类型（CompanyType 枚举） |
-| `registrationNumber` | string | 公司注册号码 |
-| `registrationDate` | string | 公司注册日期（ISO 8601 格式） |
-| `registrationCountry` | string | 公司注册国家/地区（ISO 3166-1 alpha-2 代码） |
+| `companyType` | string | Type of company (e.g. CompanyType) |
+| `registrationNumber` | string | Company registration number |
+| `registrationDate` | string | Date of incorporation (in ISO 8601 format) |
+| `registrationCountry` | string | State/area of incorporation (ISO 3166-1 alpha-2 code) |
 
 ### BusinessProfile Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `mainBusinessActivity` | string | 主要业务活动描述 |
-| `businessAddress` | string | 经营地址 |
+| `mainBusinessActivity` | string | Description of main operational activities |
+| `businessAddress` | string | Business Address |
 
 ### RelatedParty Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `relationship` | string | 关联方关系类型（Relationship 枚举） |
-| `name` | string | 关联方姓名 |
-| `certificateType` | string | 证件类型（CertificateType 枚举） |
-| `certificateNumber` | string | 证件号码 |
+| `relationship` | string | Related Party Relationship Type (Relationshipship list) |
+| `name` | string | Related party name |
+| `certificateType` | string | Document type (enumerate CertificateType) |
+| `certificateNumber` | string | ID number. |
 
 ### Contact Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `contactEmail` | string | 联系邮箱地址 |
-| `contactPhone` | string | 联系电话号码 |
+| `contactEmail` | string | Contact Mailbox Address |
+| `contactPhone` | string | Contact number |
 
 ### Agreements Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `agreedToTermsAndConditions` | boolean | 是否同意平台服务协议 |
-| `agreedToDataUsage` | boolean | 是否同意数据使用授权 |
+| `agreedToTermsAndConditions` | boolean | Acceptance of Platform service agreements |
+| `agreedToDataUsage` | boolean | Consent to data use authorization |
 
 ### AuditDetail Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `reasonCode` | string | 拒绝原因代码 |
-| `reasonMessage` | string | 拒绝原因描述 |
-| `supplementaryMaterial` | string | 需要补充的材料说明 |
+| `reasonCode` | string | Denied Reason Code |
+| `reasonMessage` | string | Description of the reason for rejection |
+| `supplementaryMaterial` | string | Description of additional information required |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -136,15 +118,15 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 |
+| resultCode | resultStatus | Description |
 |------------|--------------|------|
-| `SUCCESS` | S | 查询成功 |
-| `PARAM_ILLEGAL` | F | 参数非法，检查 `id` 是否为有效的账户标识符 |
-| `ACCOUNT_NOT_EXIST` | F | 指定的账户不存在，确认 `id` 值后重试 |
-| `ACCESS_DENIED` | F | 访问被拒绝，只能查询自己名下的账户信息，检查 `account-id` 或 `access-token` 头 |
+| `SUCCESS` | S | Query succeeded |
+| `PARAM_ILLEGAL` | F | Parameter is illegal, checking if `id` is a valid account identifier |
+| `ACCOUNT_NOT_EXIST` | F | The specified account does not exist, retry after confirming `id` value |
+| `ACCESS_DENIED` | F | Access denied, only check account information in your name, check header `account-id` or `access-token` |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

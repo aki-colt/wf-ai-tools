@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "bindBeneficiary 接口接入指引",
+  "title": "bindBeneficiary integration guide",
   "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/bind_beneficiary and the versioned Classic endpoint guide.",
   "$ref": "#/$defs/request",
   "$defs": {
@@ -9,29 +9,37 @@
       "properties": {
         "bindBeneficiaryRequestId": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Request for idempotency ID, max. 64 characters"
         },
         "beneficiaryType": {
-          "type": "string"
+          "type": "string",
+          "description": "Account type"
         },
         "beneficiaryBankAccount": {
-          "type": "object"
+          "type": "object",
+          "description": "Bank account information, by card template field"
         },
         "beneficiaryAlipayAccount": {
-          "type": "object"
+          "type": "object",
+          "description": "Alipay Account Information"
         },
         "thirdPartyIdentity": {
-          "type": "object"
+          "type": "object",
+          "description": "Triangular Identity Information (CN/CNY triangular scene required)"
         },
         "countryCode": {
-          "type": "string"
+          "type": "string",
+          "description": "ISO-3166 2 bit letters"
         },
         "currency": {
-          "type": "string"
+          "type": "string",
+          "description": "ISO-4217 3 bit letters"
         },
         "beneficiaryNick": {
           "type": "string",
-          "maxLength": 70
+          "maxLength": 70,
+          "description": "beneficial nickname, max. 70 characters"
         },
         "accessToken": {
           "type": "string",
@@ -54,10 +62,12 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result"
         },
         "beneficiary": {
-          "type": "object"
+          "type": "object",
+          "description": "Bind information (includes `beneficiaryToken`)"
         }
       },
       "required": [

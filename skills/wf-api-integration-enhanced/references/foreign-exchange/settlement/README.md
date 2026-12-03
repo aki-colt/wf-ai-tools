@@ -1,60 +1,60 @@
-# 外汇结算（Settlement）模块
+# Foreign exchange settlement module
 
-## 官方文档
+## Official documentation
 
-- [WorldFirst 开发者文档 - Settlement Overview](https://docs.worldfirst.com/wfdocs/api-sdk/settlement_overview)
+- [WorldFirst Developer Document - Setlement Overview](https://docs.worldfirst.com/wfdocs/api-sdk/settlement_overview)
 - [create_a_settlement](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_settlement) | [query_a_settlement](https://docs.worldfirst.com/wfdocs/api-sdk/query_a_settlement) | [list_settlements](https://docs.worldfirst.com/wfdocs/api-sdk/list_settlements)
 
-## 接口列表
+## Endpoints
 
-| 接口 | 目录 | 说明 | Endpoint |
+| Endpoint | Directory | Description | Endpoint |
 |------|------|------|----------|
-| 创建结算 | `create-settlement/GUIDE.md` | 发起 FX 结算，SPOT 使用 quoteId，FORWARD/UNFUNDED_SPOT 使用 dealId | `POST /api/open/v1/fx/settlements/create` |
-| 查询结算 | `query-settlement/GUIDE.md` | 通过结算 ID 检索完整结算详情，跟踪结算状态 | `POST /api/open/v1/fx/settlements/query` |
-| 查询结算列表 | `list-settlements/GUIDE.md` | 分页查询结算记录，支持按交易 ID、币种、状态、创建时间范围过滤 | `POST /api/open/v1/fx/settlements/list` |
+| Create Settlement | `create-settlement/GUIDE.md` | Launch FX Settlement, SPOT Use quoteId, FORWARD/UNFUNDED_SPOT Use dealId | `POST /api/open/v1/fx/settlements/create` |
+| Query Settlement | `query-settlement/GUIDE.md` | Retrieve complete settlement details by clearing ID, track settlement status | `POST /api/open/v1/fx/settlements/query` |
+| Query Settlement List | `list-settlements/GUIDE.md` | Query the settlement record by page, supporting the creation of time-frame filters by transaction ID, currency, status | `POST /api/open/v1/fx/settlements/list` |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../common/README.md)配置 HTTPS 和认证，从目标接口的 `GUIDE.md` 及同目录的 `payloads.schema.json` 获取请求和响应规则。
+Configure HTTPS and authentication using the [common integration guide](../../common/README.md). Read the endpoint's `GUIDE.md` and adjacent `payloads.schema.json` for request and response rules.
 
-## 注意事项
+## Implementation notes
 
 ### create_a_settlement
-- `requestId` 必填，幂等 ID 用于防止重复提交，每次创建结算请求必须唯一
-- SPOT 结算：提供 `quoteId`，**不得**提供 `dealId`、`sellAmount`、`buyAmount`
-- FORWARD / UNFUNDED_SPOT 结算：提供 `dealId`，并指定 `sellAmount` 或 `buyAmount`（二选一），**不得**提供 `quoteId`
-- FORWARD 和 UNFUNDED_SPOT 可通过 `settlementDate` 指定期望结算日期（YYYY-MM-DD，UTC）
-- 涉及银行账户出金时需提供 `beneficiary`，其中 `beneficiaryId` 和 `accountType`（BANK_ACCOUNT）必填
-- `reference` 和 `memo` 为可选字段，分别用于业务对账和交易备注
+- `requestId` is required. Use a unique idempotency ID for each settlement request to prevent duplicate submissions.
+- For SPOT settlement, provide `quoteId`. Omit `dealId`, `sellAmount`, and `buyAmount`.
+- For FORWARD or UNFUNDED_SPOT settlement, provide `dealId` and exactly one of `sellAmount` and `buyAmount`. Omit `quoteId`.
+- FORWARD and UNFUNDED_SPOT specify the expected settlement date through `settlementDate` (YYYY-MM-DD, UTC)
+- `beneficiary`, where `beneficiaryId` and `accountType` (BANK_ACCOUNT) require
+- `reference` and `memo` are optional field notes for business reconciliations and transactions, respectively
 
 ### query_a_settlement
-- `id` 必填，必须是当前账户创建的有效结算
-- 响应字段根据结算状态有条件返回：
-  - `dealId`：仅 FORWARD 和 UNFUNDED_SPOT 结算返回
-  - `beneficiary`：仅涉及银行账户出金时返回
-  - `feeAmount`：响应顶层的 `Amount` 对象，表示结算手续费；与字符串字段 `memo` 同级
-  - `settledAt`：仅结算成功后返回
-  - `failedAt`/`failureCode`/`failureMessage`：仅状态为 FAILED 时返回
+- `id` Required, must be a valid settlement created by the current account
+- Reply field returns conditionally according to settlement status:
+  - `dealId`: FORWARD and UNFUNDED_SPOT settlements only return
+  - `beneficiary`: only returns when bank account is raised
+  - `feeAmount`: Responds to `Amount` objects at the top, meaning settlement feed. Consequences to string fields `memo`
+  - `settledAt`: Only return after settlement has been successful
+  - `failedAt` / `failureCode` / `failureMessage`: returns only when the status is FAILED
 
 ### list_settlements
-- 所有请求参数均可选：`limit` 不传时默认 20，取值范围 1-100
-- 采用游标分页：首次不传 `cursor`，后续传入上次响应的 `nextCursor`；`nextCursor` 为 `null` 表示已到最后一页
-- `fromCreatedAt`/`toCreatedAt` 最大查询跨度 30 天，超出需拆分时间窗口分批拉取
-- 可按 `dealId` 反查某笔远期/无资金即期交易关联的全部结算，用于交割核对
-- 响应字段有条件返回：`dealId`/`settlementDate` 仅 FORWARD/UNFUNDED_SPOT；`beneficiary` 仅银行账户出金；`feeAmount` 仅 FORWARD/UNFUNDED_SPOT 且银行账户出金；`settledAt` 仅 SUCCESS；`failedAt`/`failureCode`/`failureMessage` 仅 FAILED
-- 仅需查单笔完整详情时，优先用 `query_settlement`；批量对账与状态跟踪用本接口
+- All request fields are optional. `limit` defaults to 20 and accepts values from 1 to 100.
+- Use cursor pagation: No first transmission `cursor`, follow-up to last response `nextCursor`. `nextCursor` is `null` indicates that it has reached the last page
+- `fromCreatedAt` / `toCreatedAt` Maximum query span 30 days, extra than the time window to split
+- Checks all settlements of a forward/unfunded transaction by pressing `dealId` for settlement reconciliation
+- Conditional response fields. `dealId` and `settlementDate` apply only to FORWARD/UNFUNDED_SPOT. `beneficiary` applies only to bank account withdrawals. `feeAmount` applies only to FORWARD/UNFUNDED_SPOT and bank account withdrawals. `settledAt` applies only to SUCCESS. `failedAt`, `failureCode`, and `failureMessage` apply only to FAILED.
+- Use `query_settlement`. Batch reconciliations with status track interface when only full details are checked
 
-## 枚举类型说明
+## Enum reference
 
-### SettlementStatus（结算状态）
-- `PROCESSING`: 结算正在处理中
-- `SUCCESS`: 结算已成功完成
-- `FAILED`: 结算已失败
+### SettlementStatus (states settled)
+- `PROCESSING`: Settlement in process
+- `SUCCESS`: Settlement successfully completed
+- `FAILED`: Settlement failed
 
-### SettlementAccountType（收款人账户类型）
-- `BANK_ACCOUNT`: 银行账户，目前仅支持该类型
+### SettlementAccountType (beneficial account type)
+- `BANK_ACCOUNT`: bank account, only this type is currently supported
 
-### 关联的 DealType（交易类型）
-- `SPOT`: 即期交易，自动结算（通过 quoteId 创建）
-- `UNFUNDED_SPOT`: 无资金即期交易，需显式结算（通过 dealId 创建）
-- `FORWARD`: 远期交易，需显式结算（通过 dealId 创建）
+### Associated DealType (transaction type)
+- `SPOT`: Immediate transaction, automatic settlement (created through quoteId)
+- `UNFUNDED_SPOT`: Unfunded spot-to-end transactions to be settled (created through dealId)
+- `FORWARD`: Forward transactions, with open settlement (created through dealId)

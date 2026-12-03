@@ -1,133 +1,133 @@
-# 关联账户（Connected Accounts）模块
+# Associated accounts (Connected Accounts) Module
 
-## 官方文档
+## Official documentation
 
-- [WorldFirst 开发者文档 - Connected Accounts Overview](https://docs.worldfirst.com/wfdocs/api-sdk/connected_accounts_overview)
+- [WorldFirst Developer document - Concluded Documents Overview](https://docs.worldfirst.com/wfdocs/api-sdk/connected_accounts_overview)
 - [create_a_connected_account](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_connected_account) | [query_a_connected_account](https://docs.worldfirst.com/wfdocs/api-sdk/query_a_connected_account) | [list_connected_accounts](https://docs.worldfirst.com/wfdocs/api-sdk/list_connected_accounts)
 
-## 接口列表
+## Endpoints
 
-| 接口 | 目录 | 说明 | Endpoint |
+| Endpoint | Directory | Description | Endpoint |
 |------|------|------|----------|
-| 创建关联账户 | `create-connected-account/GUIDE.md` | 注册并入驻新关联商户到 WorldFirst | `POST /api/open/v1/accounts/create` |
-| 查询关联账户详情 | `query-connected-account/GUIDE.md` | 根据 ID 查询单个关联账户的完整详情 | `POST /api/open/v1/accounts/query` |
-| 查询关联账户列表 | `list-connected-accounts/GUIDE.md` | 分页查询关联账户列表，支持按状态、创建时间范围过滤 | `POST /api/open/v1/accounts/list` |
+| Create Associate Account | `create-connected-account/GUIDE.md` | Registered for incorporation into new related business to WorldFirst | `POST /api/open/v1/accounts/create` |
+| Query for associated account details | `query-connected-account/GUIDE.md` | Query complete details of individual associated accounts according to ID | `POST /api/open/v1/accounts/query` |
+| Query Associated Account List | `list-connected-accounts/GUIDE.md` | Query the list of associated accounts by page, supporting the use of status, creating time-frame filters | `POST /api/open/v1/accounts/list` |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../common/README.md)配置 HTTPS 和认证，从目标接口的 `GUIDE.md` 及同目录的 `payloads.schema.json` 获取请求和响应规则。
+Configure HTTPS and authentication using the [common integration guide](../../common/README.md). Read the endpoint's `GUIDE.md` and adjacent `payloads.schema.json` for request and response rules.
 
-## 注意事项
+## Implementation notes
 
 ### create_a_connected_account
-- `referenceAccountId` 作为幂等键，同一标识符重复提交将返回已有账户信息而非创建新账户
-- `contact` 中 `contactEmail` 和 `contactPhone` 至少提供一个
-- `legalEntityInfo.legalEntityType` 为 COMPANY 时，`company` 字段必填；为 INDIVIDUAL 时，`individual` 字段必填
-- `agreements.agreedToTermsAndConditions` 和 `agreements.agreedToDataUsage` 必须为 true
-- TH（泰国）地区注册时，`agreements.agreedTo2C2PAnd2C2BPlusTermsAndConditions` 必填
-- 创建成功后账户状态通常为 `REGISTERED`，需等待 KYC/KYB 审核完成
+- Use `referenceAccountId` as the idempotency key. Repeating the same identifier returns the existing account information without creating another account.
+- `contact` medium `contactEmail` and `contactPhone` provide at least one
+- When `legalEntityInfo.legalEntityType` is COMPANY, `company` is required. When it is INDIVIDUAL, `individual` is required.
+- `agreements.agreedToTermsAndConditions` and `agreements.agreedToDataUsage` must be true
+- TH (Thailand) area registered, `agreements.agreedTo2C2PAnd2C2BPlusTermsAndConditions` required
+- Create a successful account status is usually `REGISTERED`, pending completion of KYC/KYB audit
 
 ### query_a_connected_account
-- `id` 必填，使用 Create a Connected Account 响应或 Webhook 通知中获取的 WorldFirst 账户 ID
-- `legalEntityInfo` 在 SDK 注册但尚未提交 KYC 的账户中可能为 `null`
-- `reasonCode` 和 `auditDetails` 仅在 `status` 为 `REJECT` 时返回
-- `auditDetails` 最多返回 50 条
+- `id` Required, using a Created Account response or WorldFirst account captured in the Webhook notification ID
+- `legalEntityInfo` may be `null` in an account registered in SDK but not yet submitted in KYC
+- `reasonCode` and `auditDetails` return only when `status` is `REJECT`
+- `auditDetails` returns up to 50
 
 ### list_connected_accounts
-- 使用**游标分页**（cursor-based pagination），非传统页码分页
-- `limit` 取值范围 1-20，必填
-- 首次请求不传 `cursor`，后续请求传入上一次响应返回的 `nextCursor`
-- 当 `nextCursor` 为空时表示已到最后一页
-- `fromCreatedAt` / `toCreatedAt` 必须成对使用，类型为 `String`，使用 ISO 8601 格式
-- `items` 列表中的账户记录按 `createdAt` 降序排列
-- `items` 中返回的是账户基本信息，完整详情需调用 query 接口
+- Use **♪ Cursor pagination ♪** (cursor-based page), non-traditional page numbers
+- `limit` Value range 1-20, required
+- First request not to transmit `cursor`, follow-up request to last returned `nextCursor`
+- When `nextCursor` is empty, it means it's reached the last page.
+- `fromCreatedAt` / `toCreatedAt` must be used in pairs, type `String`, in ISO 8601 format
+- The account records in the `items` list are arranged in descending order of `createdAt`
+- `items` returns basic account information, full details to call query interface
 
-## 枚举类型说明
+## Enum reference
 
-### AccountStatus（账户注册状态）
-- `REGISTERED`: 已提交但尚未进入审核
-- `PROCESSING`: KYC/KYB 审核中
-- `SUCCESS`: 审核通过，账户完全可用
-- `FAILED`: 审核失败（终态），不可重新提交
-- `REJECT`: 审核被拒绝，需补充材料后重新提交
+### AccountStatus (account registration status)
+- `REGISTERED`: Submitted but not yet cleared
+- `PROCESSING`: KYC/KYB Auditing
+- `SUCCESS`: Audited and fully available account
+- `FAILED`: Audit failed (final status) and cannot be resubmitted
+- `REJECT`: The review was rejected and resubmitted after additional information was required
 
-### LegalEntityType（法律实体类型）
-- `INDIVIDUAL`: 个人
-- `COMPANY`: 企业/公司
+### LegalEntityType (type of legal entity)
+- `INDIVIDUAL`: Personal
+- `COMPANY`: Enterprise/corporate
 
-### CompanyType（公司类型）
-- `SOLE_PROPRIETORSHIP_ENTERPRISE`: 个体工商户
-- `PUBLIC_LIMITED`: 有限责任公司
-- `PUBLIC_LIMITED_SHARES`: 股份有限公司
-- `PARTNERSHIP`: 有限合伙
-- `PUBLIC_LIMITED_FOREIGN`: 外资公司
-- `PUBLIC_LIMITED_STATE`: 国有公司
-- `GOVERNMENT`: 集体企业
-- `PRIVATE_LIMITED`: 私人有限公司
-- `PUBLIC_LIMITED_PUBLIC`: 公众公司
-- `PUBLIC_LIMITED_LISTED`: 上市公司
-- `PUBLIC_LIMITED_CONTROL`: 控股公司
-- `PUBLIC_LIMITED_GROUP`: 集团公司
+### CompanyType (type of company)
+- `SOLE_PROPRIETORSHIP_ENTERPRISE`: Self-employed
+- `PUBLIC_LIMITED`: Limited liability companies
+- `PUBLIC_LIMITED_SHARES`: Consumption Limited
+- `PARTNERSHIP`: Limited partnerships
+- `PUBLIC_LIMITED_FOREIGN`: Foreign companies
+- `PUBLIC_LIMITED_STATE`: State-owned companies
+- `GOVERNMENT`: Collective enterprises
+- `PRIVATE_LIMITED`: Private Limited
+- `PUBLIC_LIMITED_PUBLIC`: Public companies
+- `PUBLIC_LIMITED_LISTED`: Listed companies
+- `PUBLIC_LIMITED_CONTROL`: Holdings
+- `PUBLIC_LIMITED_GROUP`: Group
 
-### Relationship（关联方关系）
-- `SHAREHOLDER`: 股东
-- `BOARD_MEMBER`: 董事会成员
-- `BENEFICIAL_OWNER`: 最终受益人（UBO）
-- `LEGAL_REPRESENTATIVE`: 法定代表人
-- `AUTHORIZED_SIGNATORY`: 授权签字人
-- `DIRECTOR`: 董事
-- `COMMON`: 普通成员
-- `AFFILIATION_COMPANY`: 关联公司
-- `ENTITY_SHAREHOLDER`: 法人股东
+### Relationship (relationship)
+- `SHAREHOLDER`: Shareholders
+- `BOARD_MEMBER`: Board members
+- `BENEFICIAL_OWNER`: End beneficiaries UBO
+- `LEGAL_REPRESENTATIVE`: Legal representative
+- `AUTHORIZED_SIGNATORY`: Authorisation of signatories
+- `DIRECTOR`: Directors
+- `COMMON`: Ordinary members
+- `AFFILIATION_COMPANY`: Associated companies
+- `ENTITY_SHAREHOLDER`: Shareholders of legal persons
 
-### CertificateType（证件类型）
-- `ID_CARD`: 身份证
-- `PASSPORT`: 护照
-- `DRIVING_LICENSE`: 驾驶证
-- `ENTERPRISE_REGISTRATION`: 企业注册文件/营业执照
-- `TAX_REGISTRATION_CERTIFICATE`: 税务登记证书
-- `BUSINESS_LICENSE`: 营业执照
-- `MAINLAND_TRAVEL_PERMIT_HK_MC`: 港澳居民来往内地通行证
-- `MAINLAND_TRAVEL_PERMIT_TAIWAN`: 台湾居民来往大陆通行证
-- `HK_ID_CARD1`: 香港身份证（旧版）
-- `HK_ID_CARD2`: 香港身份证（新版）
+### CertificateType (Certificate type)
+- `ID_CARD`: Identity card
+- `PASSPORT`: Passport
+- `DRIVING_LICENSE`: Driver's license
+- `ENTERPRISE_REGISTRATION`: Business registration documents/business licences
+- `TAX_REGISTRATION_CERTIFICATE`: Tax registration certificate
+- `BUSINESS_LICENSE`: Business licence
+- `MAINLAND_TRAVEL_PERMIT_HK_MC`: Permits to Hong Kong and Australia residents to and from the Mainland
+- `MAINLAND_TRAVEL_PERMIT_TAIWAN`: Permits for Taiwan residents to and from the mainland
+- `HK_ID_CARD1`: Hong Kong identity card (old version)
+- `HK_ID_CARD2`: Hong Kong identity card (new edition)
 
-### RegistrationType（公司注册类型）
-- `ENTERPRISE_REGISTRATION_CN`: CN - 营业执照（统一社会信用代码）
-- `CERTIFICATE_OF_INCORPORATION_HK`: HK - 公司注册证书
-- `BUSINESS_REGISTRATION_HK`: HK - 商业登记证
-- `CERTIFICATE_OF_INCORPORATION_US`: US - 公司注册证书/章程
-- `CERTIFICATE_OF_INCORPORATION_UK`: UK - 公司注册证书
-- `CERTIFICATE_OF_INCORPORATION_SG`: SG - 公司注册证书 + ACRA Profile
-- `CERTIFICATE_OF_INCORPORATION_AU`: AU - 注册证书
-- `CERTIFICATE_OF_INCORPORATION_NZ`: NZ - 公司注册证书
-- `CERTIFICATE_OF_INCORPORATION_JP`: JP - 登记证书
-- `BUSINESS_REGISTRATION_KR`: KR - 商业登记证书
-- `ENTERPRISE_REGISTRATION_VN`: VN - 企业注册证书
+### RegistrationType (type of company registered)
+- `ENTERPRISE_REGISTRATION_CN`: CN - Business licence (Unified social credit code)
+- `CERTIFICATE_OF_INCORPORATION_HK`: HK - Certificate of incorporation
+- `BUSINESS_REGISTRATION_HK`: HK - Business registration certificate
+- `CERTIFICATE_OF_INCORPORATION_US`: US - Certificate of incorporation/constitution
+- `CERTIFICATE_OF_INCORPORATION_UK`: UK - Certificate of incorporation
+- `CERTIFICATE_OF_INCORPORATION_SG`: SG - company registration certificate + ACRA Profile
+- `CERTIFICATE_OF_INCORPORATION_AU`: AU - Register certificate
+- `CERTIFICATE_OF_INCORPORATION_NZ`: NZ - Certificate of incorporation
+- `CERTIFICATE_OF_INCORPORATION_JP`: JP - Registration certificate
+- `BUSINESS_REGISTRATION_KR`: KR - Commercial Register Certificate
+- `ENTERPRISE_REGISTRATION_VN`: VN - Business registration certificate
 - `TRADE_REGISTER_EXTRACT_NL`: NL (EEA) - KvK Extract
 - `TRADE_REGISTER_EXTRACT_DE`: DE (EEA) - Handelsregisterauszug
 - `KBIS_EXTRACT_FR`: FR (EEA) - Extrait Kbis
 
-### AttachmentType（附件类型）
-- `ASSOCIATION_ARTICLE`: 公司章程
-- `AGREEMENT`: 协议
-- `ADDRESS_PROOF`: 地址证明
-- `FINANCIAL_REPORT`: 财务报告
-- `OTHER_MATERIAL`: 其他材料
-- `ID_CARD_FRONT_SIDE`: 身份证正面
-- `ID_CARD_BACK_SIDE`: 身份证背面
-- `BUSINESS_LICENSE`: 营业执照
-- `PASSPORT_PERSONAL_INFORMATION_PAGE`: 护照个人信息页
-- `OWNERSHIP_STRUCTURE_PIC`: 股权结构图
-- `INDUSTRY_LICENSE`: 行业许可证
-- `COMPANY_EVIDENCE_OF_AUTHENTICITY`: 公司真实性证明
-- `OFFICE_HEAD_PIC`: 办公室门头照
-- `FACIAL_IMAGE`: 人脸照片
+### AttachmentType (Annex type)
+- `ASSOCIATION_ARTICLE`: Charter of the Company
+- `AGREEMENT`: Protocol
+- `ADDRESS_PROOF`: Address certificate
+- `FINANCIAL_REPORT`: Financial reports
+- `OTHER_MATERIAL`: Other material
+- `ID_CARD_FRONT_SIDE`: Identity card front
+- `ID_CARD_BACK_SIDE`: Back of ID
+- `BUSINESS_LICENSE`: Business licence
+- `PASSPORT_PERSONAL_INFORMATION_PAGE`: Passport personal information page
+- `OWNERSHIP_STRUCTURE_PIC`: Stock structure chart
+- `INDUSTRY_LICENSE`: Trade licence
+- `COMPANY_EVIDENCE_OF_AUTHENTICITY`: Certification of company authenticity
+- `OFFICE_HEAD_PIC`: Office header
+- `FACIAL_IMAGE`: Photo of the human face
 
-### EffectivePeriodType（有效期类型）
-- `TIME_RANGE`: 在指定时间段内有效
-- `LONG_TERM`: 长期有效
+### EffectivePeriodType (valuement period type)
+- `TIME_RANGE`: valid for specified time period
+- `LONG_TERM`: Long term validity
 
-### AccessType（访问权限类型）
-- `FULL_ACCESS`: 对子商户拥有完全操作权限（默认）
-- `SCOPED`: 有限操作权限，需通过 `accessScope` 指定授权范围
+### AccessType (Type of access rights)
+- `FULL_ACCESS`: Full operating privileges for sub-businesses (default)
+- `SCOPED`: Limited operating permissions to specify permissions through `accessScope`

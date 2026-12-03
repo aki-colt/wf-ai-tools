@@ -8,7 +8,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "WorldFirst The only commercial identifier (Acaccount ID) assigned, obtained from a communicated Account response or Webhook notification"
         }
       },
       "required": [
@@ -19,22 +20,28 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "WorldFirst assigned only commercial identifier (Acaccount ID)"
         },
         "referenceAccountId": {
-          "type": "string"
+          "type": "string",
+          "description": "Business identifier on the side of integrator"
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Account Register status ((AccountStatus enumeration)"
         },
         "registrationRegion": {
-          "type": "string"
+          "type": "string",
+          "description": "Registered country/area (ISO 3166-1 alpha-2 code)"
         },
         "registrationLegalName": {
-          "type": "string"
+          "type": "string",
+          "description": "Name of registered legal entity"
         },
         "legalEntityInfo": {
           "type": "object",
@@ -435,7 +442,8 @@
                 }
               }
             }
-          }
+          },
+          "description": "Legal entity information, SDK registered but not yet submitted KYC accounts may be `null`"
         },
         "contact": {
           "type": "object",
@@ -446,7 +454,8 @@
             "contactPhone": {
               "type": "string"
             }
-          }
+          },
+          "description": "Contact information"
         },
         "agreements": {
           "type": "object",
@@ -466,10 +475,12 @@
             "accessScope": {
               "type": "string"
             }
-          }
+          },
+          "description": "Protocol records"
         },
         "reasonCode": {
-          "type": "string"
+          "type": "string",
+          "description": "Check the reason code, return only when `status` is `REJECT`"
         },
         "auditDetails": {
           "type": "array",
@@ -504,15 +515,18 @@
               }
             }
           },
-          "maxItems": 50
+          "maxItems": 50,
+          "description": "Review the rejection details, return only when `status` `REJECT`, up to 50"
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Account creation time (in ISO 8601 format)"
         },
         "updatedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Account last update (in ISO 8601 format)"
         }
       },
       "required": [

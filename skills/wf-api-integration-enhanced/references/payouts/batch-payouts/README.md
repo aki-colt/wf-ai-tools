@@ -1,10 +1,10 @@
-# 批量代发（Batch Payouts）模块
+# Catch payout (Batch Payouts) module
 
-官方规格：[概览](https://docs.worldfirst.com/wfdocs/api-sdk/batch_payouts_overview)；核对日期：2026-11-18。
+Official specification: [Overview](https://docs.worldfirst.com/wfdocs/api-sdk/batch_payouts_overview). Check date: 2026-11-18.
 
-## 接口列表
+## Endpoints
 
-| 接口 | GUIDE 路径 | Endpoint |
+| Endpoint | GUIDE Path | Endpoint |
 |---|---|---|
 | `create_a_batch_payout` | [create-a-batch-payout/GUIDE.md](create-a-batch-payout/GUIDE.md) | `POST /api/open/v1/batchPayouts/create` |
 | `add_items_to_a_batch_payout` | [add-items-to-a-batch-payout/GUIDE.md](add-items-to-a-batch-payout/GUIDE.md) | `POST /api/open/v1/batchPayouts/addItems` |
@@ -16,23 +16,23 @@
 | `delete_a_batch_payout` | [delete-a-batch-payout/GUIDE.md](delete-a-batch-payout/GUIDE.md) | `POST /api/open/v1/batchPayouts/delete` |
 | `cancel_a_batch_payout` | [cancel-a-batch-payout/GUIDE.md](cancel-a-batch-payout/GUIDE.md) | `POST /api/open/v1/batchPayouts/cancel` |
 
-## 集成流程与边界
+## Integration workflow and scope
 
-- 使用原生 `batchPayouts` 9 个接口，不能用循环单笔代发伪装批量 API。
-- 创建空批次（INIT）→ 每次添加 1–10 项（每批最多 100 项）→ 计算 → 全部项通过校验且至少 1 项 → 提交 → 查询批次和逐项结果。添加返回成功也可能包含 INVALID 项。
-- `COMPLETED` 仅表示所有项终态，可能部分成功；逐项区分 SUCCESS / FAILED / RETURNED / CANCELLED / REJECTED。不要套用单笔代发的 FAIL / RETURN 枚举。
-- 计算金额、费用及汇率仅供预览，不锁定最终执行价格。金额复用 `Amount`（Long 最小货币单位），`clientRate` 使用 BigDecimal。
-- 创建批次及添加项分别保留自己的 requestId；重试保持原 ID 与原参数。提交结果未知先查询原批次，禁止换新 ID 重复付款。Service 不自动重试。
-- INIT 可增删项、计算及删除草稿；仅 INIT / PENDING_APPROVAL 可取消。PROCESSING 后不能取消；审批在 WF 门户完成，本模块没有审批 API。
-- `fvtPreference/oboPreference/paymentType/paymentNetwork` 在批次上设置；paymentType/paymentNetwork 成对提供。项级不能传 transferQuote；businessSceneCode 可由单项覆盖。
-- 项结构及各场景必填条件见 [item-scenarios.md](item-scenarios.md)。本模块使用 BatchPayout 前缀领域类，避免覆盖旧单笔代发中字段不同的模型；仅复用 common 的 Amount/Address/UserName/Result。
-- List 返回的 itemId 可作为单笔 Query a Payout 的 id。费用子项字段为 feeItemAmount，不是 feeAmount。
+- Use native `batchPayouts` 9 interfaces, cannot use loop single payout to disguise batch API.
+- Create empty batch (INIT)  Add 1–10 items (up to 100 items per batch)  Calculate all items verified and submitted at least 1 item  Query batch and item by item results. Adding a return success may also contain INVALID item.
+- `COMPLETED` only indicates that all entries final status may be partially successful. Distinguishing SUCCESS/ FAILED/ RETURNED/ CANCELLED/ REJECTED. Do not apply the single payout FAIL/ RETURN list.
+- Calculate the amount, cost and exchange rate for preview only, without locking in the final execution price. Amount reuse `Amount` (Long mini crisis unit), `clientRate` use BigDecimal.
+- Create batch and add items to keep their requestId. Retry to keep ID and original parameters. Submit results unknownly search for original batch, prohibit new ID duplicate payments. Service does not try again automatically.
+- INIT Additional entries, calculation and deletion of drafts. Only INIT / PENDING_APPROVAL may be cancelled. PROCESSING may not be cancelled. Approval is completed at the WF portal, and this module is not approved API.
+- `fvtPreference/oboPreference/paymentType/paymentNetwork` Set up on batch ... paymentType/paymentNetwork as pairs of supply ... Division level cannot be passed transferQuote. businessSceneCode may be covered by a single item.
+- See [item-scenarios.md](item-scenarios.md) for item structure and scenario-specific required fields. Use the BatchPayout prefix on domain types to avoid conflicts with existing single-payout types whose fields differ. Reuse only the common Amount/Address/UserName/Result type.
+- List returned itemId as a single id for Query a Payout. Cost sub-field is feeItemAmount, not feeAmount.
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../common/README.md)配置 HTTPS 和认证，从目标接口的 `GUIDE.md` 及同目录的 `payloads.schema.json` 获取请求和响应规则。
+Configure HTTPS and authentication using the [common integration guide](../../common/README.md). Read the endpoint's `GUIDE.md` and adjacent `payloads.schema.json` for request and response rules.
 
-## 枚举参考
+## Enum reference
 
 
 ### BatchPayoutStatus

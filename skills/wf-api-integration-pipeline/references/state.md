@@ -1,15 +1,15 @@
-# 本地进度文件与续跑
+# Local progress files and renewals
 
-Harness 把流水线进度存在控制台本地数据库里；本 skill 改为存放在客户工作区的进度文件中，并在每次续跑时用服务端事实校准。
+Harness, replace the flow line progress with a local database on the control table. Ben skill with a progress file in the client's workspace, and then use the service-end factual calibration for each run.
 
-## 位置与写入规则
+## Location and writing rules
 
-- 路径：`<工作区根>/.worldfirst/pipeline-state.json`。工作区根默认是当前会话所在的目录；该目录明显不是客户工程（如用户主目录、系统目录）时，先请客户给出工程目录。首次创建时告诉客户进度文件的位置。
-- 首次创建 `.worldfirst/` 时，如果工作区是 Git 仓库，把一行 `.worldfirst/` 追加到 `.git/info/exclude`（仅本地生效，不改动 `.gitignore`，也不会产生待提交变更）。
-- 只存服务端查不到的本地事实与客户决策；**不存任何密钥、私钥、公钥正文或完整 CLI 输出**。
-- 每完成一个节点、或客户做出影响后续步骤的决策时立即写入；写入时读取 → 修改 → 整体写回，保持 JSON 合法，并更新 `updatedAt`。
+- Path: `<Workspace-Root>/.worldfirst/pipeline-state.json`. Workspace root defaults to a directory where the current session is located. When it is clearly not a client project (e.g. user home directory, system directory), the client is asked to give the project directory. Inform the client of the location of the progress file when first created.
+- When `.worldfirst/` is first created, add a line `.worldfirst/` to `.git/info/exclude` if the workspace is a Git repository (locally only, unchanged `.gitignore` and does not result in changes to be submitted).
+- Only local facts and client decisions that can't be found at the service end are stored. **Do not store any keys, private keys, public key text or complete output CLI**.
+- Write every step, or the client makes a decision that affects the next step. Read changes when writing  Write back as a whole, keep JSON legal, and update `updatedAt`.
 
-## 结构
+## Structure
 
 ```json
 {
@@ -20,7 +20,7 @@ Harness 把流水线进度存在控制台本地数据库里；本 skill 改为�
   "draft": null,
   "apps": {
     "SANDBOX_XXXXXXXX": {
-      "appName": "WF_全球付款集成",
+      "appName": "WF_Global_Payouts",
       "authMethod": "API_KEY",
       "currentNode": "dev_settings",
       "nodes": {
@@ -39,10 +39,10 @@ Harness 把流水线进度存在控制台本地数据库里；本 skill 改为�
         "mode": "code",
         "projectDir": "/Users/me/projects/my-app",
         "git": { "used": true, "branch": "worldfirst-integration" },
-        "environment": { "language": "<目标模块语言>", "buildTool": "<构建工具>", "framework": "<框架或运行时>" },
+        "environment": { "language": "<target module language>", "buildTool": "<build tool>", "framework": "<framework or runtime>" },
         "keyManagement": { "scheme": "env", "depth": null, "provider": null, "params": { "apiKeyEnv": "WORLDFIRST_API_KEY", "webhookSecretEnv": "WORLDFIRST_WEBHOOK_SECRET" } },
         "sysAnalysisDoc": "docs/wf-system-analysis.md",
-        "files": [{ "path": "<生成文件的相对路径>", "changeType": "added" }]
+        "files": [{ "path": "<relative path of generated file>", "changeType": "added" }]
       },
       "acceptance": { "planFile": ".worldfirst/acceptance-plan.json", "confirmedAt": null },
       "release": { "processId": null, "submittedAt": null },
@@ -52,44 +52,44 @@ Harness 把流水线进度存在控制台本地数据库里；本 skill 改为�
 }
 ```
 
-| 字段 | 说明 |
+| Fields | Description |
 |---|---|
-| `activeClientId` | 当前推进的应用（沙箱 ClientId）；创建应用前为 `null` |
-| `draft` | 创建应用前的在建选择，如 `{"step":"naming","categories":[...],"interfaceIds":[18000075],"appName":"WF_x","authMethod":null}`；应用创建成功后置为 `null` |
-| `apps.<id>.nodes.<node>.status` | `INIT`（未开始）/ `IN_PROGRESS`（进行中）/ `DONE`（完成）/ `SKIPPED`（按规则跳过） |
-| `integration.mode` | `code`（帮客户写代码）/ `skip`（跳过应用集成） |
-| `integration.keyManagement` | 系分设计确定的密钥管理方案，只存方案、提供方与变量名 / 配置项名 / keyId 等元信息 |
-| `integration.files` | 编码节点新增或修改的文件（相对工程根目录） |
-| `acceptance.planFile` | 集成用例方案文件，结构见 [07-integration-case](nodes/07-integration-case.md#方案文件) |
-| `release.processId` / `prodConfig.*ProcessId` | 审批流程 ID，用于续跑时精确查询审批状态 |
+| `activeClientId` | Application for current propulsion (sandbox ClientId). Create application before `null` |
+| `draft` | Build options before creating application, e.g. `{"step":"naming","categories":[...],"interfaceIds":[18000075],"appName":"WF_x","authMethod":null}`. Application creation succeeded and after `null` |
+| `apps.<id>.nodes.<node>.status` | `INIT` (not started) / `IN_PROGRESS` (ongoing) / `DONE` (completed) / `SKIPPED` (exceeded by rule) |
+| `integration.mode` | `code` (Criterating code for clients) / `skip` (jumping application integration) |
+| `integration.keyManagement` | Key management scheme as determined by system design, save only scheme, provider and variable name / configuration item name / keyId meta-information |
+| `integration.files` | Encoding Step New or Modified Files (Relative Project Root Directory) |
+| `acceptance.planFile` | Integrated case file, structure see [07-integration-case](nodes/07-integration-case.md#plan-file) |
+| `release.processId` / `prodConfig.*ProcessId` | Approval process ID, for accurate query approval during renewal |
 
-## 续跑推导（服务端事实优先）
+## Determine where to resume from server state
 
-1. 有 `activeClientId` 时执行 `worldfirst app overview --app-id <ClientId> --json` 刷新事实；应用不存在或无权限时如实告知，询问客户改用其它应用还是新建。
-2. 按下表校准各节点状态。服务端能证明的以服务端为准；本地记录与服务端不一致时以服务端为准，并告诉客户发生了什么变化（如「服务端集成接口比上次多了 2 个」「订阅 X 已被删除」）。
+1. `worldfirst app overview --app-id <ClientId> --json` Update the facts when `activeClientId` is available. Apply the information when there is no or no permission, ask the client whether to use another application or to create a new one.
+2. Calibrate each step status. The serviceend can prove to be service-end... local records are service-end-based when inconsistent with the service-end and tell the client what has happened (e.g. "Service-end integration interface is 2 more than last time" "subscribe X has been deleted).
 
-   | 节点 | 依据 |
+   | Step | Basis |
    |---|---|
-   | `basic_info` | 应用存在且 `appVersion` 为 V2 |
-   | `webhook` | `webhookConfigs` 非空即完成；为空且本地记为 `SKIPPED` 则保持 |
-   | `security_setting` | API_KEY：`state` 已离开 `SANDBOX_SETUP`；RSA：`publicKeyInfoList` 含 `issuer=partner` |
-   | `dev_settings` / `sys_analysis` / `coding` | 只有本地记录；工程目录或系分文档已不存在时提醒客户 |
-   | `integration_case` | 方案文件存在，且其 `caseOrderId` 集合与 `acceptance cases` 返回一致；不一致需重新规划 |
-   | `case_execution` | `acceptance cases` 返回的用例全部 `status=FINISH` |
-   | `release_submit` | `state` 为 `LIVE` / `LIVE_EDITING` / `EDIT_TESTING` / `EDIT_GO_LIVE_SUBMITTED` 即完成；`GO_LIVE_SUBMITTED` 为进行中，先查审批 |
-   | `prod_config` | 只有本地记录 |
+   | `basic_info` | Apply exists and `appVersion` as V2 |
+   | `webhook` | `webhookConfigs` Complete in case of non-empty... empty and locally recorded as `SKIPPED` |
+   | `security_setting` | API_KEY: `state` has left `SANDBOX_SETUP`. RSA: `publicKeyInfoList` includes `issuer=partner` |
+   | `dev_settings` / `sys_analysis` / `coding` | Only local records. Remind clients when project directories or serial files no longer exist |
+   | `integration_case` | The project file exists and its `caseOrderId` collection is consistent with the `acceptance cases` return. Inconsistencies need to be reprogrammed |
+   | `case_execution` | All cases returned by `acceptance cases` must be `status=FINISH`. |
+   | `release_submit` | `state` is `LIVE` / `LIVE_EDITING` / `EDIT_TESTING` / `EDIT_GO_LIVE_SUBMITTED` is complete. `GO_LIVE_SUBMITTED` is in progress, and approval is made. |
+   | `prod_config` | Local records only |
 
-3. 当前节点 = 按顺序第一个状态不是 `DONE` / `SKIPPED` 的节点。
-4. 没有进度文件、但客户要继续一个已有应用（例如之前在 Harness 或开发者中心创建）：同样按上表从服务端推导。第 4–6 节点只有本地记录，询问客户是否已经完成集成代码：已有代码可从工程设置开始检查工程，或选择「跳过应用集成」直接进入用例规划。
-5. 存在 `draft` 而 `activeClientId` 为空（应用还没创建成功）：询问客户继续在建流程还是放弃重来；继续时从 `draft.step` 对应的步骤接着引导（签约状态每次都要重新查询）。
+3. Current step = first step in order of status not `DONE` / `SKIPPED`.
+4. No progress file, but the client has to continue with an existing application (for example, previously created in Harness or Development Center): also deduced from the service end from the above table. 4-6 step only local records, asking if the client has completed the integration code: the code already exists to check the project from the project settings, or choose "jump application integration" directly into the case planning.
+5. Exists `draft` and `activeClientId` is empty (application not created successfully): Asks if the client continues the build process or abandons the re-entry. Continues by directing the steps from `draft.step` to the [states].
 
-## 应用状态参考
+## Apply status references
 
-| state | 含义 | 所处阶段 |
+| state | Meaning | Phase |
 |---|---|---|
-| `SANDBOX_SETUP` | 沙箱配置中 | 应用创建 |
-| `TESTING` | 测试中（安全设置完成后） | 应用集成、集成测试 |
-| `GO_LIVE_SUBMITTED` | 上线审批中 | 提交发布 |
-| `LIVE` | 已上线 | 生产配置 |
-| `LIVE_EDITING` / `EDIT_TESTING` / `EDIT_GO_LIVE_SUBMITTED` | 上线后的编辑流程 | 已上线应用的变更 |
-| `OFFLINE` / `DELETING` | 已下线 / 删除审批中 | 不再推进流水线 |
+| `SANDBOX_SETUP` | Sandbox Configuration | Apply creation |
+| `TESTING` | Testing (after security settings are completed) | Apply integration, integration testing |
+| `GO_LIVE_SUBMITTED` | Online approval in progress. | Submit publication |
+| `LIVE` | Online | Produration Confuture |
+| `LIVE_EDITING` / `EDIT_TESTING` / `EDIT_GO_LIVE_SUBMITTED` | Edit process when online | Changes in online application |
+| `OFFLINE` / `DELETING` | Underline / Deleting approval | No more water lines. |

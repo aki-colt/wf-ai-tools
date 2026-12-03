@@ -1,46 +1,28 @@
-# bindBeneficiary 接口接入指引
+# bindBeneficiary integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-绑定收款人到当前 WF 账户，获取 `beneficiaryToken` 用于后续代发。
+## Overview
 
-## 官方文档
+Bind a beneficiary to the current WorldFirst account and get a `beneficiaryToken` to use in future payouts.
 
-- [bindBeneficiary 官方文档](https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/bind_beneficiary)
+## Official documentation
 
-## 请求地址
+- [bindBeneficiary official documentation](https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/bind_beneficiary)
+
+## Endpoint
 
 `POST /amsin/api/v1/business/account/bindBeneficiary`
 
-## 请求参数
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `bindBeneficiaryRequestId` | String | **Yes** | 幂等请求 ID，最大 64 字符 |
-| `beneficiaryType` | String | **Yes** | 账户类型 |
-| `beneficiaryBankAccount` | Object | Conditional | 银行账户信息，按卡模版字段填写 |
-| `beneficiaryAlipayAccount` | Object | Conditional | 支付宝账户信息 |
-| `thirdPartyIdentity` | Object | Conditional | 三方身份信息（CN/CNY 三方场景必填） |
-| `countryCode` | String | Conditional | ISO-3166 2 位字母 |
-| `currency` | String | Conditional | ISO-4217 3 位字母 |
-| `beneficiaryNick` | String | Conditional | 收款人昵称，最大 70 字符 |
-
-## 响应参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API result |
-| `beneficiary` | Beneficiary | 绑定的收款人信息（含 `beneficiaryToken`） |
-
-## 错误码
+## Error codes
 
 | Code | Description |
 |------|-------------|
-| `CARD_TEMPLATE_NOT_EXIST` | 卡模版不存在 |
-| `BENEFICIARY_ALREADY_EXISTED` | 收款人已存在 |
-| `EXCEED_MAX_COUNT_LIMIT` | 超过最大收款人数量 |
-| `RISK_REJECT` | 风控拒绝 |
+| `CARD_TEMPLATE_NOT_EXIST` | The model doesn't exist. |
+| `BENEFICIARY_ALREADY_EXISTED` | ♪ Beneficiary exists ♪ |
+| `EXCEED_MAX_COUNT_LIMIT` | More than maximum number of beneficials |
+| `RISK_REJECT` | Rejected by risk controls |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

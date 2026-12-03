@@ -9,14 +9,16 @@
       "properties": {
         "requestId": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Idempotency key, up to 64 characters. Use a unique value for each create request, preferably UUID. Reuse it on retries to avoid creating duplicates."
         },
         "type": {
           "type": "string",
           "enum": [
             "EMPLOYEE",
             "SHAREHOLDER"
-          ]
+          ],
+          "description": "Cardholdr type (CardholderType enumeration), determining how to resolve the identity file uploaded"
         },
         "personInfo": {
           "type": "object",
@@ -31,10 +33,12 @@
           "required": [
             "userName",
             "dateOfBirth"
-          ]
+          ],
+          "description": "Caldholdr personal details for KYC audit"
         },
         "nationality": {
-          "type": "string"
+          "type": "string",
+          "description": "Cardholdr nationality, ISO 3166-1 alpha-3 letter country code (e.g. `CHN`)"
         },
         "identification": {
           "type": "object",
@@ -56,7 +60,8 @@
           },
           "required": [
             "fileList"
-          ]
+          ],
+          "description": "Identification documents submitted KYC for review"
         }
       },
       "required": [
@@ -71,18 +76,21 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "id": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Caldholdr unique identifier, max. 64 characters. For follow-up queries, list, delete and card issuing"
         },
         "type": {
           "type": "string",
           "enum": [
             "EMPLOYEE",
             "SHAREHOLDER"
-          ]
+          ],
+          "description": "Cardholdr type, echo request value"
         },
         "status": {
           "type": "string",
@@ -90,7 +98,8 @@
             "PENDING",
             "ACTIVE",
             "FAILED"
-          ]
+          ],
+          "description": "Caldholdr current status, created always as `PENDING`"
         },
         "personInfo": {
           "type": "object",
@@ -101,14 +110,17 @@
             "dateOfBirth": {
               "type": "string"
             }
-          }
+          },
+          "description": "Cardholdr Personal Information, Return Request Value"
         },
         "nationality": {
-          "type": "string"
+          "type": "string",
+          "description": "Cardholdr Nationality, ISO 3166-1 alpha-3 Tri-letter country code"
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Cardholdr creation time (in ISO 8601 format)"
         }
       },
       "required": [

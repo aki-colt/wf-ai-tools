@@ -1,47 +1,43 @@
-# List Deposits 接口接入指引
+# List Deposits integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-分页查询存款记录列表，支持按状态、类型、币种和创建时间范围过滤。采用游标分页，适用于对账和审计场景。
+## Overview
 
-## 官方文档
+List deposits with cursor pagination. Filter by status, type, currency, and creation time range. Use this endpoint for reconciliation and auditing.
 
-- [list_deposits 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/list_deposits)
+## Official documentation
 
-## 请求地址
+- [list_deposits official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/list_deposits)
+
+## Endpoint
 
 `POST /api/open/v1/deposits/list`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2026-05-22T10:15:30+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2026-05-22T10:15:30+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `limit` | integer | Yes | 每页记录数，取值范围 1-100 |
-| `cursor` | string | No | 分页游标；首次请求省略，后续请求传入上次响应的 `nextCursor` 或 `prevCursor`；游标有效期 7 天 |
-| `status` | string | No | 按生命周期状态过滤（DepositStatus 枚举） |
-| `type` | string | No | 按业务类型过滤（DepositType 枚举） |
-| `currency` | string | No | 按币种过滤（ISO-4217 三字母代码） |
-| `fromCreatedAt` | datetime | No | 创建时间范围起始（ISO 8601 格式，包含），必须与 `toCreatedAt` 配合使用 |
-| `toCreatedAt` | datetime | No | 创建时间范围结束（ISO 8601 格式，包含），必须与 `fromCreatedAt` 配合使用 |
+| `limit` | integer | Yes | Number of records per page, range of values 1-100 |
 
-### 游标分页说明
+### Cursor pagination
 
-- **首次请求**：不传 `cursor`，API 返回 `nextCursor`
-- **后续请求**：将上次响应的 `nextCursor` 作为 `cursor` 传入
-- **最后一页**：`nextCursor` 为 `null`，表示无更多数据
-- **游标有效期**：7 天，过期后需重新从第一页开始查询
-- **排序**：返回记录按 `createdAt` 降序排列
+- **Initial request**: No transmission `cursor`, API returns `nextCursor`
+- **Follow-up request**: Send the last response to `nextCursor` as `cursor`
+- **Last Page**: `nextCursor` is `null`, meaning no more data
+- **Cursor value period**: 7 days, after expiry, to start again from page 1
+- **Sort**: Return records in descending order of `createdAt`
 
-### 请求示例
+### Request example
 
 ```json
 {
@@ -53,7 +49,7 @@
 }
 ```
 
-> 带游标的后续请求示例：
+> Examples of follow-up requests with cursor:
 
 ```json
 {
@@ -66,43 +62,36 @@
 }
 ```
 
-## 响应参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `items` | array[DepositRecord] | 存款记录列表，按 `createdAt` 降序 |
-| `nextCursor` | string | 下一页游标，为空表示无更多数据 |
-| `prevCursor` | string | 上一页游标，第一页为 `null` |
+## Response parameters
 
 ### DepositRecord Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `id` | string | 存款唯一标识 |
-| `accountId` | string | 收款商户的 WorldFirst 账户 ID |
-| `type` | string | 存款业务类型（DepositType 枚举） |
-| `status` | string | 存款生命周期状态（DepositStatus 枚举） |
-| `sourceAmount` | Amount | 付款方发送的原始金额 |
-| `amount` | Amount | 实际入账金额，status 为 SUCCESS/PARTIAL_REFUNDED/REFUNDED 时返回 |
-| `refundedAmount` | Amount | 累计退款金额，status 为 PARTIAL_REFUNDED/REFUNDED 时返回 |
-| `feeAmount` | Amount | 手续费金额，status 为 SUCCESS/PARTIAL_REFUNDED/REFUNDED 时返回 |
-| `quote` | Quote | 跨币种汇率详情，仅跨币种转换完成后返回 |
-| `initiatingPaymentMethod` | InitiatingPaymentMethod | 付款方支付方式详情，当付款方信息可识别时返回 |
-| `receiveMethod` | ReceiveMethod | 收款方式 |
-| `reference` | string | 付款方转账备注，当付款方提供了备注时返回 |
-| `createdAt` | datetime | 存款记录创建时间（ISO 8601 格式） |
-| `succeededAt` | datetime | 资金入账时间，status 为 SUCCESS/PARTIAL_REFUNDED 时返回 |
-| `refundedAllAt` | datetime | 全额退款时间，status 为 REFUNDED 时返回 |
+| `id` | string | Unique identification of deposits |
+| `accountId` | string | WorldFirst Account of the payee ID |
+| `type` | string | Type of deposit operation (lists DepositType) |
+| `status` | string | Deposit life cycle status (DepositStatus enumeration) |
+| `sourceAmount` | Amount | Original amount sent by Payer |
+| `amount` | Amount | Actual amount recorded, return when status is SUCCESS/PARTIAL_REFUNDED/REFUNDED |
+| `refundedAmount` | Amount | Refund amount accumulated, returns when status is PARTIAL_REFUNDED/REFUNDED |
+| `feeAmount` | Amount | Feed amount, returns when status is SUCCESS/PARTIAL_REFUNDED/REFUNDED |
+| `quote` | Quote | Trans-currency details, return only after trans-currency conversion has been completed |
+| `initiatingPaymentMethod` | InitiatingPaymentMethod | Payer Payment method details, return when payer information is recognized |
+| `receiveMethod` | ReceiveMethod | beneficial |
+| `reference` | string | Payer Transfer Remarks, return when Payer provides comments |
+| `createdAt` | datetime | Deposit records created (in ISO 8601 format) |
+| `succeededAt` | datetime | Fund entry time, return when status is SUCCESS/PARTIAL_REFUNDED |
+| `refundedAllAt` | datetime | Full refund time, returns when status is REFUNDED |
 
 ### Amount Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `currency` | string | 币种代码（ISO-4217） |
-| `value` | integer | 金额值，最小货币单位（如 USD 100.00 → value = 10000） |
+| `currency` | string | Currency code (ISO-4217) |
+| `value` | integer | Amount value, MINOR CURRENcy unit (e.g. USD 100.00  value = 10000) |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -138,14 +127,14 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 |
+| resultCode | resultStatus | Description |
 |------------|--------------|------|
-| `SUCCESS` | S | 查询成功 |
-| `INVALID_PARAMETER` | F | 参数非法，不可重试 |
-| `INVALID_CURSOR` | F | 游标无效或已过期，不可重试 |
+| `SUCCESS` | S | Query succeeded |
+| `INVALID_PARAMETER` | F | Parameter is illegal, cannot be retryed |
+| `INVALID_CURSOR` | F | Cursor invalid or expired, cannot be retryed |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

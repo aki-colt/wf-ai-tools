@@ -9,30 +9,38 @@
       "properties": {
         "requestId": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Idempotency key. Assign a unique value (e.g., UUID) per batch to safely retry without creating duplicates. Max length: 64 characters."
         },
         "batchName": {
           "type": "string",
-          "maxLength": 128
+          "maxLength": 128,
+          "description": "Human-readable name for the batch (e.g., Payroll 2026-08). Not visible to beneficiaries. Max length: 128 characters."
         },
         "businessSceneCode": {
-          "type": "string"
+          "type": "string",
+          "description": "Business scene code that applies to every item in the batch. Individual items may override this value when added. See [BusinessSceneCode](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md#UqJiZ)."
         },
         "fvtPreference": {
-          "type": "string"
+          "type": "string",
+          "description": "The full value transfer preference for the batch. If specified, it applies to all items in the batch. Set NEED_FVT to request guaranteed full-amount delivery (payer covers intermediary fees). See [FvtPreference](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md)."
         },
         "oboPreference": {
-          "type": "string"
+          "type": "string",
+          "description": "The On-Behalf-Of routing preference for the batch. If specified, it applies to all items in the batch. See [OboPreference](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md)."
         },
         "paymentType": {
-          "type": "string"
+          "type": "string",
+          "description": "The payment channel type for the batch. If specified, it applies to all items in the batch. Required if paymentNetwork is specified. See [PaymentType](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md)."
         },
         "paymentNetwork": {
-          "type": "string"
+          "type": "string",
+          "description": "The payment clearing network for the batch. If specified, it applies to all items in the batch. Required ifpaymentType is specified. See [PaymentNetwork](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md#UFKUW)."
         },
         "transferMemo": {
           "type": "string",
-          "maxLength": 256
+          "maxLength": 256,
+          "description": "Internal memo attached to the batch for your own records. Not visible to beneficiaries. Max length: 256 characters."
         }
       },
       "required": [
@@ -43,51 +51,66 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "See [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result.md)."
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Unique identifier of the created batch payout. Use this value for every subsequent addItems/calculate/submit/query call on the batch."
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Current batch status. Newly created batches always return INIT. See [BatchPayoutStatus](https://docs.worldfirst.com/wfdocs/api-sdk/batch_payouts_overview.md#VrCNk)."
         },
         "requestId": {
-          "type": "string"
+          "type": "string",
+          "description": "Echoes the requestId submitted in the request."
         },
         "batchName": {
-          "type": "string"
+          "type": "string",
+          "description": "Echoes the batchName submitted in the request, when provided."
         },
         "businessSceneCode": {
-          "type": "string"
+          "type": "string",
+          "description": "Echoes the businessSceneCode submitted in the request, when provided. See [BusinessSceneCode](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md#UqJiZ)."
         },
         "fvtPreference": {
-          "type": "string"
+          "type": "string",
+          "description": "Echoes the fvtPreference submitted in the request, when provided. See [FvtPreference](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md)."
         },
         "oboPreference": {
-          "type": "string"
+          "type": "string",
+          "description": "Echoes the oboPreference submitted in the request, when provided. See [OboPreference](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md)."
         },
         "paymentNetwork": {
-          "type": "string"
+          "type": "string",
+          "description": "Echoes the paymentNetwork submitted in the request, when provided. See [PaymentNetwork](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md#UFKUW)."
         },
         "paymentType": {
-          "type": "string"
+          "type": "string",
+          "description": "Echoes the paymentType submitted in the request, when provided. See [PaymentType](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md)."
         },
         "transferMemo": {
-          "type": "string"
+          "type": "string",
+          "description": "Echoes the transferMemo submitted in the request, when provided."
         },
         "totalItemCount": {
-          "type": "integer"
+          "type": "integer",
+          "description": "Total number of items currently in the batch. Zero at creation time; increases as items are added."
         },
         "validItemCount": {
-          "type": "integer"
+          "type": "integer",
+          "description": "Number of items that passed validation. Zero at creation time; updated as items are added and after calculate."
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Batch creation time. ISO 8601 extended format."
         },
         "updatedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Last update time. ISO 8601 extended format."
         }
       },
       "required": [

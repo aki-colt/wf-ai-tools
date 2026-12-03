@@ -1,45 +1,45 @@
-# 外汇参考数据（Reference）模块
+# Foreign exchange reference data (Reference) module
 
-## 官方文档
+## Official documentation
 
-- [WorldFirst 开发者文档 - Reference Overview](https://docs.worldfirst.com/wfdocs/api-sdk/reference_overview)
+- [WorldFirst Developer Document - Reference Overview](https://docs.worldfirst.com/wfdocs/api-sdk/reference_overview)
 - [query_trading_calendar](https://docs.worldfirst.com/wfdocs/api-sdk/query_trading_calendar) | [query_supported_currencies](https://docs.worldfirst.com/wfdocs/api-sdk/query_supported_currencies)
 
-## 接口列表
+## Endpoints
 
-| 接口 | 目录 | 说明 | Endpoint |
+| Endpoint | Directory | Description | Endpoint |
 |------|------|------|----------|
-| 查询交易日历 | `query-calendar/GUIDE.md` | 查询指定货币对和交易类型在日期范围内的可用交易日或结算日 | `POST /api/open/v1/fx/references/queryCalendar` |
-| 查询支持币种 | `query-supported-currencies/GUIDE.md` | 查询 FX 交易支持的货币对列表，可按交易类型过滤 | `POST /api/open/v1/fx/references/queryCurrencies` |
+| Query transaction calendar | `query-calendar/GUIDE.md` | Query for the date of the available transaction or settlement within the date of the specified currency pair and type of transaction | `POST /api/open/v1/fx/references/queryCalendar` |
+| Query Support Currency | `query-supported-currencies/GUIDE.md` | Query FX list of currency pairs supported by transactions, filtered by transaction type | `POST /api/open/v1/fx/references/queryCurrencies` |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../common/README.md)配置 HTTPS 和认证，从目标接口的 `GUIDE.md` 及同目录的 `payloads.schema.json` 获取请求和响应规则。
+Configure HTTPS and authentication using the [common integration guide](../../common/README.md). Read the endpoint's `GUIDE.md` and adjacent `payloads.schema.json` for request and response rules.
 
-## 注意事项
+## Implementation notes
 
 ### query_trading_calendar
-- `dealType`、`startDate`、`endDate`、`buyCurrency`、`sellCurrency` 均为必填
-- `calendarType` 为可选字段，默认为 `DEAL_CALENDAR`（交易日历）
-- `startDate` 和 `endDate` 格式为 `YYYY-MM-DD`（UTC），`startDate` 必须早于 `endDate`
-- `buyCurrency` 和 `sellCurrency` 遵循 ISO 4217 标准三字母货币代码
-- `dealType` 有效值：`SPOT`（即期）、`UNFUNDED_SPOT`（无资金即期）、`FORWARD`（远期）
-- `calendarType` 有效值：`DEAL_CALENDAR`（交易日历，默认）、`SETTLEMENT_CALENDAR`（结算日历）
-- 响应 `availableDates` 为 `YYYY-MM-DD` 格式的日期字符串列表
+- `dealType`, `startDate`, `endDate`, `buyCurrency`, `sellCurrency` are required
+- `calendarType` is optional field, default is `DEAL_CALENDAR` (transaction calendar)
+- `startDate` and `endDate` in `YYYY-MM-DD`(UTC), `startDate` must be earlier than `endDate`
+- `buyCurrency` and `sellCurrency` follow ISO standard three-letter currency codes
+- `dealType` Valid value: `SPOT` (immediate), `UNFUNDED_SPOT` (no immediate funding), `FORWARD` (remote)
+- `calendarType` Valid value: `DEAL_CALENDAR` (transaction calendar, default), `SETTLEMENT_CALENDAR` (settlement calendar)
+- The response field `availableDates` contains date strings in `YYYY-MM-DD` format.
 
 ### query_supported_currencies
-- `dealType` 必填，有效值：`SPOT`、`UNFUNDED_SPOT`、`FORWARD`
-- 响应 `currencyPairs` 为 `CurrencyPair` 列表，每项由 `sellCurrency` + `buyCurrency` 组成，均为 ISO 4217 三字母代码
-- 建议在创建报价（`create_quote`）前调用本接口校验目标货币对是否支持，避免报价创建失败
-- 本接口为参考数据查询，无分页，一次性返回全部匹配货币对
+- `dealType` required, valid value: `SPOT`, `UNFUNDED_SPOT`, `FORWARD`
+- Response `currencyPairs` is a list of `CurrencyPair`, each consisting of `sellCurrency`+`buyCurrency`, which is a three-letter code for ISO 4217
+- Before creating a quote (`create_quote`), use this endpoint to check whether the currency pair is supported.
+- This interface is a reference data query, no page break, one-time return of all matching currencies
 
-## 枚举类型说明
+## Enum reference
 
-### DealType（交易类型）
-- `SPOT`: 即期交易日历
-- `UNFUNDED_SPOT`: 无资金即期交易日历
-- `FORWARD`: 远期交易日历
+### DealType (type of transaction)
+- `SPOT`: Immediate transaction calendar
+- `UNFUNDED_SPOT`: Unfunded spotter calendar
+- `FORWARD`: Forward transaction calendar
 
-### CalendarType（日历类型）
-- `DEAL_CALENDAR`: 交易日历，显示可创建交易的日期（默认）
-- `SETTLEMENT_CALENDAR`: 结算日历，显示可完成结算的日期
+### CalendarType (Calendar type)
+- `DEAL_CALENDAR`: transaction calendar, display date to create transaction (default)
+- `SETTLEMENT_CALENDAR`: Settlement calendar, displaying the date when the settlement can be completed

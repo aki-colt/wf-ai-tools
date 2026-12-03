@@ -1,85 +1,85 @@
-# 代发（Payouts）模块
+# Payout (Payuts) module
 
-## 官方文档
+## Official documentation
 
-- [WorldFirst 开发者文档 - Payouts](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview)
+- [WorldFirst Developer Document - Payouts](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview)
 
-## 接口列表
+## Endpoints
 
-| 接口 | 目录 | 说明 | Endpoint |
+| Endpoint | Directory | Description | Endpoint |
 |------|------|------|----------|
-| 咨询代发 | `consult-a-payout/GUIDE.md` | 预校验代发并获取手续费和汇率估算，不实际移动资金 | `POST /api/open/v1/payouts/consult` |
-| 创建代发 | `create-a-payout/GUIDE.md` | 发起代发到收款方银行账户或电子钱包 | `POST /api/open/v1/payouts/create` |
-| 查询代发 | `query-a-payout/GUIDE.md` | 根据代发单 ID 查询当前状态和详情 | `POST /api/open/v1/payouts/query` |
+| Counselling | `consult-a-payout/GUIDE.md` | Pre-check payout and get feed and exchange rate estimates, not physically moving funds | `POST /api/open/v1/payouts/consult` |
+| Create Payout | `create-a-payout/GUIDE.md` | Launch payout to beneficial bank account or e-wallet | `POST /api/open/v1/payouts/create` |
+| Query | `query-a-payout/GUIDE.md` | Query the current status and details from payout order ID | `POST /api/open/v1/payouts/query` |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../common/README.md)配置 HTTPS 和认证，从目标接口的 `GUIDE.md` 及同目录的 `payloads.schema.json` 获取请求和响应规则。
+Configure HTTPS and authentication using the [common integration guide](../../common/README.md). Read the endpoint's `GUIDE.md` and adjacent `payloads.schema.json` for request and response rules.
 
-## 对接流程
+## Integration workflow
 
-### 同币种代发
+### Same-currency payouts
 
-1. 调用 `createPayout` 发起代发（无需 consult）
-2. 响应 `status=PROCESSING` 时，调用 `queryPayout` 轮询最终状态
-3. 最终状态为 `SUCCESS`（成功）或 `FAIL`（失败）
+1. Call `createPayout` Launch payout (no consult)
+2. Call `queryPayout` poll final status when responding to `status=PROCESSING`
+3. Final status is `SUCCESS` (successful) or `FAIL` (failure)
 
-### 跨币种代发
+### Cross-currency payouts
 
-1. 调用 `consultPayout` 获取汇率报价（`quoteId`）
-2. 将 `quoteId` 传入 `createPayout` 的 `transferQuote.quoteId` 锁定汇率
-3. 响应 `status=PROCESSING` 时，调用 `queryPayout` 轮询最终状态
+1. Call `consultPayout` to get the FX quote (`quoteId`).
+2. Pass `quoteId` in `transferQuote.quoteId` of `createPayout` to lock the exchange rate.
+3. Call `queryPayout` poll final status when responding to `status=PROCESSING`
 
-### 轮询策略
+### Polling strategy
 
-- 最多 7 次，指数退避：5/10/20/40/80/160/320 分钟
-- 最终状态：`SUCCESS`（成功）、`FAIL`（失败）、`RETURN`（退回）
+- Up to 7 times, exponential backoff: 5/10/20/40/80/160/320 minutes
+- Final status: `SUCCESS` (successful), `FAIL` (failure), `RETURN` (return)
 
-## 注意事项
+## Implementation notes
 
-- `requestId` 为幂等键，每次创建代发必须唯一（建议使用 UUID）
-- `sourceAmount.value` 与 `payoutAmount.value` 不能同时指定，二选一
-- `sourceAmount.currency` 和 `payoutAmount.currency` 都必须指定
-- 跨币种代发必须先调用 `consultPayout` 获取 `quoteId`，`quoteId` 有过期时间
-- `purposeCode` 为必填字段
-- 收款方信息提供方式三选一：`beneficiaryId`（已注册收款人）、`bankDetails`（直接传卡详情）、`walletDetails`（钱包账户）
-- 资金类接口结果不可假定：必须通过 `queryPayout` 或异步通知确认最终状态
+- `requestId` is the idempotency key. Use a unique value for each new payout, preferably UUID.
+- Specify exactly one of `sourceAmount.value` and `payoutAmount.value`.
+- `sourceAmount.currency` and `payoutAmount.currency` must specify
+- Cross-currence payout must first call `consultPayout` to get `quoteId`, `quoteId` has interpretation time
+- `purposeCode` For required field
+- Beneficial information is provided in three options: `beneficiaryId` (registered beneficial), `bankDetails` (direct pass card details), `walletDetails` (wallet account)
+- The fund-type interface results cannot be assumed: confirmation must be made through `queryPayout` or asynchronous observation
 
-## 枚举参考
+## Enum reference
 
 ### PayoutStatus
 
-| 值 | 说明 |
+| Value | Description |
 |----|------|
-| `PROCESSING` | 代发处理中 |
-| `SUCCESS` | 代发成功 |
-| `FAIL` | 代发失败，检查 `failureCode` 和 `failureMessage` |
-| `RETURN` | 资金退回，检查 `returnedAmount` 和 `returnedAt` |
+| `PROCESSING` | Payout Processing |
+| `SUCCESS` | Payout Success |
+| `FAIL` | Payout failed, check `failureCode` and `failureMessage` |
+| `RETURN` | Return, check `returnedAmount` and `returnedAt` |
 
 ### BusinessSceneCode
 
-| 值 | 说明 |
+| Value | Description |
 |----|------|
-| `PAYOUT` | 代理代发 |
-| `THIRD_PARTY_TRANSFER` | 转账到第三方银行账户 |
-| `THIRD_PARTY_PAYOUT` | 代发到第三方卡 |
-| `SAME_NAME_TRANSFER` | 同名银行账户提现 |
-| `SAME_NAME_PAYOUT` | 同名卡提现 |
-| `BENEFICIARY_TOKEN_TRANSFER` | 已注册收款人转账 |
-| `PURCHASE_TRANSFER` | 供应商采购代发 |
+| `PAYOUT` | Agent Payout |
+| `THIRD_PARTY_TRANSFER` | Transfer to third party bank account |
+| `THIRD_PARTY_PAYOUT` | Payout to third-party card |
+| `SAME_NAME_TRANSFER` | Bank account of the same name |
+| `SAME_NAME_PAYOUT` | The same name as Katigue |
+| `BENEFICIARY_TOKEN_TRANSFER` | Registered transfer between |
+| `PURCHASE_TRANSFER` | Vendor procurement payout |
 
 ### PurposeCode
 
-| 值 | 说明 |
+| Value | Description |
 |----|------|
-| `GDS` | 货物付款 |
-| `TXS` | 税务付款 |
-| `ACM` | 代理佣金 |
-| `GST` | 服务付款 |
-| `COM` | 佣金付款 |
-| `TOA` | 同名提现 |
-| `SAL` | 工资薪酬 |
+| `GDS` | Payment for goods |
+| `TXS` | Tax payments |
+| `ACM` | Agent commissions |
+| `GST` | Payments for services |
+| `COM` | Commission payments |
+| `TOA` | Present name of the same name |
+| `SAL` | Wage remuneration |
 
 ### PaymentNetwork
 
-支持 ACH、SEPA、SEPA_INSTANT、FASTER_PAYMENTS、CHAPS、BACS、FPS、CHATS、SWIFT、FEDWIRE、TARGET2、NPP、BECS、FAST 等多种清算网络，完整列表见 [官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview)。
+Support ACH, SEPA, SEPA_INSTANT, FASTER_PAYMENTS, CHAPS, BACS, FPS, CHATS, SWIFT, FEDWIRE, TARGET2, NPP, BECS, FAST, various types of Clearing Network, see [official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview) for a complete list.

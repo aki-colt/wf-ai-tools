@@ -8,11 +8,13 @@
       "type": "object",
       "properties": {
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "Area (ISO 3166 two letter codes, e.g. `US`, `GB`)"
         },
         "currency": {
           "type": "string",
-          "pattern": "^[A-Z]{3}$"
+          "pattern": "^[A-Z]{3}$",
+          "description": "Currency (ISO 4217 letters, e.g. `USD`, `EUR`)"
         },
         "accountType": {
           "type": "string",
@@ -41,10 +43,12 @@
           "enum": [
             "LOCAL",
             "CROSS"
-          ]
+          ],
+          "description": "Payment method, returns the template to merge all payment types when omitted: `LOCAL`, `CROSS`"
         },
         "walletBrandName": {
-          "type": "string"
+          "type": "string",
+          "description": "Wallet brand name, required when `accountType` is `DIGITAL_WALLET`, see [WalletBrandName](https://docs.worldfirst.com/wfdocs/api-sdk/beneficiaries_overview)"
         }
       },
       "required": [
@@ -59,7 +63,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API Call results, see [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result)"
         },
         "templates": {
           "type": "array",
@@ -109,7 +114,8 @@
                 "type": "string"
               }
             }
-          }
+          },
+          "description": "Field template list, returns up to 5 templates per time"
         }
       },
       "required": [

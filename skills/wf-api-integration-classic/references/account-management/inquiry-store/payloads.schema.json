@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "inquiryStore 接口接入指引",
+  "title": "inquiryStore integration guide",
   "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/inquiry_store and the versioned Classic endpoint guide.",
   "$ref": "#/$defs/request",
   "$defs": {
@@ -8,10 +8,12 @@
       "type": "object",
       "properties": {
         "pageSize": {
-          "type": "integer"
+          "type": "integer",
+          "description": "Number of entries per page"
         },
         "pageNumber": {
-          "type": "integer"
+          "type": "integer",
+          "description": "Current page number, starting with 1"
         }
       },
       "required": [
@@ -23,7 +25,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../common/payloads.schema.json#/$defs/Result",
+          "description": "`resultStatus` (S/F/U)"
         },
         "storeInformation": {
           "type": "array",
@@ -198,16 +201,20 @@
                 }
               }
             }
-          }
+          },
+          "description": "Shop information list, returns as required when resultStatus = S"
         },
         "totalCount": {
-          "type": "integer"
+          "type": "integer",
+          "description": "Number of total entries with maximum 8 characters, resultStatus = S returns"
         },
         "totalPageNumber": {
-          "type": "integer"
+          "type": "integer",
+          "description": "The total number of pages with a maximum of 8 characters, resultStatus = S returns"
         },
         "currentPageNumber": {
-          "type": "integer"
+          "type": "integer",
+          "description": "Current page number, maximum 8 characters, resultStatus = S returns"
         }
       },
       "required": [

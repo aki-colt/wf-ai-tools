@@ -8,18 +8,22 @@
       "type": "object",
       "properties": {
         "sellCurrency": {
-          "type": "string"
+          "type": "string",
+          "description": "Sell Currency (ISO 4217 Tri-letter code)"
         },
         "buyCurrency": {
-          "type": "string"
+          "type": "string",
+          "description": "Buy Currency (ISO 4217 Tri-letter code)"
         },
         "startTime": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Query time frame start (in ISO 8601 format)"
         },
         "endTime": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "End of query time range (in ISO 8601 format), return exchange rate data at an hour interval until this time"
         }
       },
       "required": [
@@ -33,13 +37,16 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "sellCurrency": {
-          "type": "string"
+          "type": "string",
+          "description": "Currency sold (ref. request)"
         },
         "buyCurrency": {
-          "type": "string"
+          "type": "string",
+          "description": "Buying currency (ref. request)"
         },
         "currentRate": {
           "type": "object",
@@ -54,7 +61,8 @@
               "type": "string",
               "format": "date-time"
             }
-          }
+          },
+          "description": "Latest exchange rate snapshot, returns when the query time frame contains the current time and the exchange rate service provides real-time status"
         },
         "historicalRates": {
           "type": "array",
@@ -73,7 +81,8 @@
               }
             }
           },
-          "maxItems": 720
+          "maxItems": 720,
+          "description": "History exchange rate snapshot list (in hourly intervals) with a maximum of 720 elements"
         }
       },
       "required": [

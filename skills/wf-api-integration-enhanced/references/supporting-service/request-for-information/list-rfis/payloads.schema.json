@@ -10,31 +10,38 @@
         "limit": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 100
+          "maximum": 100,
+          "description": "Number of records to return per page. Value range: 1–100. Defaults to 20 when omitted."
         },
         "cursor": {
-          "type": "string"
+          "type": "string",
+          "description": "Pagination token for turning pages. Omit it on the first request; for subsequent pages, pass the nextCursor or prevCursor returned by the previous response."
         },
         "fromCreatedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Start of the creation-time range to filter by, inclusive. ISO 8601 UTC format (ending with Z). See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
         },
         "toCreatedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "End of the creation-time range to filter by, inclusive. ISO 8601 UTC format (ending with Z). See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Filters results by RFI status. When omitted, RFIs of all statuses are returned. See [RfiStatus](https://docs.worldfirst.com/wfdocs/api-sdk/request_for_information_overview.md#MZfNh)."
         },
         "rfiType": {
           "type": "string",
           "enum": [
             "KYC_RFI",
             "KYC_ONGOING_CDD_RFI"
-          ]
+          ],
+          "description": "Filters results by RFI type. When omitted, RFIs of all types are returned.\n\n-   `KYC_RFI`: Information request raised during the KYC process.\n-   `KYC_ONGOING_CDD_RFI`: Information request raised during ongoing customer due diligence."
         },
         "accountId": {
-          "type": "string"
+          "type": "string",
+          "description": "Filters results by account ID. When omitted, returns all RFIs for the authenticated account, or for the proxied account specified in the account-id header."
         }
       }
     },
@@ -42,7 +49,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "See [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result.md)."
         },
         "nextCursor": {
           "type": [
@@ -62,34 +70,43 @@
             "type": "object",
             "properties": {
               "id": {
-                "type": "string"
+                "type": "string",
+                "description": "Unique identifier of the RFI."
               },
               "accountId": {
-                "type": "string"
+                "type": "string",
+                "description": "ID of the account the RFI belongs to."
               },
               "rfiType": {
-                "type": "string"
+                "type": "string",
+                "description": "Type of the RFI, indicating the business scenario it originates from. See [RfiType](https://docs.worldfirst.com/wfdocs/api-sdk/request_for_information_overview.md#i0VUp)."
               },
               "status": {
-                "type": "string"
+                "type": "string",
+                "description": "Current status of the RFI. See [RfiStatus](https://docs.worldfirst.com/wfdocs/api-sdk/request_for_information_overview.md#MZfNh)."
               },
               "instruction": {
-                "type": "string"
+                "type": "string",
+                "description": "Human-readable, top-level instruction describing what the merchant needs to provide. Returned only when the RFI has a top-level instruction."
               },
               "expiresAt": {
                 "type": "string",
-                "format": "date-time"
+                "format": "date-time",
+                "description": "Deadline for answering the RFI; the RFI is automatically marked EXPIRED once passed. ISO 8601 UTC format (ending with Z). Returned only when the RFI has a deadline."
               },
               "createdAt": {
                 "type": "string",
-                "format": "date-time"
+                "format": "date-time",
+                "description": "Time the RFI was created. ISO 8601 UTC format (ending with Z)."
               },
               "updatedAt": {
                 "type": "string",
-                "format": "date-time"
+                "format": "date-time",
+                "description": "Time the RFI was last updated. ISO 8601 UTC format (ending with Z)."
               }
             }
-          }
+          },
+          "description": "List of RFI summaries, ordered by creation time. Each summary omits the questions array; retrieve full question details with [Retrieve an RFI](https://docs.worldfirst.com/wfdocs/api-sdk/retrieve_an_rfi.md)."
         }
       },
       "required": [

@@ -1,43 +1,38 @@
-# Create a Global Account 接口接入指引
+# Create a Global Account integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-开通全球收款账户。支持指定银行地区和收款能力（币种 + 支付方式），账户开通后可用于本地清算和跨境汇款收款。
+## Overview
 
-## 官方文档
+Open a global account. Specify the bank region and receiving capabilities, including currency and payment method. The new account can receive funds through local clearing and cross-border transfers.
 
-- [create_a_global_account 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_global_account)
+## Official documentation
 
-## 请求地址
+- [create_a_global_account official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_global_account)
+
+## Endpoint
 
 `POST /api/open/v1/globalAccounts/create`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2024-01-01T12:08:56+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2024-01-01T12:08:56+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `requestId` | string | Yes | 幂等键，唯一请求标识。每次操作使用唯一值（如 UUID） |
-| `bankRegion` | string | Yes | 银行所在地区（ISO 3166），如 `US`、`GB`、`HK` |
-| `requiredFeatures` | array[RequiredFeature] | Yes | 申请的收款能力列表，每个元素指定一种币种 + 支付方式组合，最多 10 个 |
-| `nickName` | string | No | 用户自定义账户标签，不显示在银行对账单上。不提供时默认使用商户名称 |
+## Request parameters
 
 ### RequiredFeature Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `currency` | string | Yes | 货币代码（ISO-4217），如 `USD`、`EUR` |
-| `paymentType` | string | Yes | 支付方式：`LOCAL`（本地清算）或 `CROSS`（跨境汇款） |
+| `currency` | string | Yes | Currency code (ISO-4217), e.g. `USD`, `EUR` |
+| `paymentType` | string | Yes | Payment method: `LOCAL` (local liquidation) or `CROSS` (cross-border remittance) |
 
-### 请求示例
+### Request example
 
 ```json
 {
@@ -51,52 +46,35 @@
 }
 ```
 
-## 响应参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `id` | string | 账户唯一标识，用于后续查询、更新、关闭操作 |
-| `accountName` | string | 账户持有人合法名称（银行登记名称） |
-| `nickName` | string | 用户自定义账户标签 |
-| `accountType` | string | 账户类型，目前仅支持 `CHECKING` |
-| `status` | string | 账户状态：`PROCESSING`、`ACTIVE`、`FAILED`、`CLOSED` |
-| `failureReason` | string | 开户失败原因，`status` 为 `FAILED` 时返回 |
-| `accountNumber` | string | 银行账号（用于本地收款），`status` 为 `ACTIVE` 时返回 |
-| `iban` | string | 国际银行账号（IBAN），适用于支持 IBAN 的地区 |
-| `swiftCode` | string | SWIFT/BIC 代码（用于跨境汇款） |
-| `institution` | Institution | 银行机构信息 |
-| `requiredFeatures` | array[RequiredFeature] | 申请的收款能力（回显） |
-| `supportedFeatures` | array[SupportedFeature] | 已开通的收款能力，`status` 为 `ACTIVE` 时返回 |
-| `createdAt` | string | 账户创建时间（ISO 8601） |
+## Response parameters
 
 ### Institution Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `bankAddress` | string | 银行地址 |
-| `branchCode` | string | 支行代码 |
-| `bankName` | string | 银行名称 |
-| `bankRegion` | string | 银行所在地区（ISO 3166） |
+| `bankAddress` | string | Bank address |
+| `branchCode` | string | Branch code |
+| `bankName` | string | Bank name |
+| `bankRegion` | string | Region in which the bank is located (ISO 3166) |
 
 ### SupportedFeature Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `type` | string | 能力类型，如 `RECEIVING` |
-| `currency` | string | 货币代码 |
-| `paymentNetwork` | string | 支付网络，如 `ACH`、`SWIFT`、`SEPA` |
-| `routingCodes` | array[RoutingCode] | 路由码列表 |
-| `paymentType` | string | 支付方式：`LOCAL` 或 `CROSS` |
+| `type` | string | Capacity type, e.g. `RECEIVING` |
+| `currency` | string | Currency code |
+| `paymentNetwork` | string | Pay network, e.g. `ACH`, `SWIFT`, `SEPA` |
+| `routingCodes` | array[RoutingCode] | Route Code List |
+| `paymentType` | string | Payment method: `LOCAL` or `CROSS` |
 
 ### RoutingCode Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `type` | string | 路由码类型，如 `ACH`、`SWIFT`、`SORT_CODE` |
-| `value` | string | 路由码值 |
+| `type` | string | Route code type, e.g. `ACH`, `SWIFT`, `SORT_CODE` |
+| `value` | string | Route Code Value |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -143,20 +121,20 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 | 排查建议 |
+| resultCode | resultStatus | Description | Troubleshooting |
 |------------|--------------|------|----------|
-| `SUCCESS` | S | 成功 | — |
-| `INVALID_ARGUMENT` | F | 参数非法 | 检查 `bankRegion` 是否为 ISO 3166 格式，`requiredFeatures` 是否为空，`paymentType` 是否支持 |
-| `ACCOUNT_STATUS_INVALID` | F | 账户状态不支持此操作 | 仅 ACTIVE 或 PROCESSING 账户可修改 |
-| `REGION_NOT_SUPPORTED` | F | 地区不支持 | 检查 `bankRegion` 是否为支持的 ISO 3166 两位代码 |
-| `ACCOUNT_VERIFICATION_REQUIRED` | F | 需完成账户验证 | 先完成账户验证再开通全局账户 |
-| `REPEAT_REQUEST` | F | requestId 已被使用 | 每次请求使用唯一的 `requestId`（如 UUID） |
-| `PARAM_ILLEGAL` | F | 参数非法 | 检查 `bankRegion` 格式，`requiredFeatures` 至少一个元素 |
-| `ACCOUNT_AUTHORIZATION_REQUIRED` | F | 账户未授权 | 联系支持团队授予访问权限 |
-| `PERMISSION_DENIED` | F | 无权限 | 验证是否有执行此操作的权限 |
+| `SUCCESS` | S | Success | — |
+| `INVALID_ARGUMENT` | F | Invalid parameters | Check whether `bankRegion` is in ISO 3166 format, `requiredFeatures` is empty, `paymentType` is supported |
+| `ACCOUNT_STATUS_INVALID` | F | Account status not supported | Only ACTIVE or PROCESSING accounts may be modified |
+| `REGION_NOT_SUPPORTED` | F | Not supported | Check if `bankRegion` is supported ISO 3166 two codes |
+| `ACCOUNT_VERIFICATION_REQUIRED` | F | Account verification is required | Complete account validation before opening global accounts |
+| `REPEAT_REQUEST` | F | requestId Used | Use only `requestId` (e.g. UUID) for each request |
+| `PARAM_ILLEGAL` | F | Invalid parameters | Check `bankRegion` format, `requiredFeatures` at least one element |
+| `ACCOUNT_AUTHORIZATION_REQUIRED` | F | Account not authorized | Contact support team gives access |
+| `PERMISSION_DENIED` | F | No Permissions | Verify whether there is authority to execute this operation |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

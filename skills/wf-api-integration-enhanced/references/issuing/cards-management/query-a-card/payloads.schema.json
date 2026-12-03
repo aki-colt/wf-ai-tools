@@ -9,7 +9,8 @@
       "properties": {
         "id": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Unique card identifier. Max 64 characters."
         }
       },
       "required": [
@@ -20,11 +21,13 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "See [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result.md)."
         },
         "id": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Unique card identifier. Max 64 characters."
         },
         "status": {
           "type": "string",
@@ -34,67 +37,82 @@
             "FROZEN",
             "FAILED",
             "CANCELLED"
-          ]
+          ],
+          "description": "Current card status.\n\n-   `PENDING`: Card application submitted, awaiting review or production.\n-   `ACTIVE`: Card is activated and ready for transactions.\n-   `FROZEN`: Card is frozen; transactions are paused and can be resumed.\n-   `FAILED`: Card creation failed (terminal).\n-   `CANCELLED`: Card cancelled (terminal)."
         },
         "cardholderId": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Associated cardholder ID. Max 64 characters."
         },
         "mediaType": {
           "type": "string",
           "enum": [
             "VIRTUAL",
             "PHYSICAL"
-          ]
+          ],
+          "description": "Card media type.\n\n-   `VIRTUAL`: Virtual card.\n-   `PHYSICAL`: Physical card."
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Creation timestamp. ISO 8601 extended format."
         },
         "cardBrand": {
           "type": "string",
           "enum": [
             "VISA",
             "MASTERCARD"
-          ]
+          ],
+          "description": "Card network brand.\n\n-   `VISA`: Visa network.\n-   `MASTERCARD`: Mastercard network."
         },
         "budgetId": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Associated budget account ID. Max 64 characters."
         },
         "cardNumber": {
           "type": "string",
-          "maxLength": 19
+          "maxLength": 19,
+          "description": "Masked card number. Returned only when status is ACTIVE. Max 19 characters."
         },
         "expiryDate": {
-          "type": "string"
+          "type": "string",
+          "description": "Card expiry date. Returned only when status is ACTIVE. Format MM/YY."
         },
         "last4Digits": {
           "type": "string",
-          "maxLength": 4
+          "maxLength": 4,
+          "description": "Last 4 digits of the card number. Max 4 characters."
         },
         "cardNickName": {
           "type": "string",
-          "maxLength": 120
+          "maxLength": 120,
+          "description": "Merchant-defined friendly name. Max 120 characters."
         },
         "note": {
           "type": "string",
-          "maxLength": 512
+          "maxLength": 512,
+          "description": "Free-text note. Max 512 characters."
         },
         "purpose": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Card purpose description. Max 64 characters."
         },
         "email": {
           "type": "string",
-          "maxLength": 256
+          "maxLength": 256,
+          "description": "Email associated with the card. Max 256 characters."
         },
         "mobilePhone": {
           "type": "string",
-          "maxLength": 32
+          "maxLength": 32,
+          "description": "Mobile phone associated with the card. Max 32 characters."
         },
         "billingAddress": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Address",
+          "description": "Billing address. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
         },
         "transactionLimits": {
           "type": "array",
@@ -104,7 +122,8 @@
               "currency": {
                 "type": "string",
                 "pattern": "^[A-Z]{3}$",
-                "const": "USD"
+                "const": "USD",
+                "description": "Limit currency. 3-letter ISO 4217 code. Supported value: USD."
               },
               "limits": {
                 "type": "array",
@@ -112,61 +131,75 @@
                   "type": "object",
                   "properties": {
                     "interval": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Limit period. Supported values: PER_TRANSACTION, DAILY, MONTHLY, and ALL_TIME."
                     },
                     "rangeAmount": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Limit ceiling, in the smallest currency unit. Minimum 1."
                     },
                     "usedAmount": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Amount used in the current period."
                     },
                     "remainAmount": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Remaining available amount in the current period."
                     }
                   }
                 },
-                "maxItems": 4
+                "maxItems": 4,
+                "description": "Limit rules for this currency. Maximum 4 entries (one per interval)."
               }
             }
           },
-          "maxItems": 5
+          "maxItems": 5,
+          "description": "Transaction limit configuration, aggregated by currency. Maximum 5 entries. At creation, each limit only needs interval and rangeAmount."
         },
         "authorizationControl": {
           "type": "object",
           "properties": {
             "cardActiveAt": {
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "description": "Card activation time. Transactions before this time are declined. ISO 8601 format."
             },
             "cardCancelAt": {
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "description": "Card expiry time. Transactions after this time are declined. ISO 8601 format."
             },
             "allowedMerchantCategories": {
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "MCC allowlist. Only transactions within these 4-digit MCCs are permitted. Mutually exclusive with blockedMerchantCategories."
             },
             "blockedMerchantCategories": {
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "MCC blocklist. Transactions within these 4-digit MCCs are declined. Mutually exclusive with allowedMerchantCategories."
             },
             "allowedAuthTimes": {
-              "type": "integer"
+              "type": "integer",
+              "description": "Maximum number of authorizations allowed for the card. Minimum 1."
             },
             "allowedCurrencies": {
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "Allowed transaction currency allowlist. Each item is a 3-letter ISO 4217 code."
             }
-          }
+          },
+          "description": "Authorization control rules governing when and where the card can transact."
         },
         "metadata": {
-          "type": "object"
+          "type": "object",
+          "description": "Merchant-defined metadata. Up to 50 keys."
         }
       },
       "required": [

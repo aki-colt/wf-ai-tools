@@ -1,36 +1,36 @@
-# Query Available Settlement Quota 接口接入指引
+# Query Available Settlement Quota integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-查询指定币种和累积方式下的剩余 CNY 结算额度。响应按累积标识和币种拆分可用额度明细，帮助在发起付款前判断是否有足够的结算额度。
+## Overview
 
-## 官方文档
+Query the remaining CNY settlement quota for the specified currency and accumulation method. The response breaks down available amounts by accumulation identifier and currency. Use it to check whether there is sufficient quota before a payout.
 
-- [query_available_settlement_quota 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/query_available_settlement_quota)
+## Official documentation
 
-## 请求地址
+- [query_available_settlement_quota official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/query_available_settlement_quota)
+
+## Endpoint
 
 `POST /api/open/v1/tradeOrders/queryQuota`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2026-05-08T14:30:00+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2026-05-08T14:30:00+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `currency` | string | Yes | 查询币种，ISO 4217 三字母代码（如 `USD`、`EUR`） |
-| `quotaAccumulationId` | string | Yes | 与 quotaAccumulationMethod 配对的累积标识 |
-| `quotaAccumulationMethod` | string | Conditional | 额度累积方式（QuotaAccumulationMethod 枚举），传入 `USER_ID` 时可不传 |
-| `tradeCategory` | string | Conditional | 贸易类别过滤：`GOODS` 或 `SERVICE`，仅在查询受益人级别额度时必填 |
+| `currency` | string | Yes | Query currency, ISO 4217 letters code (e.g. `USD`, `EUR`) |
+| `tradeCategory` | string | Conditional | Category filter: `GOODS` or `SERVICE`, only when checking beneficiary level |
 
-### 请求示例
+### Request example
 
 ```json
 {
@@ -41,37 +41,31 @@
 }
 ```
 
-## 响应参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `availableQuotas` | array | 可用额度明细，按累积标识拆分，最多 100 条 |
-| `createdAt` | datetime | 额度快照时间戳（ISO 8601 扩展格式） |
+## Response parameters
 
 ### AvailableQuotaEntry Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `quotaAccumulationId` | string | 该额度条目的累积标识 |
-| `availableQuota` | Amount | 以请求币种汇总的总可用额度 |
-| `availableQuotaByCurrency` | array | 按币种拆分的可用额度明细 |
+| `quotaAccumulationId` | string | Cumulative identification of the line entry |
+| `availableQuota` | Amount | Total amount available in requested currency |
+| `availableQuotaByCurrency` | array | Breakdown of available amounts broken down by currency |
 
 ### QuotaByCurrency Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `value` | integer | 额度金额，最小货币单位（如 USD 的分） |
-| `currency` | string | 币种代码，ISO 4217 三字母代码 |
+| `value` | integer | Amount of amount, MINOR CURRENcy unit (if USD score) |
+| `currency` | string | Currency code, ISO 4217, 3-letter code |
 
 ### Amount Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `currency` | string | 币种代码（ISO-4217） |
-| `value` | integer | 金额值，最小货币单位（如 USD 100.00 → value = 10000） |
+| `currency` | string | Currency code (ISO-4217) |
+| `value` | integer | Amount value, MINOR CURRENcy unit (e.g. USD 100.00  value = 10000) |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -93,18 +87,18 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 |
+| resultCode | resultStatus | Description |
 |------------|--------------|------|
-| `SUCCESS` | S | 查询成功 |
-| `PARAM_ILLEGAL` | F | 参数非法（如 currency 格式错误、quotaAccumulationId 为空），不可重试 |
-| `ACCOUNT_NOT_EXIST` | F | 账户不存在，不可重试 |
-| `CONTRACT_CHECK_FAIL` | F | 合约校验失败，不可重试 |
-| `PROCESS_FAIL` | F | 业务处理失败，不可重试 |
-| `INVOKE_ICIF_FAIL` | F | 内部服务调用失败，可重试 |
-| `UNKNOWN_EXCEPTION` | U | 未知异常，可重试 |
+| `SUCCESS` | S | Query succeeded |
+| `PARAM_ILLEGAL` | F | Arguments are illegal (e.g. bug in curency format, quotaAccumulationId is empty), cannot be retryed |
+| `ACCOUNT_NOT_EXIST` | F | An account does not exist, cannot be retryed |
+| `CONTRACT_CHECK_FAIL` | F | Contract check failed, not retry |
+| `PROCESS_FAIL` | F | Business processing failed, cannot be retested |
+| `INVOKE_ICIF_FAIL` | F | Internal service call failed, retryable |
+| `UNKNOWN_EXCEPTION` | U | Unknown error, retry |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

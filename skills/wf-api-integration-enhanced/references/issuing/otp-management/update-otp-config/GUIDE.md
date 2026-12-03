@@ -1,34 +1,32 @@
-# Update OTP Config 接口接入指引
+# Update OTP Config integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-开启或关闭通过 API 接收账户下卡片的 3DS 一次性密码（OTP）通知。配置作用于**账户维度**，对账户下全部卡片生效。响应仅返回调用结果，**不回显配置值**，需再次调用 `query_otp_config` 确认生效配置。
+## Overview
 
-## 官方文档
+Enable or disable API delivery of 3DS one-time password (OTP) notifications. The setting applies to all cards under the **account**. The response returns only the result. Call `query_otp_config` to confirm the effective setting.
 
-- [update_otp_config 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/update_otp_config)
-- 枚举取值（`OtpApiNotifyPreference`）见本模块 [README](../README.md)
+## Official documentation
 
-## 请求地址
+- [update_otp_config official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/update_otp_config)
+- Embrace value (`OtpApiNotifyPreference`) see this module [README](../README.md)
+
+## Endpoint
 
 `POST /api/open/v1/issuing/cards/updateOtpConfig`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2026-08-08T08:00:00+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2026-08-08T08:00:00+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `otpApiNotifyPreference` | string | Yes | 是否通过 API 接收 3DS OTP 通知：`ON`（接收）、`OFF`（不接收）；其他取值返回 `PARAM_ILLEGAL` |
-
-### 请求示例
+### Request example
 
 ```json
 {
@@ -36,13 +34,9 @@
 }
 ```
 
-## 响应参数
+## Response parameters
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`）。`resultStatus=S` 即表示配置已更新 |
-
-### 响应示例
+### Response example
 
 ```json
 {
@@ -54,18 +48,18 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 | Troubleshooting |
+| resultCode | resultStatus | Description | Troubleshooting |
 |------------|--------------|------|-----------------|
-| `SUCCESS` | S | 配置更新成功 | 可调用 `query_otp_config` 确认生效值 |
-| `USER_NOT_EXIST` | F | 用户不存在 | 使用正确的用户信息重试 |
-| `CONTRACT_CHECK_FAIL` | F | 合约校验失败 | 联系万里汇支持确认合约状态后重试 |
-| `PARAM_ILLEGAL` | F | 参数非法 | 核对 `otpApiNotifyPreference` 是否为 `ON` / `OFF` |
-| `AUTHORIZATION_NOT_EXIST` | F | 授权关系不存在 | 确认 `account-id` / `access-token` 授权关系有效后重试 |
-| `PROCESS_FAIL` | F | 通用业务失败 | **不要重试**，联系万里汇支持 |
-| `UNKNOWN_EXCEPTION` | U | 未知异常 | 稍后重试；若问题持续联系万里汇支持 |
+| `SUCCESS` | S | Configuration update successful | Callable `query_otp_config` to confirm effective value |
+| `USER_NOT_EXIST` | F | User does not exist | Try again using the correct user information |
+| `CONTRACT_CHECK_FAIL` | F | Agreement validation failed | Contact WorldFirst to support contract confirmation status retry |
+| `PARAM_ILLEGAL` | F | Invalid parameters | Check whether `otpApiNotifyPreference` is `ON`/ `OFF` |
+| `AUTHORIZATION_NOT_EXIST` | F | Authorization does not exist | Confirm `account-id` / `access-token` valid post-testing of the delegation of authority |
+| `PROCESS_FAIL` | F | Generic business failure | **Don't try again.**, Contact WorldFirst support |
+| `UNKNOWN_EXCEPTION` | U | Unknown error | Try again later. If the problem continues to be connected WorldFirst supports |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

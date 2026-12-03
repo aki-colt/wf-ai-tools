@@ -1,124 +1,108 @@
-# notifyPayout 回调接入指引
+# notifyPayout webhook integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the notification payload (root) and acknowledgment (`#/$defs/response`).
 
-万里汇使用此接口向集成商通知转账的结果。
+## Overview
 
-集成商需要在调用 createPayout 接口时配置 `transferToDetail.transferNotifyUrl` 字段来设置接收通知的地址。
+WorldFirst uses this endpoint to notify the integrator of the transfer result.
 
-这是一个**入站回调**（WF → 集成商），与其他出站 API 不同，需要：
-1. 接收 WF 的 HTTP 请求并**验签**
-2. 处理业务逻辑
-3. 构建响应并**签名**后返回
+Set `transferToDetail.transferNotifyUrl` when calling `createPayout` to specify where WorldFirst sends notifications.
 
-在收到通知后，集成商需正确发送响应。若不向 WF 发送响应信息，WF 会重新发送最多 **7 次**请求通知。
+This is an **inbound webhook** from WorldFirst to the integrator. The integrator must follow these steps.
+1. Receive the WorldFirst HTTP request and **verify its signature**.
+2. Process the business event.
+3. Build and **sign** the response, then return it.
 
-## 官方文档
+Acknowledge each notification. If WorldFirst does not receive the acknowledgment, it resends the notification up to **seven times**.
 
-- [notifyPayout 官方文档](https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/notify_payout)
+## Official documentation
 
-## 入站请求（WF → 集成商）
+- [notifyPayout official documentation](https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/notify_payout)
 
-### 请求头
+## Inbound request (WF → integrator)
+
+### Request headers
 
 | Header | Description |
 |--------|-------------|
 | `Client-Id` | WF client identifier |
-| `Signature` | `algorithm=RSA256, keyVersion=2, signature=*****`，集成商需验签 |
+| `Signature` | `algorithm=RSA256, keyVersion=2, signature=*****`. The integrator must verify it. |
 | `Content-Type` | `application/json; charset=UTF-8` |
-| `Request-Time` | ISO 8601，如 `2019-04-04T12:08:56+08:00` |
-
-### 请求参数
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `transferResult` | Result | **Yes** | 交易请求结果 |
-| `transferRequestId` | String | **Yes** | 集成商定义的幂等请求 ID，最大 64 字符 |
-| `transferId` | String | **Yes** | 万里汇定义的交易唯一标识，最大 64 字符 |
-| `transferFinishTime` | String | **Yes** | 交易结束时间，ISO 8601 格式 |
-| `chargeMode` | String | No | 计收费模式：`INNER_DEDUCT`（内扣）/ `OUTER_DEDUCT`（外扣） |
-| `transferFromDetail` | TransferFromDetail | **Yes** | 支付方转账详情 |
-| `transferToDetail` | TransferToDetail | **Yes** | 收款方转账详情 |
+| `Request-Time` | ISO 8601, e.g. `2019-04-04T12:08:56+08:00` |
 
 ### TransferResult
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `resultStatus` | String | **Yes** | `S` — 成功；`F` — 失败 |
-| `resultCode` | String | **Yes** | 结果码，如 `SUCCESS`、`PROCESS_FAIL` 等 |
-| `resultMessage` | String | No | 结果描述 |
+| `resultStatus` | String | **Yes** | `S` – Success. `F` – Failed |
+| `resultCode` | String | **Yes** | Result code, e.g. `SUCCESS`, `PROCESS_FAIL` et al. |
+| `resultMessage` | String | No | Description of results |
 
-### transferResult.resultCode 取值
+### transferResult.resultCode Values
 
-| 结果码 | resultStatus | 说明 |
+| Outcome code | resultStatus | Description |
 |--------|-------------|------|
-| `SUCCESS` | S | 转账成功 |
-| `PROCESS_FAIL` | F | 业务失败，不可重试 |
-| `USER_ACCOUNT_ABNORMAL` | F | 用户账户状态异常 |
-| `AMOUNT_EXCEED_LIMIT` | F | 金额超限 |
-| `RISK_REJECT` | F | 风控拒绝 |
-| `ORDER_NOT_FOUND` | F | 订单未找到 |
-| `ORDER_IS_CLOSED` | F | 订单已关闭 |
-| `ORDER_IS_REVERSED` | F | 订单已冲正 |
-| `CARD_INFO_NOT_MATCH` | F | 卡信息不匹配 |
-| `BALANCE_NOT_ENOUGH` | F | 余额不足 |
+| `SUCCESS` | S | Transfer succeeded |
+| `PROCESS_FAIL` | F | Business failure. Do not retry. |
+| `USER_ACCOUNT_ABNORMAL` | F | User Account status anomaly |
+| `AMOUNT_EXCEED_LIMIT` | F | Amount exceeds the limit |
+| `RISK_REJECT` | F | Rejected by risk controls |
+| `ORDER_NOT_FOUND` | F | Order not found |
+| `ORDER_IS_CLOSED` | F | Order closed |
+| `ORDER_IS_REVERSED` | F | The order was reversed. |
+| `CARD_INFO_NOT_MATCH` | F | Card information does not match |
+| `BALANCE_NOT_ENOUGH` | F | Insufficient balance |
 
 ### TransferFromDetail
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `transferFromAmount` | Amount | **Yes** | 支付方金额 |
-| `transferFromMethod` | TransferFromMethod | No | 支付方转账方式 |
+| `transferFromAmount` | Amount | **Yes** | Amount paid to |
+| `transferFromMethod` | TransferFromMethod | No | Payment-party transfers |
 
 ### TransferToDetail
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `transferToAmount` | Amount | **Yes** | 收款方金额 |
-| `transferToMethod` | TransferToMethod | **Yes** | 收款方转账方式 |
-| `transferQuote` | TransferQuote | No | 汇率报价信息 |
-| `purposeCode` | String | No | 转账用途代码 |
-| `transferNotifyUrl` | String | No | 异步通知回调 URL |
-| `feeAmount` | Amount | No | 手续费金额 |
+| `transferToAmount` | Amount | **Yes** | amount |
+| `transferToMethod` | TransferToMethod | **Yes** | Beneficial Transfer Method |
+| `transferQuote` | TransferQuote | No | Information for FX quite |
+| `purposeCode` | String | No | Transfer User Code |
+| `transferNotifyUrl` | String | No | Asynchronous notification callback URL |
+| `feeAmount` | Amount | No | Fee Amount |
 
-## 出站响应（集成商 → WF）
+## Outbound response (integrator → WF)
 
-返回前**必须签名**。
+Sign the response before returning it.
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `result.resultCode` | String | **Yes** | `SUCCESS` / `UNKNOWN_EXCEPTION` / `PROCESS_FAIL` |
-| `result.resultStatus` | String | **Yes** | `S` / `F` / `U` |
-| `result.resultMessage` | String | No | 结果描述 |
+## Processing workflow
 
-## 处理流程
+1. Extract `Signature` and verify the original callback bytes with the WorldFirst public key.
+2. If verification fails, return HTTP 400 without a SUCCESS acknowledgment.
+3. Parse NotifyPayoutRequest.
+4. Deduplicate by transferRequestId. Acknowledge notifications that were already processed.
+5. Process the transfer result asynchronously.
+6. Build NotifyPayoutResponse with resultCode set to SUCCESS.
+7. Sign the original acknowledgment bytes with the merchant private key. Set the `Response-Time` and `Signature` response headers.
+8. Return the response.
 
-1. 提取 `Signature`，用 WorldFirst 公钥验证原始回调请求
-2. 验签失败 → 返回 HTTP 400，不返回 SUCCESS
-3. 解析 NotifyPayoutRequest
-4. 以 transferRequestId 做**幂等判断**，已处理则直接返回 SUCCESS
-5. **异步处理**转账结果业务逻辑
-6. 构建 NotifyPayoutResponse（resultCode=SUCCESS）
-7. 用商户私钥对原始应答字节签名，写入 `Response-Time` 和 `Signature` 响应头
-8. 返回响应
+> After verifying the signature, return SUCCESS promptly and process business logic asynchronously to avoid timeouts and retries.
 
-> 签名验证完成后立即返回 SUCCESS，业务逻辑异步处理，避免超时触发重试。
+## WorldFirst retry policy
 
-## WF 重试策略
+If WorldFirst receives no valid response, it retries seven times at intervals of 2 minutes, 10 minutes, 10 minutes, 1 hour, 2 hours, 6 hours, and 15 hours.
 
-未收到有效响应时，WF 重试 7 次，间隔：2 min → 10 min → 10 min → 1h → 2h → 6h → 15h。
-
-## 错误码
+## Error codes
 
 | Code | resultStatus | Description |
 |------|-------------|-------------|
-| `SUCCESS` | S | 处理成功 |
-| `PROCESS_FAIL` | F | 业务失败，WF 不再重试 |
-| `UNKNOWN_EXCEPTION` | U | 未知异常，WF 将重试 |
+| `SUCCESS` | S | Processed successfully |
+| `PROCESS_FAIL` | F | Business failed, WF not retrying |
+| `UNKNOWN_EXCEPTION` | U | Unknown error, WF will retry |
 
-## 示例
+## Examples
 
-### 请求体示例（WF → 集成商）
+### Request body example (WF → integrator)
 
 ```json
 {
@@ -153,7 +137,7 @@
 }
 ```
 
-### 响应体示例（集成商 → WF）
+### Response body example (integrator → WF)
 
 ```json
 {
@@ -165,6 +149,6 @@
 }
 ```
 
-## 接入方式
+## Integration
 
-用目标语言的 HTTP 服务接收已注册回调路径。按[通用接入指南](../../common/README.md)验证原始请求并签署应答，按本页要求实现幂等。载荷见同目录的 [JSON Schema](payloads.schema.json)。
+Receive webhook requests at the registered callback path with the target language's HTTP server. Follow [common integration guide](../../common/README.md) to verify the raw request and sign the acknowledgment. Apply this guide's idempotency rule and use the adjacent [JSON Schema](payloads.schema.json) for payloads.

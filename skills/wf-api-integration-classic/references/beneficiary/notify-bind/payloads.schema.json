@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "notifyBindBeneficiary 回调接入指引",
+  "title": "notifyBindBeneficiary webhook integration guide",
   "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/notify_bind_beneficiary and the versioned Classic endpoint guide.",
   "$ref": "#/$defs/request",
   "$defs": {
@@ -9,10 +9,12 @@
       "properties": {
         "bindBeneficiaryRequestId": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Integrator-defined idempotent request ID, up to 64 characters."
         },
         "result": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../common/payloads.schema.json#/$defs/Result",
+          "description": "Binding result"
         },
         "beneficiary": {
           "type": "object",
@@ -50,7 +52,8 @@
             "beneficiaryToken",
             "bindBeneficiaryRequestId",
             "status"
-          ]
+          ],
+          "description": "beneficial information (valued at result.resultStatus = S only)"
         }
       },
       "required": [
@@ -66,13 +69,16 @@
           "type": "object",
           "properties": {
             "resultCode": {
-              "type": "string"
+              "type": "string",
+              "description": "`SUCCESS` / `UNKNOWN_EXCEPTION` / `PROCESS_FAIL`"
             },
             "resultStatus": {
-              "type": "string"
+              "type": "string",
+              "description": "`S` / `F` / `U`"
             },
             "resultMessage": {
-              "type": "string"
+              "type": "string",
+              "description": "Description of results"
             }
           },
           "required": [

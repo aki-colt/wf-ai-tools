@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "inquiryBalance 接口接入指引",
+  "title": "inquiryBalance integration guide",
   "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/inquiry_balance and the versioned Classic endpoint guide.",
   "$ref": "#/$defs/request",
   "$defs": {
@@ -11,16 +11,19 @@
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "ISO-4217 Currency code, returns all currencies empty"
         },
         "balanceTypes": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "`NORMAL_BALANCE` (default), `SAME_NAME_TOP_UP_BALANCE`, `BUDGET_BALANCE`"
         },
         "budgetAccountId": {
-          "type": "string"
+          "type": "string",
+          "description": "When `balanceTypes` contains `BUDGET_BALANCE` **Required**"
         }
       },
       "allOf": [
@@ -49,10 +52,12 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../common/payloads.schema.json#/$defs/Result",
+          "description": "`resultStatus` (S/F/U)"
         },
         "responseId": {
-          "type": "string"
+          "type": "string",
+          "description": "Unique response ID"
         },
         "accountBalances": {
           "type": "array",
@@ -78,7 +83,8 @@
                 "type": "object"
               }
             }
-          }
+          },
+          "description": "List of account balances"
         }
       },
       "required": [

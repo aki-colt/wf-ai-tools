@@ -8,11 +8,13 @@
       "type": "object",
       "properties": {
         "requestId": {
-          "type": "string"
+          "type": "string",
+          "description": "Idempotency key for this card-creation request."
         },
         "id": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Unique card identifier. Max 64 characters."
         },
         "status": {
           "type": "string",
@@ -20,30 +22,37 @@
             "FROZEN",
             "CANCELLED",
             "ACTIVE"
-          ]
+          ],
+          "description": "Target card status. Pass only to change the card state.\n\n-   `FROZEN`: Freeze the card for risk or security reasons.\n-   `CANCELLED`: Cancel the card. This is terminal and cannot be undone.\n-   `ACTIVE`: Unfreeze the card and resume transactions."
         },
         "cardNickName": {
           "type": "string",
-          "maxLength": 120
+          "maxLength": 120,
+          "description": "Card nickname. Max 120 characters."
         },
         "note": {
           "type": "string",
-          "maxLength": 512
+          "maxLength": 512,
+          "description": "Free-text note. Max 512 characters."
         },
         "purpose": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Card purpose description. Max 64 characters."
         },
         "email": {
           "type": "string",
-          "maxLength": 256
+          "maxLength": 256,
+          "description": "Email associated with the card. Max 256 characters."
         },
         "mobilePhone": {
           "type": "string",
-          "maxLength": 32
+          "maxLength": 32,
+          "description": "Mobile phone associated with the card, including the international dialing code. Max 32 characters."
         },
         "billingAddress": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Address"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Address",
+          "description": "Billing address. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
         },
         "transactionLimits": {
           "type": "array",
@@ -53,7 +62,8 @@
               "currency": {
                 "type": "string",
                 "pattern": "^[A-Z]{3}$",
-                "const": "USD"
+                "const": "USD",
+                "description": "Limit currency. 3-letter ISO 4217 code. Supported value: USD."
               },
               "limits": {
                 "type": "array",
@@ -61,55 +71,67 @@
                   "type": "object",
                   "properties": {
                     "interval": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Limit period. Supported values: PER_TRANSACTION, DAILY, MONTHLY, and ALL_TIME."
                     },
                     "rangeAmount": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Limit ceiling, in the smallest currency unit. Minimum 1."
                     }
                   }
                 },
-                "maxItems": 4
+                "maxItems": 4,
+                "description": "Limit rules for this currency. Maximum 4 entries (one per interval)."
               }
             }
           },
-          "maxItems": 5
+          "maxItems": 5,
+          "description": "Transaction limit configuration, aggregated by currency. Maximum 5 entries. Replaced as a whole — pass the complete configuration. On update, each limit only needs interval and rangeAmount."
         },
         "authorizationControl": {
           "type": "object",
           "properties": {
             "cardActiveAt": {
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "description": "Card activation time. Transactions before this time are declined. ISO 8601 format."
             },
             "cardCancelAt": {
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "description": "Card expiry time. Transactions after this time are declined. ISO 8601 format; must be later than cardActiveAt."
             },
             "allowedMerchantCategories": {
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "MCC allowlist. Only transactions within these 4-digit MCCs are permitted. Mutually exclusive with blockedMerchantCategories."
             },
             "blockedMerchantCategories": {
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "MCC blocklist. Transactions within these 4-digit MCCs are declined. Mutually exclusive with allowedMerchantCategories."
             },
             "allowedAuthTimes": {
-              "type": "integer"
+              "type": "integer",
+              "description": "Maximum number of authorizations allowed for the card. Minimum 1."
             },
             "allowedCurrencies": {
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "Allowed transaction currency allowlist. Each item is a 3-letter ISO 4217 code."
             }
-          }
+          },
+          "description": "Authorization control rules. Replaced as a whole — pass the complete configuration."
         },
         "metadata": {
-          "type": "object"
+          "type": "object",
+          "description": "Merchant-defined metadata. Up to 50 keys."
         }
       },
       "required": [
@@ -121,14 +143,17 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "See [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result.md)."
         },
         "id": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Unique card identifier. Max 64 characters."
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Current card status after the update (PENDING, ACTIVE, FROZEN, FAILED, or CANCELLED)."
         }
       },
       "required": [

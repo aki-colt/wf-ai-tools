@@ -129,13 +129,13 @@ At least one of `referenceBuyerId`, `buyerName`, `buyerEmail` must be provided.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| referenceOrderNo | String | YES | 交易订单编号, max 64 chars |
-| orderStatus | String | YES | 交易订单状态: `REJECT`/`AVAILABLE`/`ACCEPT`/`PARTIAL_DECLARED` |
-| orderType | String | CONDITIONAL | 订单类型: `LOAN`/`REFUND`, PAY_INTO_CHINA 时必填 |
-| statusMessage | String | YES | 交易订单状态详情 |
-| transAmount | Amount | NO | 交易金额 |
-| tradeAmount | Amount | NO | 贸易金额 |
-| remainAmount | Amount | NO | 通过上传本笔交易单积累的可用结汇额度 |
+| referenceOrderNo | String | YES | Transaction order number, max 64 chars |
+| orderStatus | String | YES | Transactions order status: `REJECT` / `AVAILABLE` / `ACCEPT` / `PARTIAL_DECLARED` |
+| orderType | String | CONDITIONAL | Order type: `LOAN` / `REFUND`, must be filled in PAY_INTO_CHINA |
+| statusMessage | String | YES | Details of the transaction order status |
+| transAmount | Amount | NO | Transaction amount |
+| tradeAmount | Amount | NO | Amount of trade |
+| remainAmount | Amount | NO | Available amount of FX transaction accumulated by uploading this transaction sheet |
 
 ## Unsupported Countries
 

@@ -1,63 +1,57 @@
-# Create a Quote 接口接入指引
+# Create a Quote integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-生成具有约束力的 FX 报价，锁定汇率用于后续交易创建。返回的报价包含报价 ID、汇率和过期时间。支持即期（SPOT）、无资金即期（UNFUNDED_SPOT）和远期（FORWARD）三种交易类型。
+## Overview
 
-## 官方文档
+Create a binding FX quote to lock a rate for a later deal. The response includes the quote ID, rate, and expiration time. Supports `SPOT`, `UNFUNDED_SPOT`, and `FORWARD`.
 
-- [create_a_quote 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_quote)
+## Official documentation
 
-## 请求地址
+- [create_a_quote official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_quote)
+
+## Endpoint
 
 `POST /api/open/v1/fx/quotes/create`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2026-04-02T04:08:56+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2026-04-02T04:08:56+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
-
-| Field | Type | Required | Description |
-|-------|------|--------|-------------|
-| `sellAmount` | Amount | Yes | 卖出金额，与 buyAmount 至少提供一个，且只能有一侧包含 value |
-| `buyAmount` | Amount | Yes | 买入金额，与 sellAmount 至少提供一个，且只能有一侧包含 value |
-| `dealType` | string | Yes | 交易类型：SPOT、UNFUNDED_SPOT、FORWARD |
-| `creditSupport` | CreditSupport | No | 信用支持信息，当 dealType 为 FORWARD 时必填 |
-| `settlementPeriod` | SettlementPeriod | No | 结算周期，SPOT 禁止使用；UNFUNDED_SPOT 和 FORWARD 必填 |
+## Request parameters
 
 ### Amount Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `currency` | string | 币种代码（ISO-4217 三字母代码） |
-| `value` | integer | 金额值，最小货币单位（如 USD 100.00 → value = 10000） |
+| `currency` | string | Currency code (three letters code ISO-4217) |
+| `value` | integer | Amount value, MINOR CURRENcy unit (e.g. USD 100.00  value = 10000) |
 
 ### CreditSupport Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `marginCurrency` | string | Yes | 保证金币种（ISO 4217 标准，固定 3 字符） |
-| `marginAmount` | Amount | Yes | 保证金金额 |
-| `creditLineAmount` | Amount | Yes | 信用额度 |
-| `creditLineBaseAmount` | Amount | Yes | 信用额度基准金额 |
+| `marginCurrency` | string | Yes | Guarantee gold currency (ISO 4217 standard, fixed 3 characters) |
+| `marginAmount` | Amount | Yes | Amount of guarantee |
+| `creditLineAmount` | Amount | Yes | Credit Line |
+| `creditLineBaseAmount` | Amount | Yes | Baseline amount of credit line |
 
 ### SettlementPeriod Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `startDate` | string | No | 结算开始日期（YYYY-MM-DD 格式，UTC），UNFUNDED_SPOT 禁止使用；FORWARD 且 mode 为 WINDOWED 时必填 |
-| `endDate` | string | Yes | 结算结束日期（YYYY-MM-DD 格式，UTC），UNFUNDED_SPOT 和 FORWARD 必填 |
-| `mode` | string | No | 结算日期类型：FIXED（固定）、FLEXIBLE（灵活）、WINDOWED（窗口） |
+| `startDate` | string | No | Settlement start date (YYYY-MM-DD format, UTC), UNFUNDED_SPOT prohibits the use of ... FORWARD and required when the mode is WINDOWED |
+| `endDate` | string | Yes | Settlement end date (YYYY-MM-DD format, UTC), UNFUNDED_SPOT and FORWARD required |
+| `mode` | string | No | Settlement date type: FIXED (fixed), FLEXIBLE (flexible), WINDOWED (windows) |
 
-### 请求示例
+### Request example
 
-#### SPOT 交易
+#### SPOT Transactions
 
 ```json
 {
@@ -67,7 +61,7 @@
 }
 ```
 
-#### UNFUNDED_SPOT 交易
+#### UNFUNDED_SPOT Transactions
 
 ```json
 {
@@ -81,7 +75,7 @@
 }
 ```
 
-#### FORWARD 交易
+#### FORWARD Transactions
 
 ```json
 {
@@ -102,29 +96,19 @@
 }
 ```
 
-## 响应参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `quote` | QuoteDetail | 报价详情 |
-| `sellAmount` | Amount | 卖出金额 |
-| `buyAmount` | Amount | 买入金额 |
-| `dealType` | string | 交易类型 |
-| `creditSupport` | CreditSupport | 信用支持信息，当 dealType 为 FORWARD 时返回 |
-| `settlementPeriod` | SettlementPeriod | 结算周期信息 |
+## Response parameters
 
 ### QuoteDetail Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `quoteId` | string | 报价唯一标识符，使用此 ID 进行后续交易创建 |
-| `currencyPair` | string | 货币对，格式为 BASE/QUOTE（如 USD/HKD），固定 7 字符 |
-| `clientRate` | decimal | 报价汇率，8 位小数 |
-| `effectiveAt` | datetime | 报价生效时间（ISO 8601 格式） |
-| `expiresAt` | datetime | 报价过期时间（ISO 8601 格式），必须在此时间前接受报价 |
+| `quoteId` | string | Quote unique identifier, use this ID for subsequent transaction creation |
+| `currencyPair` | string | Currency pair, formatted as BASE/QUOTE (e.g. USD/HKD), fixed 7 characters |
+| `clientRate` | decimal | Quoted exchange rate with 8 decimal places |
+| `effectiveAt` | datetime | Quote Entry into Force Time (in ISO 8601 format) |
+| `expiresAt` | datetime | Quote interpretation time (in ISO 8601 format) must be accepted before this time |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -146,20 +130,20 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 |
+| resultCode | resultStatus | Description |
 |------------|--------------|------|
-| `SUCCESS` | S | 创建成功 |
-| `UNKNOWN_EXCEPTION` | U | 未知异常，联系技术支持 |
-| `PARAM_ILLEGAL` | F | 参数非法，检查必填字段和交易类型约束 |
-| `USER_NOT_EXIST` | F | 用户不存在或未完成 KYC 验证 |
-| `AUTHORIZATION_NOT_EXIST` | F | 授权关系不存在 |
-| `CURRENCY_NOT_SUPPORTED` | F | 指定的币种不支持 |
-| `FX_FORWARD_LEI_CHECK_FAILED` | F | 远期交易的 LEI 检查失败 |
-| `FX_DEAL_QUOTA_NOT_ENOUGH` | F | 交易额度不足 |
-| `FX_CURRENCY_PAIR_RISK_BREAK` | F | 货币对触发风控 |
+| `SUCCESS` | S | Create successful |
+| `UNKNOWN_EXCEPTION` | U | Unknown error, contact technical support |
+| `PARAM_ILLEGAL` | F | Parameter is illegal, check required field and type of transaction |
+| `USER_NOT_EXIST` | F | The user does not exist or has not completed KYC verification. |
+| `AUTHORIZATION_NOT_EXIST` | F | Authorization does not exist |
+| `CURRENCY_NOT_SUPPORTED` | F | Not specified |
+| `FX_FORWARD_LEI_CHECK_FAILED` | F | Failed to check forward transaction LEI |
+| `FX_DEAL_QUOTA_NOT_ENOUGH` | F | Insufficient amount of transactions |
+| `FX_CURRENCY_PAIR_RISK_BREAK` | F | Currency vs. trigger wind control |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

@@ -1,33 +1,31 @@
-# Delete a Cardholder 接口接入指引
+# Delete a Cardholder integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-永久删除持卡人，仅在名下已无任何关联卡片时可执行。删除不可恢复；响应仅返回调用结果，`resultStatus=S` 即表示删除成功。
+## Overview
 
-## 官方文档
+Permanently delete a cardholder who has no linked cards. The deletion is irreversible. The response contains only the result, and `resultStatus=S` confirms success.
 
-- [delete_a_cardholder 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/delete_a_cardholder)
+## Official documentation
 
-## 请求地址
+- [delete_a_cardholder official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/delete_a_cardholder)
+
+## Endpoint
 
 `POST /api/open/v1/issuing/cardholders/delete`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2024-01-15T08:00:00+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2024-01-15T08:00:00+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | string | Yes | 待删除的持卡人唯一标识，最大 64 字符 |
-
-### 请求示例
+### Request example
 
 ```json
 {
@@ -35,13 +33,9 @@
 }
 ```
 
-## 响应参数
+## Response parameters
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | 删除结果；`resultStatus=S` 确认持卡人已删除 |
-
-### 响应示例
+### Response example
 
 ```json
 {
@@ -53,18 +47,18 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 | Troubleshooting |
+| resultCode | resultStatus | Description | Troubleshooting |
 |------------|--------------|------|-----------------|
-| `SUCCESS` | S | 删除成功 | 持卡人已删除 |
-| `PARAM_ILLEGAL` | F | 参数非法 | 确认 `id` 已传入且格式正确 |
-| `CARDHOLDER_NOT_EXIST` | F | 持卡人不存在 | ID 有误或已被删除，可通过 List Cardholders 确认 |
-| `CARDHOLDER_HAS_ASSOCIATED_CARD` | F | 持卡人仍有卡片关联，无法删除 | 先取消或解绑该持卡人名下所有卡片，再重试删除 |
-| `AUTHORIZATION_NOT_EXIST` | F | 授权关系不存在 | 重试前确认 `account-id` / `access-token` 授权关系有效 |
-| `USER_NOT_EXIST` | F | 用户不存在 | 使用正确的用户信息重试 |
-| `UNKNOWN_EXCEPTION` | F | 未知异常 | **先用 Query a Cardholder 确认删除是否已生效再决定是否重试**；若问题持续联系万里汇支持 |
+| `SUCCESS` | S | Delete Success | Caldholdr deleted |
+| `PARAM_ILLEGAL` | F | Invalid parameters | Confirmed `id` already loaded and formatted correctly |
+| `CARDHOLDER_NOT_EXIST` | F | Caldholdr does not exist | ID Error or deleted, can be confirmed by List Cardholds |
+| `CARDHOLDER_HAS_ASSOCIATED_CARD` | F | Cardholdr still has a card connection, cannot be deleted | Cancel or untie all the card in the name of the cardholdr, and try to delete it again. |
+| `AUTHORIZATION_NOT_EXIST` | F | Authorization does not exist | Confirm `account-id` / `access-token` validity of authorization relationship before retry |
+| `USER_NOT_EXIST` | F | User does not exist | Try again using the correct user information |
+| `UNKNOWN_EXCEPTION` | F | Unknown error | **Query a Cardholdr to confirm whether deletion is effective or not before deciding whether to try again**. If the problem continues to be connected WorldFirst supports |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

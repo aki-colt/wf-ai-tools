@@ -8,10 +8,12 @@
       "type": "object",
       "properties": {
         "businessSceneCode": {
-          "type": "string"
+          "type": "string",
+          "description": "Identification of the type Payout business scene code. See [BusinessSceneCode](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview)"
         },
         "purposeCode": {
-          "type": "string"
+          "type": "string",
+          "description": "Payment surpose code. See [PurposeCode](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview)"
         },
         "sourceAmount": {
           "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
@@ -152,7 +154,8 @@
               "type": "string",
               "maxLength": 64
             }
-          }
+          },
+          "description": "Information about beneficiary (beneficiary)"
         },
         "payer": {
           "type": "object",
@@ -182,36 +185,43 @@
             "address": {
               "$ref": "../../../common/payloads.schema.json#/$defs/Address"
             }
-          }
+          },
+          "description": "Payer (remiter). Default use of resident account information. Required when specifying On-Behalf-Of payout preferences"
         },
         "fvtPreference": {
           "type": "string",
           "enum": [
             "NEED_FVT"
-          ]
+          ],
+          "description": "Full to account preference. Requesting assurance after designation that received full (intermediate line feed by payer). Optional value: `NEED_FVT` (requested full to account)"
         },
         "oboPreference": {
           "type": "string",
           "enum": [
             "NEED_OBO",
             "NO_OBO"
-          ]
+          ],
+          "description": "On-Behalf-Of payout routing preference. When set to `NEED_OBO`, WorldFirst forwards the specified payer information to the receiving bank. WorldFirst cannot control how the payer information appears on the bank statement and is not responsible for any differences. Use `NEED_OBO` to pay on behalf of the specified payer on channels that support OBO, or `NO_OBO` for no On-Behalf-Of routing preference."
         },
         "paymentType": {
           "type": "string",
           "enum": [
             "LOCAL",
             "CROSS"
-          ]
+          ],
+          "description": "Type of payment channel to be used with `paymentNetwork`. Optional value: `LOCAL` (local liquidation, e.g. ACH, SEPA, Faster Payments), `CROSS` (cross-border SWIFT wire transfer)"
         },
         "paymentNetwork": {
-          "type": "string"
+          "type": "string",
+          "description": "Specific Clearing Network, to be used in conjunction with `paymentType`. See [PaymentNetwork](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview)"
         },
         "reference": {
-          "type": "string"
+          "type": "string",
+          "description": "Bank transfer attachments. May appear on bank status, depending on the local clearing system and the receiving bank."
         },
         "transferMemo": {
-          "type": "string"
+          "type": "string",
+          "description": "Internal transfer notes, used only by the merchants themselves, are invisible"
         }
       },
       "required": [
@@ -272,19 +282,24 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API Call results, see [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result)"
         },
         "businessSceneCode": {
-          "type": "string"
+          "type": "string",
+          "description": "Business scene code applied to this payout. See [BusinessSceneCode](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview)"
         },
         "purposeCode": {
-          "type": "string"
+          "type": "string",
+          "description": "Applyed Payment surpose code. See [PurposeCode](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview)"
         },
         "sourceAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Amount in the currency of the source of the deduction from the payer account. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types)"
         },
         "payoutAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Beneficiary received in the target currency. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types)"
         },
         "transferQuote": {
           "type": "object",
@@ -307,7 +322,8 @@
               "type": "string",
               "format": "date-time"
             }
-          }
+          },
+          "description": "Cross-Current Payout's FX quite. Return when currency exchange is required. Enter `quoteId` into new_a_payout to lock this exchange rate"
         },
         "payer": {
           "type": "object",
@@ -333,7 +349,8 @@
             "address": {
               "$ref": "../../../common/payloads.schema.json#/$defs/Address"
             }
-          }
+          },
+          "description": "Payer information"
         },
         "beneficiary": {
           "type": "object",
@@ -435,10 +452,12 @@
                 }
               }
             }
-          }
+          },
+          "description": "Beneficiary information"
         },
         "feeAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "This payout total feed. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types)"
         },
         "feeItemList": {
           "type": "array",
@@ -452,22 +471,28 @@
                 "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
               }
             }
-          }
+          },
+          "description": "Fee Details. Returns when multiple cost components exist"
         },
         "originalFeeRate": {
-          "type": "string"
+          "type": "string",
+          "description": "Original rate before promotion discount"
         },
         "feeRate": {
-          "type": "string"
+          "type": "string",
+          "description": "Actual rates after application of promotion discounts"
         },
         "originalFeeAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Original feed before promotion discount. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types)"
         },
         "discountFeeAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Promotional relief. Return when applying promotion. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types)"
         },
         "availableQuota": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Remaining FX level. Payout returns when it involves FX conversion. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types)"
         },
         "promotionList": {
           "type": "array",
@@ -492,29 +517,36 @@
                 "format": "date-time"
               }
             }
-          }
+          },
+          "description": "A valid promotional list for this payout"
         },
         "fvtPreference": {
-          "type": "string"
+          "type": "string",
+          "description": "Full application to account preference"
         },
         "oboPreference": {
-          "type": "string"
+          "type": "string",
+          "description": "Applyed On-Behalf-Of Route Preferences"
         },
         "paymentType": {
           "type": "string",
           "enum": [
             "LOCAL",
             "CROSS"
-          ]
+          ],
+          "description": "Type of payment channel this payout parsed. Optional value: `LOCAL` (local liquidation), `CROSS` (cross-border SWIFT wire transfer)"
         },
         "paymentNetwork": {
-          "type": "string"
+          "type": "string",
+          "description": "This session parout parsing specific cleaning network. See [PaymentNetwork](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview)"
         },
         "reference": {
-          "type": "string"
+          "type": "string",
+          "description": "Bank transfer reference"
         },
         "transferMemo": {
-          "type": "string"
+          "type": "string",
+          "description": "Internal transfer note"
         }
       },
       "required": [

@@ -8,7 +8,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Unique identifier of the RFI to retrieve. This is the only accepted field in the request body."
         }
       },
       "required": [
@@ -19,26 +20,33 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "See [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result.md)."
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Unique identifier of the RFI."
         },
         "accountId": {
-          "type": "string"
+          "type": "string",
+          "description": "ID of the account the RFI belongs to."
         },
         "rfiType": {
-          "type": "string"
+          "type": "string",
+          "description": "Type of the RFI, indicating the business scenario it originates from. See [RfiType](https://docs.worldfirst.com/wfdocs/api-sdk/request_for_information_overview.md#i0VUp)."
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Current status of the RFI. See [RfiStatus](https://docs.worldfirst.com/wfdocs/api-sdk/request_for_information_overview.md#MZfNh)."
         },
         "instruction": {
-          "type": "string"
+          "type": "string",
+          "description": "Human-readable, top-level instruction describing what the merchant needs to provide. Returned only when the RFI has a top-level instruction."
         },
         "expiresAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Deadline for answering the RFI; the RFI is automatically marked EXPIRED once passed. ISO 8601 UTC format (ending with Z). Returned only when the RFI has a deadline."
         },
         "questions": {
           "type": "array",
@@ -46,13 +54,16 @@
             "type": "object",
             "properties": {
               "id": {
-                "type": "string"
+                "type": "string",
+                "description": "Unique identifier of the question. Echo it back in answers\\[\\].questionId when responding."
               },
               "auditKey": {
-                "type": "string"
+                "type": "string",
+                "description": "Machine anchor that locates the corresponding required form field (for example, basicInformation.companyName.value). A free-form string, not an enum; its value varies by business scenario."
               },
               "description": {
-                "type": "string"
+                "type": "string",
+                "description": "Returned only when the review provides a specific description."
               },
               "answerType": {
                 "type": "string",
@@ -60,21 +71,26 @@
                   "ATTACHMENT",
                   "TEXT",
                   "TEXTLIST"
-                ]
+                ],
+                "description": "Type of answer expected, which determines whether to provide files, text, or textList when responding.\n\n-   `ATTACHMENT`: File-upload question; provide files.\n-   `TEXT`: Free-text question; provide text.\n-   `TEXTLIST`: Text-list question; provide textList."
               },
               "required": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether an answer to this question is mandatory."
               }
             }
-          }
+          },
+          "description": "List of questions (the requested information) the merchant must answer. Returned only when the RFI has question details."
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Time the RFI was created. ISO 8601 UTC format (ending with Z)."
         },
         "updatedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Time the RFI was last updated. ISO 8601 UTC format (ending with Z)."
         }
       },
       "required": [

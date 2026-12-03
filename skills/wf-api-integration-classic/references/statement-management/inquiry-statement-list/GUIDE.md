@@ -1,18 +1,20 @@
-# inquiryStatementList 接口接入指引
+# inquiryStatementList integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-分页查询 WF 账户交易流水。
+## Overview
 
-## 官方文档
+List WorldFirst account transactions with pagination.
 
-- [inquiryStatementList 官方文档](https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/inquiry_statement_list)
+## Official documentation
 
-## 请求地址
+- [inquiryStatementList official documentation](https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/inquiry_statement_list)
+
+## Endpoint
 
 `POST /amsin/api/v1/business/account/inquiryStatementList`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
@@ -21,66 +23,57 @@
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Request-Time` | Yes | ISO 8601 |
 
-## 请求参数
+## Request parameters
 
-### 必填字段
+### Required fields
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `startTime` | DateTime | ISO 8601。fuzzyName 为空时，时间跨度 ≤ 100 天 |
+| `startTime` | DateTime | ISO 8601. fuzzyName is empty, time span ~ 100 days |
 | `endTime` | DateTime | ISO 8601 |
-| `pageSize` | Integer | **固定值 10** |
+| `pageSize` | Integer | **Fixed value 10** |
 | `pageNumber` | Integer | 1-50 |
 
-### 可选字段
+### Organisation field
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `transactionTypeList` | List\<String\> | `TRANSFER`, `COLLECTION` 等 |
+| `transactionTypeList` | List\<String\> | `TRANSFER`, `COLLECTION` et al. |
 | `currencyList` | List\<String\> | ISO-4217 |
-| `balanceTypes` | List\<String\> | `NORMAL_BALANCE` 等 |
-| `fuzzyName` | String | 模糊关键字，设置后 100 天限制取消 |
+| `balanceTypes` | List\<String\> | `NORMAL_BALANCE` Wait. |
+| `fuzzyName` | String | Fuzzy keywords, 100 days after setting |
 
-## 响应参数
+## Response parameters
 
-| Field | Type | Condition | Description |
-|-------|------|-----------|-------------|
-| `result` | Object | Always | `resultStatus` (S/F/U) |
-| `responseId` | String | S | 响应 ID |
-| `statementList` | List | S | 流水记录列表 |
-| `totalCount` | Integer | S | 总记录数 |
-| `totalPageNumber` | Integer | S | 总页数 |
-| `currentPageNumber` | Integer | S | 当前页码 |
-
-### StatementRecord 主要字段
+### StatementRecord Main fields
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `transactionId` | String | 交易 ID |
+| `transactionId` | String | Transactions ID |
 | `transactionTime` | String | ISO 8601 |
-| `transactionType` | String | TRANSFER, CHARGE, COLLECTION 等 |
+| `transactionType` | String | TRANSFER, CHARGE, COLLECTION et al. |
 | `transactionStatus` | String | SUCCESS, PROCESSING, FAIL, REFUNDED |
-| `transactionAmount` | Amount | 本次交易变动金额（正=收入，负=支出） |
-| `foreignExchangeQuote` | Object | 汇率信息 |
-| `fundMoveDetail` | Object | 资金流动详情（付款方/收款方信息） |
+| `transactionAmount` | Amount | (positive = income, negative = expenditure) |
+| `foreignExchangeQuote` | Object | Exchange rate message |
+| `fundMoveDetail` | Object | Details on the flow of funds (payer / benefisary information) |
 
-## 错误码
+## Error codes
 
-### 不可重试 (resultStatus=F)
+### Non-retryable (resultStatus=F)
 
 `PARAM_ILLEGAL`, `PROCESS_FAIL`, `INVALID_SIGNATURE`, `USER_NOT_EXIST`, `CURRENCY_NOT_SUPPORT`
 
-### 可重试 (resultStatus=U)
+### Retryable (resultStatus=U)
 
 `UNKNOWN_EXCEPTION`, `REQUEST_TRAFFIC_EXCEED_LIMIT`
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.
 
-## 实现要点
+## Implementation details
 
-1. **参数校验**：startTime、endTime 必填；pageNumber 范围 1-50；fuzzyName 为空时校验时间跨度 ≤ 100 天
-2. **pageSize 固定**：始终覆盖为 10
-3. **构建请求体**：仅包含非空字段
-4. **结果处理**：按 `result.resultStatus` 区分 `S`、`F` 和 `U`；业务错误码见本页错误码表
+1. **Parameter Validation**: startTime, endTime required. pageNumber Scope 1-50. fuzzyName is time range check for hours  100 days
+2. **pageSize Fixed**: Always overwrite to 10
+3. **Build Request**: Only non-empty fields are included
+4. **Result processing**: Press `result.resultStatus` to separate `S`, `F` and `U`. Business error code can be found in this page error list

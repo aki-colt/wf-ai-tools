@@ -1,33 +1,31 @@
-# Query Supported Currencies 接口接入指引
+# Query Supported Currencies integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-查询 FX 交易支持的货币对列表，可按交易类型过滤，用于在创建报价前确认目标货币对是否可用。
+## Overview
 
-## 官方文档
+List the currency pairs supported for FX deals. Filter by deal type to verify a currency pair before creating a quote.
 
-- [query_supported_currencies 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/query_supported_currencies)
+## Official documentation
 
-## 请求地址
+- [query_supported_currencies official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/query_supported_currencies)
+
+## Endpoint
 
 `POST /api/open/v1/fx/references/queryCurrencies`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2026-04-02T04:09:30+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2026-04-02T04:09:30+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `dealType` | string | Yes | 按交易类型过滤，仅返回该交易类型支持的货币对。有效值：`SPOT`（即期）、`UNFUNDED_SPOT`（无资金即期）、`FORWARD`（远期） |
-
-### 请求示例
+### Request example
 
 ```json
 {
@@ -35,21 +33,16 @@
 }
 ```
 
-## 响应参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `currencyPairs` | array[CurrencyPair] | 支持的货币对列表 |
+## Response parameters
 
 ### CurrencyPair Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `sellCurrency` | string | 卖出币种，ISO 4217 三字母代码 |
-| `buyCurrency` | string | 买入币种，ISO 4217 三字母代码 |
+| `sellCurrency` | string | Sell currency, ISO 4217, three letters code |
+| `buyCurrency` | string | Buy currency, ISO 4217, three letters code |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -66,16 +59,16 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 | Troubleshooting |
+| resultCode | resultStatus | Description | Troubleshooting |
 |------------|--------------|------|-----------------|
-| `SUCCESS` | S | 查询成功 | — |
-| `PARAM_ILLEGAL` | F | 参数非法 | 检查 `dealType` 是否为 SPOT/UNFUNDED_SPOT/FORWARD 之一 |
-| `USER_NOT_EXIST` | F | 用户不存在 | 验证 API 凭据和商户账户 |
-| `AUTHORIZATION_NOT_EXIST` | F | 授权不存在 | 确保 API Key 具有 FX 参考数据查询权限 |
-| `UNKNOWN_EXCEPTION` | U | 未知异常，可重试 | 稍后重试，若问题持续联系技术支持 |
+| `SUCCESS` | S | Query succeeded | — |
+| `PARAM_ILLEGAL` | F | Invalid parameters | Check whether `dealType` is one of SPOT/UNFUNDED_SPOT/FORWARD |
+| `USER_NOT_EXIST` | F | User does not exist | Validate API certificates and business accounts |
+| `AUTHORIZATION_NOT_EXIST` | F | Delegation does not exist | Ensure that API Key has FX reference data access |
+| `UNKNOWN_EXCEPTION` | U | Unknown error, retry | Try again later, if the problem continues to contact technical support |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

@@ -8,7 +8,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Payee ID"
         }
       },
       "required": [
@@ -19,32 +20,40 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API Call results, see [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result)"
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Payee only, for follow-up update/delete/payout operations"
         },
         "referenceBeneficiaryId": {
           "type": "string"
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "status, see [BeneficiaryStatus](https://docs.worldfirst.com/wfdocs/api-sdk/beneficiaries_overview), only `ACTIVE` status can be used for payout"
         },
         "region": {
-          "type": "string"
+          "type": "string",
+          "description": "Area (two letters code ISO 3166)"
         },
         "currency": {
           "type": "string",
-          "pattern": "^[A-Z]{3}$"
+          "pattern": "^[A-Z]{3}$",
+          "description": "Account Currency (three letters code ISO 4217)"
         },
         "accountType": {
-          "type": "string"
+          "type": "string",
+          "description": "Account type: `BANK_ACCOUNT`, `DIGITAL_WALLET`"
         },
         "entityType": {
-          "type": "string"
+          "type": "string",
+          "description": "Entity type: `COMPANY`, `PERSONAL`"
         },
         "relationType": {
-          "type": "string"
+          "type": "string",
+          "description": "Relationship type: `SAME_NAME`, `THIRD_PARTY`, `RELATED_MERCHANT`"
         },
         "classificationCode": {
           "type": "string",
@@ -140,7 +149,8 @@
             "bankCity": {
               "type": "string"
             }
-          }
+          },
+          "description": "Bank account details (returned when `accountType` is `BANK_ACCOUNT`)"
         },
         "walletDetails": {
           "type": "object",
@@ -158,29 +168,37 @@
             "certificateNo": {
               "type": "string"
             }
-          }
+          },
+          "description": "Walk account details (returned when `accountType` `DIGITAL_WALLET`)"
         },
         "paymentType": {
-          "type": "string"
+          "type": "string",
+          "description": "Payment method: `LOCAL`, `CROSS`"
         },
         "nickname": {
-          "type": "string"
+          "type": "string",
+          "description": "Show name"
         },
         "phone": {
-          "type": "string"
+          "type": "string",
+          "description": "Contact call."
         },
         "email": {
-          "type": "string"
+          "type": "string",
+          "description": "Contact Mailbox"
         },
         "address": {
-          "type": "string"
+          "type": "string",
+          "description": "Street address"
         },
         "city": {
-          "type": "string"
+          "type": "string",
+          "description": "Urban"
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Created (ISO 8601)"
         }
       },
       "required": [

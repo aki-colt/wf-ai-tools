@@ -1,54 +1,51 @@
-# List Budgets 接口接入指引
+# List Budgets integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-列出当前账户下全部预算账户，含状态与创建时间。**本接口无请求参数、不分页**（响应无游标字段），最多返回 3 条记录（与「单账户最多 3 个预算账户」的上限一致）；无数据时返回空列表。响应中的 `items` 不含余额字段，需要余额请用 `query_a_budget`。
+## Overview
 
-## 官方文档
+List all budget accounts for the current account, including status and creation time. The endpoint takes **no request parameters and uses no pagination**. It returns up to three records or an empty list. For balances, use `query_a_budget` because `items` does not include balance fields.
 
-- [list_budgets 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/list_budgets)
-- 枚举取值（`BudgetStatus`）见本模块 [README](../README.md)
+## Official documentation
 
-## 请求地址
+- [list_budgets official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/list_budgets)
+- Embrace value (`BudgetStatus`) see this module [README](../README.md)
+
+## Endpoint
 
 `POST /api/open/v1/issuing/budgets/list`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2026-08-08T08:00:00+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2026-08-08T08:00:00+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-无。请求体为 `{}`。
+None. Request for `{}` .
 
-### 请求示例
+### Request example
 
 ```json
 {}
 ```
 
-## 响应参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `items` | array[BudgetRecord] | 预算账户列表；无数据时返回空列表 |
+## Response parameters
 
 ### BudgetRecord Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `id` | string | 预算账户唯一标识，最大 64 字符 |
-| `name` | string | 预算账户名称 |
-| `status` | string | 预算账户当前状态：`ACTIVE`（已激活可用，非终态）、`FAILED`（创建失败，终态） |
-| `createdAt` | datetime | 预算账户创建时间，ISO 8601 扩展格式 |
+| `id` | string | Budget account unique identifier, max. 64 characters |
+| `name` | string | Name of budget account |
+| `status` | string | Budget account current status: `ACTIVE` (activated available, not final status), `FAILED` (create failed, final status) |
+| `createdAt` | datetime | Budget account creation time, ISO 8601 extension format |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -68,17 +65,17 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 | Troubleshooting |
+| resultCode | resultStatus | Description | Troubleshooting |
 |------------|--------------|------|-----------------|
-| `SUCCESS` | S | 查询成功 | - |
-| `USER_NOT_EXIST` | F | 用户不存在 | 使用正确的用户信息重试 |
-| `AUTHORIZATION_NOT_EXIST` | F | 授权关系不存在 | 重试前确认 `account-id` / `access-token` 授权关系有效 |
-| `CONTRACT_CHECK_FAIL` | F | 合约校验失败 | 联系万里汇支持确认合约状态后重试 |
-| `PROCESS_FAIL` | F | 通用业务失败 | **不要重试**，联系万里汇支持 |
-| `UNKNOWN_EXCEPTION` | U | 未知异常 | 稍后重试；若问题持续联系万里汇支持 |
+| `SUCCESS` | S | Query succeeded | - |
+| `USER_NOT_EXIST` | F | User does not exist | Try again using the correct user information |
+| `AUTHORIZATION_NOT_EXIST` | F | Authorization does not exist | Confirm `account-id` / `access-token` validity of authorization relationship before retry |
+| `CONTRACT_CHECK_FAIL` | F | Agreement validation failed | Contact WorldFirst to support contract confirmation status retry |
+| `PROCESS_FAIL` | F | Generic business failure | **Don't try again.**, Contact WorldFirst support |
+| `UNKNOWN_EXCEPTION` | U | Unknown error | Try again later. If the problem continues to be connected WorldFirst supports |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

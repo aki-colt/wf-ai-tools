@@ -84,7 +84,7 @@ The Enhanced API (`/api/open/v1/*`) provides per-endpoint guides and request and
 | reporting | [Download Report](skills/wf-api-integration-enhanced/references/reporting/download-report/README.md) | 3 | Download Report |
 | supporting-service | [Request for Information](skills/wf-api-integration-enhanced/references/supporting-service/request-for-information/README.md) | 3 | Request for Information |
 
-The [module and endpoint index](skills/wf-api-integration-enhanced/references/routing.md#模块与接口索引) lists the available interfaces. The [decision tree](skills/wf-api-integration-enhanced/references/routing.md#快速决策树) maps a business question to a module, and each module `README.md` lists its endpoint guides.
+The [module and endpoint index](skills/wf-api-integration-enhanced/references/routing.md#module-and-endpoint-index) lists the available interfaces. The [decision tree](skills/wf-api-integration-enhanced/references/routing.md#quick-decision-tree) maps a business question to a module, and each module `README.md` lists its endpoint guides.
 
 ---
 
@@ -110,16 +110,25 @@ Maintenance: node rules mirror the Harness node skills — `wf-api-intent-recogn
 
 ## Quick Start
 
-The npm installer requires Node.js 22.18 or later. After publication, run these commands from the target project.
+The installer requires Node.js 22.18 or later. After publication, run the command for the skills and agent you want from the target project.
 
 ```bash
-npm exec --package=wf-ai-tools -- worldfirst-skills list
-npm exec --package=wf-ai-tools -- worldfirst-skills install
+# All three skills for Codex
+npx --yes wf-ai-tools install
+
+# Only the Enhanced skill for Claude Code
+npx --yes wf-ai-tools install wf-api-integration-enhanced --dir .claude/skills
 ```
 
-The default destination is `.agents/skills` in the current project. Use `install wf-api-integration-enhanced` to install only the Enhanced Skill, or append `--dir .claude/skills` to select a destination. The installer accepts legacy names and installs under the current names. If a destination already holds different content, the installer preserves it.
+The default destination is `.agents/skills`. Use `--dir` for another agent's project skills directory. Omit the skill name to install all three into that destination. Run `npx --yes wf-ai-tools list` to list the available names. The installer accepts legacy names and preserves destinations that already hold different content.
 
-Ask your agent for the endpoint you need. It can use the endpoint guide, JSON Schema, and authentication rules to implement the request in your project's language. The single [TypeScript RSA example](examples/rsa.ts) illustrates request signing, raw response verification, and a signed webhook acknowledgment.
+Before npm publication, use the same installer with a local archive from `npm pack` or the URL of a hosted `.tgz` release asset.
+
+```bash
+npx --yes --package=./wf-ai-tools-0.1.0.tgz worldfirst-skills install wf-api-integration-enhanced --dir .claude/skills
+```
+
+Ask your agent for the endpoint you need. Each endpoint's JSON Schema defines the payload fields and their descriptions. Its guide covers the operation, authentication, examples, and scenario-specific rules. The [TypeScript RSA example](examples/rsa.ts) illustrates request signing, raw response verification, and a signed webhook acknowledgment.
 
 - [Classic API integration](skills/wf-api-integration-classic/references/common/README.md)
 - [Enhanced API integration](skills/wf-api-integration-enhanced/references/common/README.md)

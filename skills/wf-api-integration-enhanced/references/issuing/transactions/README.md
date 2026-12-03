@@ -1,26 +1,26 @@
-# 卡交易记录（Transactions）模块
+# Card transactions (Transactions) module
 
-官方规格：[概览](https://docs.worldfirst.com/wfdocs/api-sdk/transactions_overview)；核对日期：2026-11-18。
+Official specification: [Overview](https://docs.worldfirst.com/wfdocs/api-sdk/transactions_overview). Check date: 2026-11-18.
 
-## 接口列表
+## Endpoints
 
-| 接口 | GUIDE 路径 | Endpoint |
+| Endpoint | GUIDE Path | Endpoint |
 |---|---|---|
 | `list_card_transactions` | [list-card-transactions/GUIDE.md](list-card-transactions/GUIDE.md) | `POST /api/open/v1/issuing/transactions/list` |
 
-## 集成流程与边界
+## Integration workflow and scope
 
-- 本模块是卡交易（支付/退款）查询，不是外汇 Deal 或 Statement Report。
-- limit/fromCreatedAt/toCreatedAt 必填，limit 为 1–100（推荐 10），时间范围不超过 100 天；时间字符串保留 ISO 8601 时区。
-- statuses 最多 9 个，budgetAccountIds 最多 50 个；cardNo 可为末四位或完整 16 位，后者不得出现在日志。
-- 分页保持查询条件不变，使用服务端 nextCursor；为空停止。tradeAmount/inAmount/outAmount 均使用最小货币单位，不使用浮点数；exchangeRate 官方类型为 string。
-- CARD_REFUND 表示未关联原交易的退款；部分撤销/部分退款需保留原状态，不能只归类为成功或失败。updatedAt 仅在 Webhook 快照返回，本接口不要要求它非空。
+- This module is a card transaction (payment/ refund) query, not foreign exchange Deal or State Reporting.
+- limit/fromCreatedAt/toCreatedAt required, limited to 1-100 (recommended 10) for a time frame not exceeding 100 days. Time string retention ISO 8601 time zone.
+- `statuses` accepts up to 9 values and `budgetAccountIds` up to 50 IDs. `cardNo` accepts the last four digits or the full 16-digit number. Keep full card numbers out of logs.
+- Keep the query condition constant by page, using the server end nextCursor. Stops empty. tradeAmount/inAmount/outAmount uses memor crisis units, does not use floating points. exchangeRate The official type is String.
+- CARD_REFUND indicates that the original status cannot be classified as success or failure for unconnected transaction refund. Part of cancellation/ part of refund is to be retained. updatedAt Only on Webhook snapshot returns, this interface does not require it to be non-empty.
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../common/README.md)配置 HTTPS 和认证，从目标接口的 `GUIDE.md` 及同目录的 `payloads.schema.json` 获取请求和响应规则。
+Configure HTTPS and authentication using the [common integration guide](../../common/README.md). Read the endpoint's `GUIDE.md` and adjacent `payloads.schema.json` for request and response rules.
 
-## 枚举参考
+## Enum reference
 
 
 ### TransactionStatus

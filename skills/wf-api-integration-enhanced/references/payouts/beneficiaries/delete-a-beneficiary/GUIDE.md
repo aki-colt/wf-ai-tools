@@ -1,23 +1,19 @@
-# Delete a Beneficiary 接口接入指引
+# Delete a Beneficiary integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-永久删除收款人。删除后 ID 不可在代发请求中复用。
+## Overview
 
-## 官方文档
+Permanently delete a beneficiary. Its ID becomes unusable for payouts.
 
-- [delete_a_beneficiary 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/delete_a_beneficiary)
+## Official documentation
 
-## 请求地址
+- [delete_a_beneficiary official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/delete_a_beneficiary)
+
+## Endpoint
 
 `POST /api/open/v1/beneficiaries/delete`
 
-## 请求参数
+## Integration
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | string | Yes | 收款人 ID |
-
-## 接入方式
-
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

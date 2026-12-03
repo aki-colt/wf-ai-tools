@@ -1,38 +1,31 @@
-# Query Trading Calendar 接口接入指引
+# Query Trading Calendar integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-查询指定货币对和交易类型在给定日期范围内的交易日历。返回可创建交易或可完成结算的可用日期列表，具体取决于请求的日历类型。
+## Overview
 
-## 官方文档
+Get the calendar for a currency pair and deal type over a date range. The requested calendar type determines whether the response lists valid trade or settlement dates.
 
-- [query_trading_calendar 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/query_trading_calendar)
+## Official documentation
 
-## 请求地址
+- [query_trading_calendar official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/query_trading_calendar)
+
+## Endpoint
 
 `POST /api/open/v1/fx/references/queryCalendar`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2026-04-02T04:09:30+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2026-04-02T04:09:30+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `dealType` | string | Yes | 交易类型：`SPOT`、`UNFUNDED_SPOT`、`FORWARD` |
-| `startDate` | string | Yes | 查询起始日期，格式 `YYYY-MM-DD`（UTC） |
-| `endDate` | string | Yes | 查询结束日期，格式 `YYYY-MM-DD`（UTC） |
-| `buyCurrency` | string | Yes | 买入货币，ISO 4217 三字母代码（如 `USD`） |
-| `sellCurrency` | string | Yes | 卖出货币，ISO 4217 三字母代码（如 `HKD`） |
-| `calendarType` | string | No | 日历类型：`DEAL_CALENDAR`（默认）或 `SETTLEMENT_CALENDAR` |
-
-### 请求示例
+### Request example
 
 ```json
 {
@@ -44,14 +37,9 @@
 }
 ```
 
-## 响应参数
+## Response parameters
 
-| Field | Type          | Description |
-|-------|---------------|-------------|
-| `result` | Result        | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `availableDates` | array[string] | 可用日期列表，`YYYY-MM-DD` 格式字符串 |
-
-### 响应示例
+### Response example
 
 ```json
 {
@@ -67,17 +55,17 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 | Troubleshooting |
+| resultCode | resultStatus | Description | Troubleshooting |
 |------------|--------------|------|-----------------|
-| `SUCCESS` | S | 查询成功 | — |
-| `PARAM_ILLEGAL` | F | 参数非法 | 验证所有必填参数已提供且格式正确，`startDate`/`endDate` 为 YYYY-MM-DD，货币代码为有效 ISO 4217 |
-| `USER_NOT_EXIST` | F | 用户不存在 | 验证商户账户有效且已完成 KYC |
-| `AUTHORIZATION_NOT_EXIST` | F | 授权不存在 | 检查 `Client-Id` 头及授权关系 |
-| `FX_DEAL_DATE_RANGE_NOT_SUPPORTED` | F | 日期范围不支持 | 调整日期范围至该交易类型允许的交易窗口内 |
-| `UNKNOWN_EXCEPTION` | U | 未知异常 | 联系 WorldFirst 技术支持 |
+| `SUCCESS` | S | Query succeeded | — |
+| `PARAM_ILLEGAL` | F | Invalid parameters | Verify that all required parameters are provided and properly formatted, `startDate` / `endDate` is YYYY-MM-DD and the currency code is valid ISO 4217 |
+| `USER_NOT_EXIST` | F | User does not exist | Validation vendor account completed KYC |
+| `AUTHORIZATION_NOT_EXIST` | F | Delegation does not exist | Check`Client-Id` Head and authorized relationship |
+| `FX_DEAL_DATE_RANGE_NOT_SUPPORTED` | F | Date Range Not supported | Adjust date range to the transaction window allowed for this transaction type |
+| `UNKNOWN_EXCEPTION` | U | Unknown error | Contact WorldFirst Technical support |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

@@ -12,7 +12,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "items": {
           "type": "array",
@@ -38,7 +39,8 @@
                 "format": "date-time"
               }
             }
-          }
+          },
+          "description": "Budget account list. Return empty list when no data are available"
         }
       },
       "required": [

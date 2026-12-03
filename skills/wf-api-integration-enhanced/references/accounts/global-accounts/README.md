@@ -1,69 +1,69 @@
-# 全局账户（Global Accounts）模块
+# Global Accounts Module
 
-## 官方文档
+## Official documentation
 
-- [WorldFirst 开发者文档 - Global Accounts](https://docs.worldfirst.com/wfdocs/api-sdk/global_accounts_overview)
+- [WorldFirst Developer Document - Global Documents](https://docs.worldfirst.com/wfdocs/api-sdk/global_accounts_overview)
 
-## 接口列表
+## Endpoints
 
-| 接口 | 目录 | 说明 | Endpoint |
+| Endpoint | Directory | Description | Endpoint |
 |------|------|------|----------|
-| 创建全局账户 | `create-a-global-account/GUIDE.md` | 开通全球收款账户，指定银行地区和收款能力 | `POST /api/open/v1/globalAccounts/create` |
-| 查询全局账户 | `query-a-global-account/GUIDE.md` | 根据账户 ID 查询全局账户详细信息 | `POST /api/open/v1/globalAccounts/query` |
-| 列表查询全局账户 | `list-global-accounts/GUIDE.md` | 分页查询全局账户列表，支持多维度过滤 | `POST /api/open/v1/globalAccounts/list` |
-| 更新全局账户 | `update-a-global-account/GUIDE.md` | 更新全局账户昵称 | `POST /api/open/v1/globalAccounts/update` |
-| 关闭全局账户 | `close-a-global-account/GUIDE.md` | 永久关闭全局账户，关闭后不可恢复 | `POST /api/open/v1/globalAccounts/close` |
+| Create Global Account | `create-a-global-account/GUIDE.md` | Launching global record, designating banking areas and collecting capacity | `POST /api/open/v1/globalAccounts/create` |
+| Query global accounts | `query-a-global-account/GUIDE.md` | Query global account details from account ID | `POST /api/open/v1/globalAccounts/query` |
+| List Query Global Accounts | `list-global-accounts/GUIDE.md` | Query global list of accounts by page, supporting multidimensional filtering | `POST /api/open/v1/globalAccounts/list` |
+| Update Global Accounts | `update-a-global-account/GUIDE.md` | Update global account nicknames | `POST /api/open/v1/globalAccounts/update` |
+| Close global accounts | `close-a-global-account/GUIDE.md` | Permanently close global accounts, not restored after closing | `POST /api/open/v1/globalAccounts/close` |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../common/README.md)配置 HTTPS 和认证，从目标接口的 `GUIDE.md` 及同目录的 `payloads.schema.json` 获取请求和响应规则。
+Configure HTTPS and authentication using the [common integration guide](../../common/README.md). Read the endpoint's `GUIDE.md` and adjacent `payloads.schema.json` for request and response rules.
 
-## 注意事项
+## Implementation notes
 
 ### create_a_global_account
-- `requestId` 为幂等键，每次请求必须唯一（建议使用 UUID），重复的 requestId 会被拒绝
-- `bankRegion` 需为 ISO 3166 两位代码（如 US、GB、HK）
-- `requiredFeatures` 最多 10 个元素，每个指定一种币种 + 支付方式组合
-- 账户创建可能返回 `PROCESSING` 状态，需轮询 query 接口确认最终状态
+- `requestId` is the idempotency key. Use a unique value for each request, preferably UUID. A duplicate requestId is rejected.
+- `bankRegion` needs to be ISO 3166 two codes (e.g. US, GB, HK)
+- `requiredFeatures` A maximum of 10 elements, with each specified currency + Payment method
+- Account creation may return `PROCESSING` status, with poll query interface to confirm final status
 
 ### query_a_global_account
-- `id` 为创建账户时返回的唯一标识
-- 不同状态的账户返回字段不同（如 `ACTIVE` 返回 accountNumber，`CLOSED` 返回 closeReason）
+- `id` is the only identifier that returns when creating an account
+- Different status accounts return different fields (e.g. `ACTIVE` returns accountNumber, `CLOSED` returns closeReason)
 
 ### list_global_accounts
-- 使用**游标分页**（cursor-based pagination）
-- `limit` 取值范围 1-20
-- 首次请求不传 `cursor`，后续请求传入上一次响应返回的 `nextCursor`
-- 当 `nextCursor` 为空时表示已到最后一页
+- Use **♪ Cursor pagination ♪** (cursor-based pagination)
+- `limit` Value range 1-20
+- First request not to transmit `cursor`, follow-up request to last returned `nextCursor`
+- When `nextCursor` is empty, it means it's reached the last page.
 
 ### update_a_global_account
-- 仅支持修改 `nickName` 字段
-- 账户需为 `ACTIVE` 状态才能更新
+- Only `nickName` field is supported for modification
+- The account needs to be `ACTIVE` status to update
 
 ### close_a_global_account
-- 关闭操作**不可逆**，关闭后账户无法收款且无法重新开启
-- 仅 `ACTIVE` 状态的账户可被关闭
+- Close operation **Irreversible.**, account cannot be collected and cannot be reopened after closing
+- Only `ACTIVE` status accounts can be closed
 
-## 枚举参考
+## Enum reference
 
 ### GlobalAccountStatus
 
-| 值 | 说明 |
+| Value | Description |
 |----|------|
-| `PROCESSING` | 账户创建中 |
-| `ACTIVE` | 账户正常，可收款 |
-| `FAILED` | 账户创建失败 |
-| `CLOSED` | 账户已永久关闭 |
+| `PROCESSING` | Account creation |
+| `ACTIVE` | Account is normal, collectable |
+| `FAILED` | Account creation failed |
+| `CLOSED` | Account permanently closed |
 
 ### PaymentType
 
-| 值 | 说明 |
+| Value | Description |
 |----|------|
-| `LOCAL` | 本地清算（如 ACH、SEPA、Faster Payments） |
-| `CROSS` | 跨境汇款（如 SWIFT） |
+| `LOCAL` | Local liquidation (e.g. ACH, SEPA, Faster Payments) |
+| `CROSS` | Cross-border remittances (e.g. SWIFT) |
 
 ### AccountType
 
-| 值 | 说明 |
+| Value | Description |
 |----|------|
-| `CHECKING` | 支票账户（目前仅支持此类型） |
+| `CHECKING` | Cheques account (currently only for this type) |

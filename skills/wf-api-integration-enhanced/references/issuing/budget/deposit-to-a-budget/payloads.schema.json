@@ -9,21 +9,25 @@
       "properties": {
         "requestId": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Idempotency key, up to 64 characters, unique within `partnerId`. Reuse it on retries to prevent duplicate debits."
         },
         "id": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Budget account unique identifier, max. 64 characters. From `create_a_budget` returned `id`"
         },
         "balanceType": {
           "type": "string",
           "enum": [
             "NORMAL_BALANCE",
             "SAME_NAME_TOP_UP_BALANCE"
-          ]
+          ],
+          "description": "Type of account from source of funds: `NORMAL_BALANCE` (General balance, i.e., power vendor balance, default), `SAME_NAME_TOP_UP_BALANCE` (Purpose balance of the same name)"
         },
         "amount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Amount of credit, `value` greater than 0"
         }
       },
       "required": [
@@ -37,24 +41,29 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "id": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Budget account unique identifier, max. 64 characters, echo request value"
         },
         "balanceType": {
           "type": "string",
           "enum": [
             "NORMAL_BALANCE",
             "SAME_NAME_TOP_UP_BALANCE"
-          ]
+          ],
+          "description": "Source balance account type used for this entry, return request value"
         },
         "amount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Amount of credit, return request value"
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Cash operation status, e.g. `SUCCESS`"
         }
       },
       "required": [

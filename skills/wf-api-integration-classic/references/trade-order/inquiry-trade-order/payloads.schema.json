@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "inquiryTradeOrder 接口接入指引",
+  "title": "inquiryTradeOrder integration guide",
   "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/inquiry_trade_order and the versioned Classic endpoint guide.",
   "$ref": "#/$defs/request",
   "$defs": {
@@ -8,19 +8,24 @@
       "type": "object",
       "properties": {
         "requestId": {
-          "type": "string"
+          "type": "string",
+          "description": "Same as submitTradeOrder requestId, max 64 chars"
         },
         "sceneCode": {
-          "type": "string"
+          "type": "string",
+          "description": "Fixed value: `PAY_INTO_CHINA`"
         },
         "quotaAccumulationMethod": {
-          "type": "string"
+          "type": "string",
+          "description": "`USER_ID` / `RECEIVING_ACCOUNT` / `VIRTUAL_ACCOUNT` / `BENEFICIARY`"
         },
         "quotaAccumulationId": {
-          "type": "string"
+          "type": "string",
+          "description": "Corresponding to the above pattern ID"
         },
         "tradeType": {
-          "type": "string"
+          "type": "string",
+          "description": "`GOODS` or `SERVICE`"
         }
       },
       "required": [
@@ -35,13 +40,16 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../common/payloads.schema.json#/$defs/Result",
+          "description": "`resultStatus` (S/F/U), `resultCode`, `resultMessage`"
         },
         "requestId": {
-          "type": "string"
+          "type": "string",
+          "description": "Echo Request"
         },
         "batchStatus": {
-          "type": "string"
+          "type": "string",
+          "description": "`PROCESSING` (processed) or `FINISHED` (process completed)"
         },
         "tradeOrderResults": {
           "type": "array",
@@ -70,7 +78,8 @@
                 "$ref": "../../common/payloads.schema.json#/$defs/Amount"
               }
             }
-          }
+          },
+          "description": "And the results.\n\nResponse condition: batchStatus=FINISHED."
         }
       },
       "required": [

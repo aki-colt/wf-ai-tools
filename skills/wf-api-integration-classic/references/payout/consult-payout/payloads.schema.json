@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "consultPayout 接口接入指引",
+  "title": "consultPayout integration guide",
   "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/consult_payout and the versioned Classic endpoint guide.",
   "$ref": "#/$defs/request",
   "$defs": {
@@ -8,13 +8,16 @@
       "type": "object",
       "properties": {
         "transferFromDetail": {
-          "type": "object"
+          "type": "object",
+          "description": "Details of the payer, must be specified `transferFromAmount.currency`"
         },
         "transferToDetail": {
-          "type": "object"
+          "type": "object",
+          "description": "Details of beneficiary (includes `transferToAmount`)"
         },
         "businessSceneCode": {
-          "type": "string"
+          "type": "string",
+          "description": "When receiving currency CNY must be filled in: `THIRD_PARTY_PAYOUT` / `SAME_NAME_PAYOUT`"
         }
       },
       "required": [
@@ -26,19 +29,24 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../common/payloads.schema.json#/$defs/Result",
+          "description": "`resultStatus` (S/F/U), `resultCode`, `resultMessage`"
         },
         "chargeMode": {
-          "type": "string"
+          "type": "string",
+          "description": "Billing mode: `INNER_DEDUCT` / `OUTER_DEDUCT`\n\nResponse condition: S."
         },
         "transferFromDetail": {
-          "type": "object"
+          "type": "object",
+          "description": "Calculated Payer Amount\n\nResponse condition: S."
         },
         "transferToDetail": {
-          "type": "object"
+          "type": "object",
+          "description": "Calculated amount of beneficial (including `transferQuote`, containing `quoteId`)\n\nResponse condition: S."
         },
         "availableQuota": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Remaining amount available for FX conversion (returned when CNY\n\nResponse condition: S (CNY)."
         }
       },
       "required": [

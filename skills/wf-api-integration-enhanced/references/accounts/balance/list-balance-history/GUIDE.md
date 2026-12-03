@@ -1,44 +1,38 @@
-# List Balance History 接口接入指引
+# List Balance History integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-分页查询商户账户余额变动记录。每条记录记录一次入账或出账事件，包括变动金额、变动后余额快照和交易时间戳。适用于对账和审计场景。采用游标分页。
+## Overview
 
-## 官方文档
+List account balance changes with cursor pagination. Each record shows a credit or debit, the change amount, the resulting balance, and the transaction timestamp. Use it for reconciliation and auditing.
 
-- [list_balance_history 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/list_balance_history)
+## Official documentation
 
-## 请求地址
+- [list_balance_history official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/list_balance_history)
+
+## Endpoint
 
 `POST /api/open/v1/balances/listHistory`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2024-01-01T12:08:56+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2024-01-01T12:08:56+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `limit` | integer | No | 每页记录数，范围 1-100，默认 20 |
-| `cursor` | string | No | 分页游标；首次请求省略，后续请求传入上次响应的 `nextCursor` |
-| `currency` | string | No | ISO 4217 币种过滤；为空则返回所有币种变动记录 |
-| `fromTransactAt` | datetime | No | 查询起始时间（ISO 8601），e.g. `2024-01-01T00:00:00+08:00` |
-| `toTransactAt` | datetime | No | 查询结束时间（ISO 8601）；距 `fromTransactAt` 不超过 3 个月 |
+### Cursor pagination
 
-### 游标分页说明
+- **Initial request**: No transmission `cursor`, API returns `nextCursor`
+- **Follow-up request**: Send the last response to `nextCursor` as `cursor`
+- **Last Page**: `nextCursor` is `null`, meaning no more data
+- **Sort**: Return records in descending order of `transactedAt`
 
-- **首次请求**：不传 `cursor`，API 返回 `nextCursor`
-- **后续请求**：将上次响应的 `nextCursor` 作为 `cursor` 传入
-- **最后一页**：`nextCursor` 为 `null`，表示无更多数据
-- **排序**：返回记录按 `transactedAt` 降序排列
-
-### 请求示例
+### Request example
 
 ```json
 {
@@ -49,7 +43,7 @@
 }
 ```
 
-> 带游标的后续请求示例：
+> Examples of follow-up requests with cursor:
 
 ```json
 {
@@ -61,34 +55,32 @@
 }
 ```
 
-## 响应参数
+## Response parameters
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `nextCursor` | string | 下一页游标；最后一页为 `null` |
-| `prevCursor` | string | 上一页游标；第一页为 `null` |
-| `items` | array[BalanceHistoryRecord] | 余额变动记录列表，按 `transactedAt` 降序 |
+| `nextCursor` | string | Next Cursor. Last Page is `null` |
+| `prevCursor` | string | Previous Cursor. First page is `null` |
 
 ### BalanceHistoryRecord Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `id` | string | 记录唯一标识 |
-| `currency` | string | ISO 4217 币种代码 |
-| `changeAmount` | Amount | 变动金额（正数为入账，负数为出账） |
-| `balanceAmount` | Amount | 变动后余额快照 |
-| `description` | string | 变动描述 |
-| `transactedAt` | datetime | 交易时间（ISO 8601） |
+| `id` | string | Record unique identifiers |
+| `currency` | string | ISO 4217 currency code |
+| `changeAmount` | Amount | (positive and negative are accounted for) |
+| `balanceAmount` | Amount | Photo of the changed balance |
+| `description` | string | Description of changes |
+| `transactedAt` | datetime | Transaction Time (ISO 8601) |
 
 ### Amount Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `currency` | string | 币种代码 |
-| `value` | integer | 金额值，最小货币单位（如 USD 100.00 → value = 10000） |
+| `currency` | string | Currency code |
+| `value` | integer | Amount value, MINOR CURRENcy unit (e.g. USD 100.00  value = 10000) |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -132,18 +124,18 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 |
+| resultCode | resultStatus | Description |
 |------------|--------------|------|
-| `SUCCESS` | S | 调用成功 |
-| `PARAM_ILLEGAL` | F | 参数非法，不可重试 |
-| `INVALID_CURSOR` | F | 游标无效或已过期，不可重试 |
-| `ACCOUNT_NOT_EXIST` | F | 账户不存在，不可重试 |
-| `CONTRACT_CHECK_FAIL` | F | 合约校验失败，不可重试 |
-| `AUTHORIZATION_NOT_EXIST` | F | 授权不存在，不可重试 |
-| `UNKNOWN_EXCEPTION` | U | 未知异常，可重试 |
+| `SUCCESS` | S | Call successfully |
+| `PARAM_ILLEGAL` | F | Parameter is illegal, cannot be retryed |
+| `INVALID_CURSOR` | F | Cursor invalid or expired, cannot be retryed |
+| `ACCOUNT_NOT_EXIST` | F | An account does not exist, cannot be retryed |
+| `CONTRACT_CHECK_FAIL` | F | Contract check failed, not retry |
+| `AUTHORIZATION_NOT_EXIST` | F | Authorization does not exist. You cannot try again. |
+| `UNKNOWN_EXCEPTION` | U | Unknown error, retry |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

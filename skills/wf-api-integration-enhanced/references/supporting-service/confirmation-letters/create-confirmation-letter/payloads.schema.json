@@ -9,14 +9,16 @@
       "properties": {
         "requestId": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Idempotency key, up to 64 characters. Use a unique value, such as UUID, for each request to prevent duplicate tasks on retries."
         },
         "confirmationLetterType": {
           "type": "string",
           "enum": [
             "STATEMENT_DETAIL_LETTER",
             "ACCOUNT_VERIFICATION_LETTER"
-          ]
+          ],
+          "description": "Type of confirmation: `STATEMENT_DETAIL_LETTER` (transaction certificate) or `ACCOUNT_VERIFICATION_LETTER` (account validation letter)"
         },
         "statementDetailLetterParams": {
           "type": "object",
@@ -35,7 +37,8 @@
           },
           "required": [
             "statementId"
-          ]
+          ],
+          "description": "Required when `confirmationLetterType` is `STATEMENT_DETAIL_LETTER`"
         },
         "accountVerificationLetterParams": {
           "type": "object",
@@ -47,7 +50,8 @@
           },
           "required": [
             "globalAccountId"
-          ]
+          ],
+          "description": "Required when `confirmationLetterType` is `ACCOUNT_VERIFICATION_LETTER`"
         }
       },
       "required": [
@@ -59,10 +63,12 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "The only identifier for downloading the task, for follow-up query tasks"
         },
         "status": {
           "type": "string",
@@ -70,11 +76,13 @@
             "PROCESSING",
             "SUCCESS",
             "FAILED"
-          ]
+          ],
+          "description": "Task status, newly created always is `PROCESSING`"
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Task creation time, ISO 8601 extension"
         }
       },
       "required": [

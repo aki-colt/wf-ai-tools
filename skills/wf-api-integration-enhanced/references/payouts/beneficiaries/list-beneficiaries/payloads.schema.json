@@ -10,24 +10,28 @@
         "limit": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 100
+          "maximum": 100,
+          "description": "Number of records per page, range 1-100, default `20`"
         },
         "cursor": {
-          "type": "string"
+          "type": "string",
+          "description": "Pagination cursor, taken from last responded `nextCursor` or `prevCursor`, first request not transmitted"
         },
         "accountType": {
           "type": "string",
           "enum": [
             "BANK_ACCOUNT",
             "DIGITAL_WALLET"
-          ]
+          ],
+          "description": "Filter by account type: `BANK_ACCOUNT`, `DIGITAL_WALLET`"
         },
         "entityType": {
           "type": "string",
           "enum": [
             "COMPANY",
             "PERSONAL"
-          ]
+          ],
+          "description": "Filter by entity type: `COMPANY`, `PERSONAL`"
         },
         "relationType": {
           "type": "string",
@@ -35,37 +39,45 @@
             "SAME_NAME",
             "THIRD_PARTY",
             "RELATED_MERCHANT"
-          ]
+          ],
+          "description": "Filter by Relationship Type: `SAME_NAME`, `THIRD_PARTY`, `RELATED_MERCHANT`"
         },
         "paymentType": {
           "type": "string",
           "enum": [
             "LOCAL",
             "CROSS"
-          ]
+          ],
+          "description": "Press payment method filter: `LOCAL`, `CROSS`"
         },
         "nickname": {
           "type": "string",
-          "maxLength": 70
+          "maxLength": 70,
+          "description": "Filter with display name, supports fuzzy matching, up to 128 characters"
         },
         "accountName": {
-          "type": "string"
+          "type": "string",
+          "description": "Filter by account holder name"
         },
         "accountNumber": {
-          "type": "string"
+          "type": "string",
+          "description": "Filter on bank account number to support fuzzy matches"
         },
         "iban": {
-          "type": "string"
+          "type": "string",
+          "description": "Press IBAN Filter"
         },
         "certificateNo": {
-          "type": "string"
+          "type": "string",
+          "description": "Filter by ID number"
         },
         "currencyList": {
           "type": "array",
           "items": {
             "type": "string",
             "pattern": "^[A-Z]{3}$"
-          }
+          },
+          "description": "Filter by currency, each element is ISO 4217 with three letters code, up to 20 elements"
         },
         "referenceBeneficiaryId": {
           "type": "string"
@@ -76,7 +88,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API Call results, see [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result)"
         },
         "items": {
           "type": "array",
@@ -239,7 +252,8 @@
               }
             }
           },
-          "maxItems": 100
+          "maxItems": 100,
+          "description": "list of benefiscarys, up to 100 per page"
         },
         "nextCursor": {
           "type": [

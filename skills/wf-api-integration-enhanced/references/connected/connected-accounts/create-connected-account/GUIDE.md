@@ -1,200 +1,202 @@
-# Create a Connected Account 接口接入指引
+# Create a Connected Account integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-注册并入驻新关联商户到 WorldFirst，提交商户的商业信息、联系方式和法律实体数据用于 KYC/KYB 审核。支持企业（COMPANY）和个人（INDIVIDUAL）两种注册场景。
+## Overview
 
-## 官方文档
+Register and onboard a connected merchant. Submit business, contact, and legal entity information for KYC or KYB review. Both `COMPANY` and `INDIVIDUAL` registration scenarios are supported.
 
-- [create_a_connected_account 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_connected_account)
+## Official documentation
 
-## 请求地址
+- [create_a_connected_account official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_connected_account)
+
+## Endpoint
 
 `POST /api/open/v1/accounts/create`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2026-04-12T10:00:00+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2026-04-12T10:00:00+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-### 顶层字段
+### Top Fields
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `referenceAccountId` | string | Yes | 集成商侧商户标识符，作为幂等键，最大 64 字符 |
-| `registrationRegion` | string | Yes | 注册国家/地区，ISO 3166-1 alpha-2 代码 |
-| `registrationLegalName` | string | Yes | 注册法律实体名称，最大 128 字符 |
-| `contact` | Contact | Yes | 联系信息（邮箱或电话至少提供一个） |
-| `legalEntityInfo` | LegalEntityInfo | Yes | 法律实体信息 |
-| `agreements` | Agreements | Yes | 协议记录 |
+| `referenceAccountId` | string | Yes | Integrator-defined merchant identifier and idempotency key, up to 64 characters. |
+| `registrationRegion` | string | Yes | Registered country/area, ISO 3166-1 alpha-2 code |
+| `registrationLegalName` | string | Yes | Name of registered legal entity, maximum 128 characters |
+| `contact` | Contact | Yes | Contact information (at least one post or telephone) |
+| `legalEntityInfo` | LegalEntityInfo | Yes | Information on legal entities |
+| `agreements` | Agreements | Yes | Protocol records |
 
 ### Contact Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `contactEmail` | string | Conditional | 联系邮箱地址，与 contactPhone 二选一 |
-| `contactPhone` | string | Conditional | 联系电话号码，与 contactEmail 二选一 |
+| `contactEmail` | string | Conditional | Contact email address. Specify exactly one of this field and contactPhone. |
+| `contactPhone` | string | Conditional | Contact phone number. Specify exactly one of this field and contactEmail. |
 
 ### LegalEntityInfo Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `legalEntityType` | string | Yes | 法律实体类型：`INDIVIDUAL`（个人）或 `COMPANY`（企业/公司） |
-| `company` | Company | Conditional | 公司法律实体详情，当 legalEntityType 为 COMPANY 时必填 |
-| `individual` | Individual | Conditional | 个人法律实体详情，当 legalEntityType 为 INDIVIDUAL 时必填 |
-| `businessProfile` | BusinessProfile | Yes | 商业档案 |
-| `relatedParties` | array[RelatedParty] | No | 关联方列表（UBO、董事、法定代表人等） |
+| `legalEntityType` | string | Yes | Type of legal entity: `INDIVIDUAL` (individual) or `COMPANY` (enterprise/corporate) |
+| `company` | Company | Conditional | Details of the legal entity of the company, required when legalEntityType is COMPANY |
+| `individual` | Individual | Conditional | Details of the individual legal entity, required when legalEntityType is INDIVIDUAL |
+| `businessProfile` | BusinessProfile | Yes | Commercial archives |
+| `relatedParties` | array[RelatedParty] | No | List of associated parties (UBO, directors, legal representatives, etc.) |
 
 ### Company Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `legalName` | string | Yes | 公司法定名称 |
-| `registrationType` | string | Yes | 注册类型 |
-| `registrationNo` | string | Yes | 公司注册号码 |
-| `registrationAddress` | Address | Yes | 注册地址 |
-| `englishRegistrationAddress` | Address | No | 英文注册地址 |
-| `registrationDate` | string | Yes | 注册日期（ISO 8601 格式） |
-| `certificates` | array[Certificate] | No | 证件列表 |
-| `attachments` | array[Attachment] | No | 附件列表 |
-| `companyType` | string | Yes | 公司类型（CompanyType 枚举） |
-| `enterpriseType` | string | No | 企业类型 |
-| `stockCode` | string | No | 股票代码 |
-| `stockMarket` | string | No | 上市市场 |
-| `staffNumber` | string | No | 员工人数 |
-| `wealthSources` | array[string] | No | 财富来源 |
-| `additionalInfo` | string | No | 附加信息 |
-| `taxNo` | string | No | 税号 |
-| `vatNo` | string | No | VAT 号码 |
+| `legalName` | string | Yes | Legal name of the company |
+| `registrationType` | string | Yes | Type of registration |
+| `registrationNo` | string | Yes | Company registration number |
+| `registrationAddress` | Address | Yes | Registered address |
+| `englishRegistrationAddress` | Address | No | Address of registration in English |
+| `registrationDate` | string | Yes | Date of registration (in ISO 8601 format) |
+| `certificates` | array[Certificate] | No | List of identity documents |
+| `attachments` | array[Attachment] | No | Attachment List |
+| `companyType` | string | Yes | Type of company (e.g. CompanyType) |
+| `enterpriseType` | string | No | Type of enterprise |
+| `stockCode` | string | No | Stock Code |
+| `stockMarket` | string | No | Listed market |
+| `staffNumber` | string | No | Number of employees |
+| `wealthSources` | array[string] | No | Sources of wealth |
+| `additionalInfo` | string | No | Can not open message |
+| `taxNo` | string | No | Tax number |
+| `vatNo` | string | No | VAT No. |
 
 ### Individual Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `legalName` | string | Yes | 法定姓名 |
-| `userName` | UserName | Yes | 用户名（全名、名、姓） |
-| `userEnglishName` | UserName | No | 英文姓名 |
-| `gender` | string | Yes | 性别 |
-| `certificates` | array[Certificate] | Yes | 证件列表 |
-| `attachments` | array[Attachment] | No | 附件列表 |
-| `nationality` | string | Yes | 国籍（ISO 3166-1 alpha-2） |
-| `birthDate` | string | Yes | 出生日期（ISO 8601 格式） |
-| `birthPlace` | string | No | 出生地 |
-| `residentAddress` | Address | Yes | 居住地址 |
-| `englishResidentAddress` | Address | No | 英文居住地址 |
-| `contactAddress` | Address | No | 联系地址 |
-| `department` | string | No | 部门 |
-| `position` | string | No | 职位 |
-| `wealthSources` | array[string] | No | 财富来源 |
-| `additionalInfo` | string | No | 附加信息 |
-| `taxNo` | string | No | 税号 |
-| `vatNo` | string | No | VAT 号码 |
+| `legalName` | string | Yes | Legal name |
+| `userName` | UserName | Yes | Username (full name, name, last name) |
+| `userEnglishName` | UserName | No | English Name |
+| `gender` | string | Yes | Gender |
+| `certificates` | array[Certificate] | Yes | List of identity documents |
+| `attachments` | array[Attachment] | No | Attachment List |
+| `nationality` | string | Yes | Nationality (ISO 3166-1 alpha-2) |
+| `birthDate` | string | Yes | Date of birth (in ISO 8601 format) |
+| `birthPlace` | string | No | Place of birth |
+| `residentAddress` | Address | Yes | Address of residence |
+| `englishResidentAddress` | Address | No | Address of residence in English |
+| `contactAddress` | Address | No | Contact address |
+| `department` | string | No | Sector |
+| `position` | string | No | Positions |
+| `wealthSources` | array[string] | No | Sources of wealth |
+| `additionalInfo` | string | No | Can not open message |
+| `taxNo` | string | No | Tax number |
+| `vatNo` | string | No | VAT No. |
 
 ### BusinessProfile Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `businessName` | string | Yes | 商业名称 |
-| `englishBusinessName` | string | No | 英文商业名称 |
-| `industryType` | string | Yes | 行业类型 |
-| `merchantCategoryCode` | string | No | 商户类别码 |
-| `brand` | string | No | 品牌 |
+| `businessName` | string | Yes | Business name |
+| `englishBusinessName` | string | No | English Business Name |
+| `industryType` | string | Yes | Type of industry |
+| `merchantCategoryCode` | string | No | Business class code |
+| `brand` | string | No | Brand |
 | `logo` | string | No | Logo URL |
-| `operatingRegions` | array[string] | No | 经营地区列表 |
-| `goodsOrServices` | array[string] | No | 商品或服务描述 |
-| `websites` | array[string] | No | 网站列表 |
-| `businessAddress` | Address | Yes | 经营地址 |
-| `stores` | array[Store] | No | 门店列表 |
-| `fundsSources` | array[string] | No | 资金来源 |
-| `fundsDestinations` | array[string] | No | 资金去向 |
-| `usEcBusinessType` | string | No | 美国电商业务类型 |
-| `webSiteReady` | boolean | No | 网站是否就绪 |
-| `ecBusinessWebsites` | array[EcBusinessWebsite] | No | 电商业务网站列表 |
+| `operatingRegions` | array[string] | No | List of areas of operation |
+| `goodsOrServices` | array[string] | No | Description of goods or services |
+| `websites` | array[string] | No | Website List |
+| `businessAddress` | Address | Yes | Business Address |
+| `stores` | array[Store] | No | List of outlets |
+| `fundsSources` | array[string] | No | Source of funds |
+| `fundsDestinations` | array[string] | No | Where's the money? |
+| `usEcBusinessType` | string | No | Type of U.S. electric power vendor |
+| `webSiteReady` | boolean | No | Website availability |
+| `ecBusinessWebsites` | array[EcBusinessWebsite] | No | List of the electronics provider ' s business sites |
 
 ### RelatedParty Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `relationship` | string | Yes | 关联方关系类型（Relationship 枚举） |
-| `legalEntityType` | string | Yes | 法律实体类型：INDIVIDUAL 或 COMPANY |
-| `individual` | Individual | Conditional | 个人详情，当 legalEntityType 为 INDIVIDUAL 时必填 |
-| `company` | Company | Conditional | 公司详情，当 legalEntityType 为 COMPANY 时必填 |
-| `shareHoldingRatio` | string | No | 持股比例 |
-| `fundsSources` | array[string] | No | 资金来源 |
-| `fundsDestinations` | array[string] | No | 资金去向 |
-| `additionalInfo` | string | No | 附加信息 |
+| `relationship` | string | Yes | Related Party Relationship Type (Relationshipship list) |
+| `legalEntityType` | string | Yes | Type of legal entity: INDIVIDUAL or COMPANY |
+| `individual` | Individual | Conditional | Personal details, required when legalEntityType is INDIVIDUAL |
+| `company` | Company | Conditional | Company details, required when legalEntityType is COMPANY |
+| `shareHoldingRatio` | string | No | Shareholding |
+| `fundsSources` | array[string] | No | Source of funds |
+| `fundsDestinations` | array[string] | No | Where's the money? |
+| `additionalInfo` | string | No | Can not open message |
 
 ### Certificate Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `certificateType` | string | Yes | 证件类型（CertificateType 枚举） |
-| `certificateNo` | string | Yes | 证件号码 |
-| `files` | array[string] | Yes | 证件文件 URL 列表 |
-| `holderName` | string | No | 持有人姓名 |
-| `effectivePeriodType` | string | No | 有效期类型 |
-| `effectiveDate` | string | No | 生效日期（ISO 8601 格式） |
-| `expiresDate` | string | No | 过期日期（ISO 8601 格式） |
-| `certificateAuthority` | string | No | 发证机关 |
+| `certificateType` | string | Yes | Document type (enumerate CertificateType) |
+| `certificateNo` | string | Yes | ID number. |
+| `files` | array[string] | Yes | Document File URL List |
+| `holderName` | string | No | Name of holder |
+| `effectivePeriodType` | string | No | validity period type |
+| `effectiveDate` | string | No | Effective date (in ISO 8601 format) |
+| `expiresDate` | string | No | Expiration date (in ISO 8601 format) |
+| `certificateAuthority` | string | No | Licensing authority |
 
 ### Attachment Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `attachmentType` | string | Yes | 附件类型 |
-| `attachmentKey` | string | Yes | 附件标识 |
-| `attachmentName` | string | No | 附件名称 |
+| `attachmentType` | string | Yes | Attachment Type |
+| `attachmentKey` | string | Yes | Annex ID |
+| `attachmentName` | string | No | Attachment Name |
 
 ### Address Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `region` | string | Yes | 国家/地区（ISO 3166-1 alpha-2） |
-| `state` | string | No | 州/省 |
-| `city` | string | Yes | 城市 |
-| `address1` | string | Yes | 地址行 1 |
-| `address2` | string | No | 地址行 2 |
-| `zipCode` | string | No | 邮政编码 |
+| `region` | string | Yes | Country/area (ISO 3166-1 alpha-2) |
+| `state` | string | No | State/Province |
+| `city` | string | Yes | Urban |
+| `address1` | string | Yes | Address Line 1 |
+| `address2` | string | No | Address Line 2 |
+| `zipCode` | string | No | Postal code |
 
 ### UserName Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `fullName` | string | No | 全名 |
-| `firstName` | string | No | 名 |
-| `middleName` | string | No | 中间名 |
-| `lastName` | string | No | 姓 |
+| `fullName` | string | No | Full Name |
+| `firstName` | string | No | Synchronising folder |
+| `middleName` | string | No | Intermediate name |
+| `lastName` | string | No | Last name |
 
 ### Store Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `storeName` | string | Yes | 门店名称 |
-| `storeAddress` | Address | Yes | 门店地址 |
+| `storeName` | string | Yes | Name of the store |
+| `storeAddress` | Address | Yes | Door address. |
 
 ### EcBusinessWebsite Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `url` | string | Yes | 网站 URL |
+| `url` | string | Yes | Website URL |
 
 ### Agreements Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `agreedToTermsAndConditions` | boolean | Yes | 是否同意平台服务协议，必须为 true |
-| `agreedToDataUsage` | boolean | Yes | 是否同意数据使用授权，必须为 true |
-| `agreedTo2C2PAnd2C2BPlusTermsAndConditions` | boolean | Conditional | TH 地区必填，是否同意 2C2P 和 2C2B+ 条款 |
-| `accessType` | string | No | 访问权限类型（AccessType 枚举） |
-| `accessScope` | string | No | 访问范围，当 accessType 为 SCOPED 时必填 |
+| `agreedToTermsAndConditions` | boolean | Yes | Whether to agree to the platform service agreement must be true |
+| `agreedToDataUsage` | boolean | Yes | Whether to agree to data use authorization must be true |
+| `agreedTo2C2PAnd2C2BPlusTermsAndConditions` | boolean | Conditional | TH Area recquired, consenting to articles 2C2P and 2C2B+ |
+| `accessType` | string | No | Access permissions type (lists AccessType) |
+| `accessScope` | string | No | Access range, required when accessType is SCOPED |
 
-### 请求示例（COMPANY 场景）
+### Request Example (Scenario COMPANY)
 
 ```json
 {
@@ -268,17 +270,9 @@
 }
 ```
 
-## 响应参数
+## Response parameters
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `status` | string | 账户注册状态（AccountStatus 枚举） |
-| `id` | string | WorldFirst 分配的唯一商户标识符（Account ID） |
-| `referenceAccountId` | string | 集成商侧的商户标识符（与请求一致） |
-| `createdAt` | datetime | 账户创建时间（ISO 8601 格式） |
-
-### 响应示例
+### Response example
 
 ```json
 {
@@ -294,20 +288,20 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 |
+| resultCode | resultStatus | Description |
 |------------|--------------|------|
-| `SUCCESS` | S | 创建成功，账户已进入审核流程 |
-| `REPEAT_REGISTRATION` | F | 重复注册，referenceAccountId 已存在 |
-| `REGISTRATION_UNDER_REVIEW` | F | 账户正在审核中，无法重复提交 |
-| `REGISTRATION_CLOSED` | F | 注册通道已关闭 |
-| `PARAM_ILLEGAL` | F | 参数非法，检查必填字段和格式 |
-| `INVALID_PHONE_FORMAT` | F | 电话号码格式无效 |
-| `INVALID_EMAIL_FORMAT` | F | 邮箱格式无效 |
-| `UN_SUPPORT_BUSINESS` | F | 不支持的业务类型 |
-| `SYSTEM_ERROR` | U | 系统错误，请稍后重试 |
+| `SUCCESS` | S | Create successful, account is in the clearance process |
+| `REPEAT_REGISTRATION` | F | Repeated registration, referenceAccountId already exists |
+| `REGISTRATION_UNDER_REVIEW` | F | Account is under review. Unable to repeat |
+| `REGISTRATION_CLOSED` | F | Registration access closed. |
+| `PARAM_ILLEGAL` | F | Parameter is illegal, checking required filed and formatting |
+| `INVALID_PHONE_FORMAT` | F | telephone number format invalid |
+| `INVALID_EMAIL_FORMAT` | F | Mailbox Format Invalid |
+| `UN_SUPPORT_BUSINESS` | F | Not supported business type |
+| `SYSTEM_ERROR` | U | System error, please try again later |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

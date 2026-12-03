@@ -9,7 +9,8 @@
       "properties": {
         "id": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Budget account unique identifier, max. 64 characters. From `create_a_budget` returned `id`"
         }
       },
       "required": [
@@ -20,28 +21,34 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "id": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Budget account unique identifier, max. 64 characters"
         },
         "name": {
-          "type": "string"
+          "type": "string",
+          "description": "Name of budget account"
         },
         "status": {
           "type": "string",
           "enum": [
             "ACTIVE",
             "INACTIVE"
-          ]
+          ],
+          "description": "Budget account current status: `ACTIVE` (activated available, not final status), `FAILED` (create failed, final status)"
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Budget account creation time, ISO 8601 extension format"
         },
         "balanceAmounts": {
-          "type": "array"
+          "type": "array",
+          "description": "List of multiple currency balances, return empty list when `status` is `FAILED` up to one in each currency"
         }
       },
       "required": [

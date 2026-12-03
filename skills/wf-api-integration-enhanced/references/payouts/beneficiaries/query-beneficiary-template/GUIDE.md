@@ -1,30 +1,28 @@
-# Query a Beneficiary Template 接口接入指引
+# Query a Beneficiary Template integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-查询指定地区、币种和账户类型的收款人字段模板，了解创建收款人时需要提供哪些字段及其校验规则。
+## Overview
 
-## 官方文档
+Get the beneficiary field template for the specified region, currency, and account type. Use it to determine which fields are required and how to validate them when creating a beneficiary.
 
-- [query_beneficiary_template 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/query_beneficiary_template)
+## Official documentation
 
-## 请求地址
+- [query_beneficiary_template official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/query_beneficiary_template)
+
+## Endpoint
 
 `POST /api/open/v1/beneficiaries/queryTemplate`
 
-## 请求参数
+## Request parameters
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `region` | string | Yes | 地区（ISO 3166 两位字母代码，如 `US`、`GB`） |
-| `currency` | string | Yes | 币种（ISO 4217 三字母代码，如 `USD`、`EUR`） |
-| `accountType` | string | No | 账户类型，查询数字钱包模板时必填：`BANK_ACCOUNT`、`DIGITAL_WALLET` |
-| `entityType` | string | No | 实体类型，须与 `accountType` 和 `relationType` 同时提供或同时省略：`COMPANY`、`PERSONAL` |
-| `relationType` | string | No | 关系类型，须与 `accountType` 和 `entityType` 同时提供或同时省略：`SAME_NAME`、`THIRD_PARTY`、`RELATED_MERCHANT` |
-| `paymentType` | string | No | 支付方式，省略时返回合并所有支付类型的模板：`LOCAL`、`CROSS` |
-| `walletBrandName` | string | No | 钱包品牌名称，`accountType` 为 `DIGITAL_WALLET` 时必填，见 [WalletBrandName](https://docs.worldfirst.com/wfdocs/api-sdk/beneficiaries_overview) |
+| `accountType` | string | No | Account type, required when querying digital wallet template: `BANK_ACCOUNT`, `DIGITAL_WALLET` |
+| `entityType` | string | No | Type of entity, provided at or omitted at the same time as `accountType` and `relationType`: `COMPANY`, `PERSONAL` |
+| `relationType` | string | No | Relationship type, provided or omitted at the same time as `accountType` and `entityType`: `SAME_NAME`, `THIRD_PARTY`, `RELATED_MERCHANT` |
 
-### 请求示例
+### Request example
 
 ```json
 {
@@ -34,40 +32,35 @@
 }
 ```
 
-## 响应参数
+## Response parameters
+
+### BeneficiaryTemplate Fields
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `result` | Result | API 调用结果，见 [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result) |
-| `templates` | array[BeneficiaryTemplate] | 字段模板列表，每次最多返回 5 个模板 |
+| `fields` | array[TemplateField] | Field list, up to 20 fields per template |
+| `walletBrandName` | string | Wallet brand name, `accountType` returns when `DIGITAL_WALLET`, see [WalletBrandName](https://docs.worldfirst.com/wfdocs/api-sdk/beneficiaries_overview) |
 
-### BeneficiaryTemplate 字段
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `fields` | array[TemplateField] | 字段列表，每个模板最多 20 个字段 |
-| `walletBrandName` | string | 钱包品牌名称，`accountType` 为 `DIGITAL_WALLET` 时返回，见 [WalletBrandName](https://docs.worldfirst.com/wfdocs/api-sdk/beneficiaries_overview) |
-
-### TemplateField 字段
+### TemplateField Fields
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `fieldName` | string | 字段名称 |
-| `fieldDescription` | string | 字段描述 |
-| `required` | string | 是否必填：`Y`=必填，`N`=选填 |
-| `restrictionType` | string | 限制类型：`PATTERN_RESTRICTION`（正则）、`OPTIONS_RESTRICTION`（枚举） |
-| `restrictionMsg` | string | 限制提示信息 |
-| `restrictionRegex` | string | 正则表达式（`restrictionType` 为 `PATTERN_RESTRICTION` 时返回） |
-| `restrictionOptions` | array[TemplateOption] | 可选项列表（`restrictionType` 为 `OPTIONS_RESTRICTION` 时返回） |
+| `fieldName` | string | Field Name |
+| `fieldDescription` | string | Field description |
+| `required` | string | Whether to required: `Y` = required, `N` = selected |
+| `restrictionType` | string | Limit type: `PATTERN_RESTRICTION` (Regular), `OPTIONS_RESTRICTION` (Import) |
+| `restrictionMsg` | string | Restrict Hint Information |
+| `restrictionRegex` | string | Regular Expression (returned when `restrictionType` is `PATTERN_RESTRICTION`) |
+| `restrictionOptions` | array[TemplateOption] | Option Seting List (returned when `restrictionType` is `OPTIONS_RESTRICTION`) |
 
-### TemplateOption 字段
+### TemplateOption Fields
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `optionName` | string | 选项名称 |
-| `optionValue` | string | 选项值 |
+| `optionName` | string | Option Name |
+| `optionValue` | string | Options value |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -104,15 +97,15 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 | 排查建议 |
+| resultCode | resultStatus | Description | Troubleshooting |
 |------------|--------------|------|----------|
-| `SUCCESS` | S | 成功 | — |
-| `PARAM_ILLEGAL` | F | 参数非法 | 确认 `region` 为 ISO 3166 两位代码、`currency` 为 ISO 4217 代码；查询钱包模板时确认 `accountType` 为 `DIGITAL_WALLET` 且提供 `walletBrandName` |
-| `UN_SUPPORT_BUSINESS` | F | 不支持的业务 | 确认参数值在支持范围内后重试 |
-| `USER_NOT_EXIST` | F | 用户不存在 | 使用有效的用户凭证重试 |
+| `SUCCESS` | S | Success | — |
+| `PARAM_ILLEGAL` | F | Invalid parameters | Confirmed `region` as ISO 3166 two codes, `currency` as ISO 4217 codes. Confirmed as `accountType` as `DIGITAL_WALLET` and provided `walletBrandName` when searching for wallet templates |
+| `UN_SUPPORT_BUSINESS` | F | Not supported | Retry after confirming parameter values in support range |
+| `USER_NOT_EXIST` | F | User does not exist | Retry using a valid user voucher |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

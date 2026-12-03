@@ -1,47 +1,39 @@
-# List Deals 接口接入指引
+# List Deals integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-分页查询 FX 交易记录列表，支持按卖出币种、买入币种、交易状态和创建时间范围过滤。采用游标分页，适用于交易对账、批量跟踪交易状态等场景。
+## Overview
 
-## 官方文档
+List FX deals with cursor pagination. Filter by sell currency, buy currency, deal status, and creation time range. Use it to reconcile deals and track statuses in bulk.
 
-- [list_deals 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/list_deals)
-- 枚举取值（`DealType`、`DealStatus`、`DealMode`）见 [Deal Overview](https://docs.worldfirst.com/wfdocs/api-sdk/deal_overview)
+## Official documentation
 
-## 请求地址
+- [list_deals official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/list_deals)
+- Embrace value (`DealType`, `DealStatus`, `DealMode`) see [Deal Overview](https://docs.worldfirst.com/wfdocs/api-sdk/deal_overview)
+
+## Endpoint
 
 `POST /api/open/v1/fx/deals/list`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2026-04-02T04:09:30+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2026-04-02T04:09:30+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `limit` | integer | No | 每页记录数，取值范围 1-100；不传时默认 20 |
-| `cursor` | string | No | 分页游标；首次请求省略，后续请求传入上次响应的 `nextCursor` 或 `prevCursor` |
-| `sellCurrency` | string | No | 按卖出币种过滤（ISO 4217 三字母代码，如 `USD`） |
-| `buyCurrency` | string | No | 按买入币种过滤（ISO 4217 三字母代码，如 `HKD`） |
-| `status` | string | No | 按交易状态过滤（DealStatus 枚举） |
-| `fromCreatedAt` | datetime | No | 创建时间范围起始（ISO 8601 格式），与 `toCreatedAt` 配合使用时最大跨度 31 天 |
-| `toCreatedAt` | datetime | No | 创建时间范围结束（ISO 8601 格式） |
+### Cursor pagination
 
-### 游标分页说明
+- **Initial request**: No transmission `cursor`, API returns `nextCursor`
+- **Follow-up request**: Send the last response to `nextCursor` as `cursor`
+- **Last Page**: `nextCursor` is `null`, meaning no more data
+- **Time frame**: The maximum span between `fromCreatedAt` and `toCreatedAt` is 31 days, and the excess query needs to be reduced in time window batches
 
-- **首次请求**：不传 `cursor`，API 返回 `nextCursor`
-- **后续请求**：将上次响应的 `nextCursor` 作为 `cursor` 传入
-- **最后一页**：`nextCursor` 为 `null`，表示无更多数据
-- **时间范围**：`fromCreatedAt` 与 `toCreatedAt` 的最大跨度为 31 天，超范围查询需缩小时间窗口分批拉取
-
-### 请求示例
+### Request example
 
 ```json
 {
@@ -52,7 +44,7 @@
 }
 ```
 
-> 带游标的后续请求示例：
+> Examples of follow-up requests with cursor:
 
 ```json
 {
@@ -64,72 +56,65 @@
 }
 ```
 
-## 响应参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `items` | array[DealRecord] | 交易记录列表 |
-| `nextCursor` | string | 下一页游标，有更多结果时返回 |
-| `prevCursor` | string | 上一页游标，存在上一页时返回 |
+## Response parameters
 
 ### DealRecord Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `id` | string | 交易唯一标识符 |
-| `dealType` | string | 交易类型（DealType 枚举） |
-| `quote` | DealQuote | 本笔交易使用的报价信息 |
-| `sellAmount` | Amount | 卖出金额 |
-| `buyAmount` | Amount | 买入金额 |
-| `creditSupport` | CreditSupport | 保证金与信用额度信息，仅 `dealType` 为 FORWARD 时返回 |
-| `settlementPeriod` | SettlementPeriod | 结算周期信息，`dealType` 为 UNFUNDED_SPOT 或 FORWARD 时返回 |
-| `unSettleBuyAmount` | Amount | 未结算买入金额，`dealType` 为 UNFUNDED_SPOT/FORWARD 且 `status` 为 PROCESSING/CANCELLED 时返回 |
-| `unSettleSellAmount` | Amount | 未结算卖出金额，条件同上 |
-| `cancelFeeAmount` | Amount | 取消费用金额，`status` 为 CANCELLED 时返回 |
-| `status` | string | 当前交易状态（DealStatus 枚举） |
-| `createdAt` | datetime | 交易创建时间（ISO 8601 格式） |
-| `settledAt` | datetime | 交易结算时间，`status` 为 SUCCESS 时返回 |
-| `cancelledAt` | datetime | 交易取消时间，`status` 为 CANCELLED 时返回 |
-| `failedAt` | datetime | 交易失败时间，`status` 为 FAILED 时返回 |
-| `failureCode` | string | 失败结果码，`status` 为 FAILED 时返回 |
-| `failureMessage` | string | 失败原因描述，`status` 为 FAILED 时返回 |
+| `id` | string | Unique Identifier for Transactions |
+| `dealType` | string | Transaction type (enumerate DealType) |
+| `quote` | DealQuote | Quote information for this transaction |
+| `sellAmount` | Amount | Sell amount |
+| `buyAmount` | Amount | Buy amount |
+| `creditSupport` | CreditSupport | Guarantee and credit information, return only `dealType` when FORWARD |
+| `settlementPeriod` | SettlementPeriod | Settlement cycle information returns when `dealType` is UNFUNDED_SPOT or FORWARD |
+| `unSettleBuyAmount` | Amount | Unsettled purchase amount, `dealType` returns when UNFUNDED_SPOT/FORWARD and `status` PROCESSING/CANCELLED |
+| `unSettleSellAmount` | Amount | Unsettled sales amount, condition as above |
+| `cancelFeeAmount` | Amount | Cancel fee amount, return when `status` CANCELLED |
+| `status` | string | Current transaction status (DealStatus enumeration) |
+| `createdAt` | datetime | Transaction creation time (in ISO 8601 format) |
+| `settledAt` | datetime | Transaction settlement time, `status` returns when SUCCESS |
+| `cancelledAt` | datetime | Transactions cancelled, `status` returns when CANCELLED |
+| `failedAt` | datetime | Transaction failed time, `status` returns when FAILED |
+| `failureCode` | string | Failed result code, `status` returns when FAILED |
+| `failureMessage` | string | Description of the cause of failure, `status` returns when FAILED |
 
 ### DealQuote Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `quoteId` | string | 创建本笔交易使用的报价 ID |
-| `currencyPair` | string | 货币对，格式为 `sell/buy`（如 `USD/HKD`） |
-| `clientRate` | decimal | 成交汇率，8 位小数 |
-| `effectiveAt` | datetime | 报价生效时间（ISO 8601 格式） |
-| `expiresAt` | datetime | 报价过期时间（ISO 8601 格式） |
+| `quoteId` | string | Quote ID used to create this deal. |
+| `currencyPair` | string | Currency pair, in `sell/buy` (e.g. `USD/HKD`) |
+| `clientRate` | decimal | Dealed exchange rate, 8-bit decimal |
+| `effectiveAt` | datetime | Quote Entry into Force Time (in ISO 8601 format) |
+| `expiresAt` | datetime | Quote interpretation time (in ISO 8601 format) |
 
 ### CreditSupport Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `marginCurrency` | string | 保证金币种（ISO 4217） |
-| `marginAmount` | Amount | 本笔交易冻结的保证金金额 |
-| `creditLineAmount` | Amount | 本笔交易占用的信用额度 |
-| `creditLineBaseAmount` | Amount | 本笔交易的信用额度基准金额 |
+| `marginCurrency` | string | Guaranteed gold currency (ISO 4217) |
+| `marginAmount` | Amount | Guarantee amount frozen in this transaction |
+| `creditLineAmount` | Amount | Credit level occupied by this transaction |
+| `creditLineBaseAmount` | Amount | Credit line base amount for this transaction |
 
 ### SettlementPeriod Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `startDate` | string | 结算开始日期（`YYYY-MM-DD`），`FORWARD` 且 `mode` 为 `WINDOWED` 时返回 |
-| `endDate` | string | 结算结束日期（`YYYY-MM-DD`） |
-| `mode` | string | 结算日期模式（DealMode 枚举）：`FIXED`、`FLEXIBLE`、`WINDOWED` |
+| `startDate` | string | Settlement start date (`YYYY-MM-DD`], `FORWARD` and `mode` returns when `WINDOWED` |
+| `endDate` | string | Settlement end date (`YYYY-MM-DD`) |
+| `mode` | string | Settlement date mode (DealMode list): `FIXED`, `FLEXIBLE`, `WINDOWED` |
 
 ### Amount Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `currency` | string | 币种代码（ISO-4217） |
-| `value` | integer | 金额值，最小货币单位（如 USD 100.00 → value = 10000） |
+| `currency` | string | Currency code (ISO-4217) |
+| `value` | integer | Amount value, MINOR CURRENcy unit (e.g. USD 100.00  value = 10000) |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -160,16 +145,16 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 | Troubleshooting |
+| resultCode | resultStatus | Description | Troubleshooting |
 |------------|--------------|------|-----------------|
-| `SUCCESS` | S | 查询成功 | — |
-| `PARAM_ILLEGAL` | F | 参数非法 | 检查 `limit` 是否在 1-100 区间，`fromCreatedAt`/`toCreatedAt` 是否为合法 ISO 8601 格式且跨度不超过 31 天 |
-| `USER_NOT_EXIST` | F | 用户不存在或未完成 KYC 验证 | 完成 KYC 验证后再查询交易 |
-| `AUTHORIZATION_NOT_EXIST` | F | 授权关系不存在 | 确认 `account-id` 请求头引用的是您 client 下已授权的子商户 |
-| `UNKNOWN_EXCEPTION` | U | 未知异常，可重试 | 稍后重试，若问题持续联系技术支持 |
+| `SUCCESS` | S | Query succeeded | — |
+| `PARAM_ILLEGAL` | F | Invalid parameters | Check whether `limit` is valid between 1-100 and `fromCreatedAt` / `toCreatedAt` in ISO 8601 format and does not exceed 31 days |
+| `USER_NOT_EXIST` | F | The user does not exist or has not completed KYC verification. | Finish KYC Verify and search for transactions |
+| `AUTHORIZATION_NOT_EXIST` | F | Authorization does not exist | Confirm `account-id` The reference to the request is to the sub-business that you authorized under your client. |
+| `UNKNOWN_EXCEPTION` | U | Unknown error, retry | Try again later, if the problem continues to contact technical support |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

@@ -9,7 +9,8 @@
       "properties": {
         "id": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Caldholdr unique identifier returned by create_a_cardholdr, with a maximum of 64 characters"
         }
       },
       "required": [
@@ -20,18 +21,21 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "id": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Caldholdr unique identifier, max. 64 characters"
         },
         "type": {
           "type": "string",
           "enum": [
             "EMPLOYEE",
             "SHAREHOLDER"
-          ]
+          ],
+          "description": "Cardholdr Type (CardholderType Embrace)"
         },
         "status": {
           "type": "string",
@@ -39,7 +43,8 @@
             "PENDING",
             "ACTIVE",
             "FAILED"
-          ]
+          ],
+          "description": "Caldholdr current status (CardholderStatus list), post-create field pol was informed of the audit results"
         },
         "personInfo": {
           "type": "object",
@@ -50,14 +55,17 @@
             "dateOfBirth": {
               "type": "string"
             }
-          }
+          },
+          "description": "Cardholdr Personal Information"
         },
         "nationality": {
-          "type": "string"
+          "type": "string",
+          "description": "Cardholdr Nationality, ISO 3166-1 alpha-3 Tri-letter country code"
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Cardholdr creation time (in ISO 8601 format)"
         }
       },
       "required": [

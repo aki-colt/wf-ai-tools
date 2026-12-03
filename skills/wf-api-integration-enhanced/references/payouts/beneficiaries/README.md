@@ -1,72 +1,72 @@
-# 收款人（Beneficiaries）模块
+# Beneficiary (Beneficiaries) module
 
-## 官方文档
+## Official documentation
 
-- [WorldFirst 开发者文档 - Beneficiaries](https://docs.worldfirst.com/wfdocs/api-sdk/beneficiaries_overview)
+- [WorldFirst Developer Document - Beneficiaries](https://docs.worldfirst.com/wfdocs/api-sdk/beneficiaries_overview)
 
-## 接口列表
+## Endpoints
 
-| 接口 | 目录 | 说明 | Endpoint |
+| Endpoint | Directory | Description | Endpoint |
 |------|------|------|----------|
-| 查询字段模板 | `query-beneficiary-template/GUIDE.md` | 查询指定地区/币种/账户类型的收款人字段模板 | `POST /api/open/v1/beneficiaries/queryTemplate` |
-| 创建收款人 | `create-a-beneficiary/GUIDE.md` | 注册新的收款人（银行账户或数字钱包） | `POST /api/open/v1/beneficiaries/create` |
-| 查询收款人 | `query-a-beneficiary/GUIDE.md` | 根据 ID 查询收款人详情 | `POST /api/open/v1/beneficiaries/query` |
-| 列表查询 | `list-beneficiaries/GUIDE.md` | 分页查询收款人列表 | `POST /api/open/v1/beneficiaries/list` |
-| 更新收款人 | `update-a-beneficiary/GUIDE.md` | 更新已激活收款人信息 | `POST /api/open/v1/beneficiaries/update` |
-| 删除收款人 | `delete-a-beneficiary/GUIDE.md` | 永久删除收款人 | `POST /api/open/v1/beneficiaries/delete` |
-| 校验收款人 | `validate-a-beneficiary/GUIDE.md` | 预校验收款人信息（不实际创建） | `POST /api/open/v1/beneficiaries/validate` |
+| Query Field Templates | `query-beneficiary-template/GUIDE.md` | Queries the field template for the specified area/currency/account type | `POST /api/open/v1/beneficiaries/queryTemplate` |
+| Create beneficial | `create-a-beneficiary/GUIDE.md` | Register a new register (bank account or digital wallet) | `POST /api/open/v1/beneficiaries/create` |
+| Query | `query-a-beneficiary/GUIDE.md` | Queries from ID beneficial details | `POST /api/open/v1/beneficiaries/query` |
+| List Query | `list-beneficiaries/GUIDE.md` | Page Break Query List | `POST /api/open/v1/beneficiaries/list` |
+| Update | `update-a-beneficiary/GUIDE.md` | Update activated beneficial information | `POST /api/open/v1/beneficiaries/update` |
+| Remove | `delete-a-beneficiary/GUIDE.md` | permanently delete | `POST /api/open/v1/beneficiaries/delete` |
+| School Acceptance | `validate-a-beneficiary/GUIDE.md` | Pre-cacptance person information (not actually created) | `POST /api/open/v1/beneficiaries/validate` |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../common/README.md)配置 HTTPS 和认证，从目标接口的 `GUIDE.md` 及同目录的 `payloads.schema.json` 获取请求和响应规则。
+Configure HTTPS and authentication using the [common integration guide](../../common/README.md). Read the endpoint's `GUIDE.md` and adjacent `payloads.schema.json` for request and response rules.
 
-## 对接流程
+## Integration workflow
 
-### 推荐接入顺序
+### Recommended Access Order
 
-1. 查询字段模板 → 了解需要的字段
-2. 创建收款人 → 获取 beneficiaryId
-3. 查询收款人 → 确认收款人状态（需达到 ACTIVE）
-4. 列表查询 → 管理已创建的收款人
-5. 更新/删除/校验 → 按需操作
+1. Query Field Template  Know the required fields
+2. Create Payee  Fetch beneficiaryId
+3. Query beneficial — confirm beneficial status (to be reached ACTIVE)
+4. List Query  Manage created beneficial
+5. Update/delete/check as required
 
-## 注意事项
+## Implementation notes
 
-- 创建收款人后状态为 `PROCESSING`，需通过风控审核后变为 `ACTIVE` 才可用于代发
-- `accountType` 决定需要提供 `bankDetails`（BANK_ACCOUNT）还是 `walletDetails`（DIGITAL_WALLET）
-- 删除操作不可逆，删除后的 ID 不可在代发请求中复用
-- 仅 `ACTIVE` 状态的收款人可更新
-- 建议先调用 `validate` 接口校验信息完整性，再调用 `create` 实际创建
+- Create beneficial after status as `PROCESSING` to be converted to `ACTIVE` only after wind control
+- `accountType` decides whether to provide `bankDetails` (BANK_ACCOUNT) or `walletDetails` (DIGITAL_WALLET)
+- Remove Operation Unreversible, Deleted ID cannot be reused in Payout Request
+- Only `ACTIVE` status beneficial can be updated
+- It is recommended to call the `validate` interface to verify the information integrity and then call `create` to create it.
 
-## 枚举参考
+## Enum reference
 
 ### BeneficiaryStatus
 
-| 值 | 说明 |
+| Value | Description |
 |----|------|
-| `PROCESSING` | 创建中，等待风控审核 |
-| `ACTIVE` | 已激活，可用于代发 |
-| `REJECTED` | 审核拒绝，检查 failureReason 后重新创建 |
-| `DELETED` | 已删除，ID 不可复用 |
+| `PROCESSING` | Create, awaiting wind control clearance |
+| `ACTIVE` | Activated, available for payout |
+| `REJECTED` | Audit denied, recreate after checking failureReason |
+| `DELETED` | Deleted, ID cannot be reused |
 
 ### AccountType
 
-| 值 | 说明 |
+| Value | Description |
 |----|------|
-| `BANK_ACCOUNT` | 银行账户，需提供 bankDetails |
-| `DIGITAL_WALLET` | 数字钱包，需提供 walletDetails |
+| `BANK_ACCOUNT` | Bank account, to be provided bankDetails |
+| `DIGITAL_WALLET` | Digital wallet, required walletDetails |
 
 ### EntityType
 
-| 值 | 说明 |
+| Value | Description |
 |----|------|
-| `COMPANY` | 企业 |
-| `PERSONAL` | 个人 |
+| `COMPANY` | Enterprise |
+| `PERSONAL` | Personal |
 
 ### RelationType
 
-| 值 | 说明 |
+| Value | Description |
 |----|------|
-| `SAME_NAME` | 同名账户 |
-| `THIRD_PARTY` | 第三方 |
-| `RELATED_MERCHANT` | 关联商户 |
+| `SAME_NAME` | Account with the same name |
+| `THIRD_PARTY` | Third parties |
+| `RELATED_MERCHANT` | Associated businesses |

@@ -5,27 +5,27 @@ description: Integrate or look up WorldFirst Classic HTTPS APIs (/amsin/api/v1/b
 
 # WorldFirst Classic API Skill
 
-通过 HTTPS 对接万里汇 (WorldFirst) Classic API，涵盖转账、代发、收款人管理、账户管理、账单查询和交易订单管理。经典接口使用 `/amsin/api/v1/business/`。如果接口以 `/api/open/v1/` 开头，使用 `wf-api-integration-enhanced`。
+Integrate with the WorldFirst Classic API over HTTPS for transfers, payouts, beneficiary management, account management, statement queries, and trade order management. Classic endpoints use `/amsin/api/v1/business/`. For endpoints under `/api/open/v1/`, use `wf-api-integration-enhanced`.
 
-## 选择接口
+## Select an endpoint
 
-1. 按 [模块索引、场景和澄清规则](references/routing.md) 确认用户的业务意图。
-2. 读目标模块 README，再读对应的 `GUIDE.md` 和同目录的 `payloads.schema.json`。用 Schema 核对请求和响应结构，用指引所链接的 Classic 官方文档核对场景条件、接口路径和错误码。
-3. 区分出站调用和入站通知。通知的幂等键和应答规则以该接口的 `GUIDE.md` 为准。
+1. Use the [module index, scenarios, and clarification rules](references/routing.md) to identify the user's business intent.
+2. Read the target module's README, then open the endpoint's `GUIDE.md` and its adjacent `payloads.schema.json`. Check the request and response structures against the schema. Confirm scenario conditions, endpoint paths, and error codes in the linked official Classic documentation.
+3. Identify whether you are making an outbound call or receiving a notification. Follow the endpoint guide for notification idempotency and acknowledgment rules.
 
-## 选择语言
+## Select a language
 
-查询接口信息时，直接提供契约和认证规则。需要编写代码时，优先使用用户指定的语言。用户未指定时，根据目标模块的源码、依赖清单和构建工具判断，并沿用其 HTTP、JSON 和密码学库。没有目标工程，或多语言工程有多个同样合适的模块时，请用户选择语言或模块。
+For API lookups, provide the contract and authentication rules directly. When writing code, use the language requested by the user. If the user did not specify a language, infer it from the target module's source files, dependency manifest, and build tools. Reuse the project's HTTP, JSON, and cryptography libraries. Ask the user to choose a language or module if there is no target project, or if several modules in a multilingual project are equally suitable.
 
-## 接入流程
+## Integration workflow
 
-1. 确认沙箱或生产网关地址和安全凭证来源。资金类场景按接口指引确认币种、渠道和幂等规则。
-2. 按 [通用接入指南](references/common/README.md) 实现 HTTPS 调用、RSA 签名与验签，复用工程已有封装。随 Skill 安装的 RSA 示例可用于核对原文签名流程。
-3. 实现请求映射、结果处理和回调。金额用最小货币单位表示，保留整数精度。
-4. 对照接口契约检查字段与条件，运行目标项目已有的构建、静态检查或相关测试。真实沙箱调用需要先确认授权、凭证及测试数据。
+1. Confirm the sandbox or production gateway and the source of the credentials. For financial operations, check the currency, channel, and idempotency rules in the endpoint guide.
+2. Use the [common integration guide](references/common/README.md) for HTTPS calls, RSA signing, and verification. Reuse wrappers in the target project. The RSA example bundled with the skill illustrates how to sign the original bytes.
+3. Implement request mapping, result handling, and callbacks. Represent amounts as integers in minor currency units.
+4. Verify fields and conditional rules against the API contract, then run the project's existing build, static checks, or relevant tests. Confirm authorization, credentials, and test data before making live sandbox calls.
 
-## 安全规则
+## Security rules
 
-- 从环境变量、部署侧配置或密钥管理服务加载凭证。避免记录凭证、签名和完整业务载荷，并区分沙箱和生产配置。
-- 使用 HTTPS，RSA 响应和异步通知必须验签。验签通过后再执行业务逻辑。
-- 转账和代发使用接口要求的唯一幂等 ID。通过查询或异步通知确认资金最终状态。
+- Load credentials from environment variables, deployment configuration, or a secrets manager. Keep sandbox and production configuration separate. Avoid logging credentials, signatures, and complete business payloads.
+- Use HTTPS, verify RSA signatures on responses and asynchronous notifications, and only then run business logic.
+- Use the unique idempotency ID required by each transfer or payout operation. Confirm the final financial status by querying the operation or receiving an asynchronous notification.

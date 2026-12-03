@@ -1,10 +1,10 @@
-# 卡片管理（Cards Management）模块
+# Card management module
 
-官方规格：[概览](https://docs.worldfirst.com/wfdocs/api-sdk/cards_management_overview)；核对日期：2026-11-18。
+Official specification: [Overview](https://docs.worldfirst.com/wfdocs/api-sdk/cards_management_overview). Check date: 2026-11-18.
 
-## 接口列表
+## Endpoints
 
-| 接口 | GUIDE 路径 | Endpoint |
+| Endpoint | GUIDE Path | Endpoint |
 |---|---|---|
 | `create_a_card` | [create-a-card/GUIDE.md](create-a-card/GUIDE.md) | `POST /api/open/v1/issuing/cards/create` |
 | `query_a_card` | [query-a-card/GUIDE.md](query-a-card/GUIDE.md) | `POST /api/open/v1/issuing/cards/query` |
@@ -12,20 +12,20 @@
 | `query_card_sensitive_info` | [query-card-sensitive-info/GUIDE.md](query-card-sensitive-info/GUIDE.md) | `POST /api/open/v1/issuing/cards/querySensitiveInfo` |
 | `update_a_card` | [update-a-card/GUIDE.md](update-a-card/GUIDE.md) | `POST /api/open/v1/issuing/cards/update` |
 
-## 集成流程与边界
+## Integration workflow and scope
 
-- 创建接口当前仅支持 `cardBrand=MASTERCARD`、`mediaType=VIRTUAL`；概览的 VISA/PHYSICAL 是资源枚举，不代表创建接口支持。cardholderId 可选，budgetId 只能创建时设置。
-- email/mobilePhone/billingAddress 必填。创建默认异步；PENDING 不是已激活，应查询至 ACTIVE/FAILED。enableSyncActivation/threeDsFrictionless 仅属于创建请求。
-- 更新必须带 requestId 与 id，只传要改的字段；transactionLimits/authorizationControl 是整体替换。仅可请求 ACTIVE/FROZEN/CANCELLED；取消不可逆。
-- 限额按币种分组（最多 5 组，当前 USD），每组最多 4 周期；rangeAmount 为 Long 最小货币单位，至少 1。输入模型不包含只读 usedAmount/remainAmount。
-- MCC 允许/禁止列表互斥；allowedAuthTimes 至少 1；创建的激活时间须在未来，取消时间晚于激活时间。
-- 普通查询返回掩码卡号，敏感查询才返回完整 PAN/CVV/有效期。敏感响应及任何 JSON 序列化结果不得记录日志或写入异常；toString 固定脱敏，适配 Lombok 时必须保留该行为。不得将响应中的示例掩码当作真实返回契约。
+- Creating interfaces currently only supports `cardBrand=MASTERCARD`, `mediaType=VIRTUAL`. The overview of VISA/PHYSICAL is a resource list that does not represent creating interface support. cardholderId is optional, budgetId can only be set when creating.
+- email/mobilePhone/billingAddress create default step. PENDING is not activated, should be Queryed to ACTIVE/FAILED. enableSyncActivation/threeDsFrictionless is only for creation request.
+- Update must be with requestId and id, only the field to be changed. transactionLimits/authorizationControl is a whole replacement. Only ACTIVE/FROZEN/CANCELLED. Unreversible.
+- The limit is divided by currency (up to 5 groups, current USD), with a maximum of 4 cycles per group. rangeAmount is Long mini crisis units, at least 1. Input models do not contain read-only usedAmount/remainAmount.
+- The MCC allowlist and denylist are mutually exclusive. `allowedAuthTimes` must be at least 1. Activation must be in the future, and cancellation must be later than activation.
+- Normal query returns the mask card number, and sensitive query returns the complete PAN/CVV / value period. Sensitivity responses and any JSON serialization results shall not record logs or write anomalies. toString Fixed desensitization, which must be retained when matching Lombok. The example mask in the response shall not be used as a true return contract.
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../common/README.md)配置 HTTPS 和认证，从目标接口的 `GUIDE.md` 及同目录的 `payloads.schema.json` 获取请求和响应规则。
+Configure HTTPS and authentication using the [common integration guide](../../common/README.md). Read the endpoint's `GUIDE.md` and adjacent `payloads.schema.json` for request and response rules.
 
-## 枚举参考
+## Enum reference
 
 
 ### CardStatus

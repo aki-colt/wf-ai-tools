@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "inquiryStatementList 接口接入指引",
+  "title": "inquiryStatementList integration guide",
   "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/inquiry_statement_list and the versioned Classic endpoint guide.",
   "$ref": "#/$defs/request",
   "$defs": {
@@ -63,25 +63,31 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../common/payloads.schema.json#/$defs/Result",
+          "description": "`resultStatus` (S/F/U)"
         },
         "responseId": {
-          "type": "string"
+          "type": "string",
+          "description": "Response ID\n\nResponse condition: S."
         },
         "statementList": {
           "type": "array",
           "items": {
             "type": "object"
-          }
+          },
+          "description": "List of current records\n\nResponse condition: S."
         },
         "totalCount": {
-          "type": "integer"
+          "type": "integer",
+          "description": "Total number of records\n\nResponse condition: S."
         },
         "totalPageNumber": {
-          "type": "integer"
+          "type": "integer",
+          "description": "Total number of pages\n\nResponse condition: S."
         },
         "currentPageNumber": {
-          "type": "integer"
+          "type": "integer",
+          "description": "Current Page Number\n\nResponse condition: S."
         },
         "feeItemType": {
           "type": "string"

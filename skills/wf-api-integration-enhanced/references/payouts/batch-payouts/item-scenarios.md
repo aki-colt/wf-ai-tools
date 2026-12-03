@@ -1,6 +1,6 @@
-# 批量代发项：场景字段
+# Catch payout entry: scene field
 
-来源：[Create a Payout](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_payout)，核对日期 2026-11-18。以下列出可用于 addItems 的项字段。按本页所选场景检查必填字段和条件字段。批次配置与报价信息按各自的接口指引处理。
+Source: [Create a Payout](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_payout), reconciliation dates 2026-11-18. Listed below are the entry fields that can be used for addItems. Checked field and condition fields by selected scenes on this page. Batch configuration and quite information are handled according to their interfaces.
 
 ## PAY_INTO_BANK_ACCOUNT
 
@@ -717,17 +717,17 @@ Bank transfer reference text. May appear on the beneficiary's bank statement, de
 #### transferMemo (string)
 
 Internal transfer memo for your own records. Not visible to the beneficiary.
-## 批次通用选项
+## Batch Common Options
 
-以下字段只在创建批次时传，不放入 items[]。来自官方 Create a Payout 的同名选项定义：
+The following fields are only given when creating batches, without placing item[]. The definition of the same name option from the official Create a Payout:
 
-| 字段 | 取值与约束 |
+| Fields | Values and Constraints |
 |---|---|
-| fvtPreference | NEED_FVT：请求全额到账，由付款方承担中间行费用 |
-| oboPreference | NEED_OBO：支持 OBO 的渠道传递 payer 信息；NO_OBO：不应用 OBO |
-| paymentType | LOCAL：本地清算；CROSS：跨境电汇；与 paymentNetwork 成对提供 |
+| fvtPreference | NEED_FVT: Request for full payment, intermediate line costs to pay by payer |
+| oboPreference | NEED_OBO: Channel to transmit payer information to support OBO NO_OBO: does not apply OBO |
+| paymentType | LOCAL: Local liquidation. CROSS: Cross-border wire transfers ... provided in pair with paymentNetwork |
 
-## 场景枚举
+## Scene Enumeration
 
 
 

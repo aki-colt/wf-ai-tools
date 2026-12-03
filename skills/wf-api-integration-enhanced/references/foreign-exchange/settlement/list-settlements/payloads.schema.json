@@ -10,32 +10,40 @@
         "limit": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 100
+          "maximum": 100,
+          "description": "Number of records per page, range of values 1-100. Default when not transmitted 20"
         },
         "cursor": {
-          "type": "string"
+          "type": "string",
+          "description": "Initial request omitted, follow-up request passed on to last responded `nextCursor` or `prevCursor`"
         },
         "dealId": {
-          "type": "string"
+          "type": "string",
+          "description": "Press Linked translation ID filter"
         },
         "sellCurrency": {
           "type": "string",
-          "pattern": "^[A-Z]{3}$"
+          "pattern": "^[A-Z]{3}$",
+          "description": "Filter on sale currency (ISO 4217 triletter code)"
         },
         "buyCurrency": {
           "type": "string",
-          "pattern": "^[A-Z]{3}$"
+          "pattern": "^[A-Z]{3}$",
+          "description": "Filter on purchase currency (ISO 4217 triletter code)"
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Filter on Settlement Status (SettlementStatus enumeration)"
         },
         "fromCreatedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Create time range start (in ISO 8601 format). Maximum query span 30 days"
         },
         "toCreatedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "End of creation time frame (in ISO 8601 format)"
         },
         "requestIds": {
           "type": "array"
@@ -46,7 +54,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "items": {
           "type": "array",
@@ -135,13 +144,16 @@
                 "type": "string"
               }
             }
-          }
+          },
+          "description": "Settlement Record List"
         },
         "nextCursor": {
-          "type": "string"
+          "type": "string",
+          "description": "Next Cursor, return when more results are available"
         },
         "prevCursor": {
-          "type": "string"
+          "type": "string",
+          "description": "Previous Cursor"
         }
       },
       "required": [

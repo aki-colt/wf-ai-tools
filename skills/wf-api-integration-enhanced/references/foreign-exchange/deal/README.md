@@ -1,135 +1,135 @@
-# 外汇交易（Deal）模块
+# Foreign transaction (Deal) module
 
-## 官方文档
+## Official documentation
 
-- [WorldFirst 开发者文档 - Deal Overview](https://docs.worldfirst.com/wfdocs/api-sdk/deal_overview)
+- [WorldFirst Developer Document - Deal Overview](https://docs.worldfirst.com/wfdocs/api-sdk/deal_overview)
 - [create_a_deal](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_deal) | [query_a_deal](https://docs.worldfirst.com/wfdocs/api-sdk/query_a_deal) | [cancel_a_deal](https://docs.worldfirst.com/wfdocs/api-sdk/cancel_a_deal) | [list_deals](https://docs.worldfirst.com/wfdocs/api-sdk/list_deals) | [list_margin_charge_records](https://docs.worldfirst.com/wfdocs/api-sdk/list_margin_charge_records)
 
-## 接口列表
+## Endpoints
 
-| 接口 | 目录 | 说明 | Endpoint |
+| Endpoint | Directory | Description | Endpoint |
 |------|------|------|----------|
-| 创建交易 | `create-deal/GUIDE.md` | 使用有效报价执行 FX 交易，支持 SPOT/UNFUNDED_SPOT/FORWARD | `POST /api/open/v1/fx/deals/create` |
-| 查询交易 | `query-deal/GUIDE.md` | 通过交易 ID 检索完整交易详情，跟踪结算状态 | `POST /api/open/v1/fx/deals/query` |
-| 取消交易 | `cancel-deal/GUIDE.md` | 取消尚未结算的交易，仅 PROCESSING 状态可取消 | `POST /api/open/v1/fx/deals/cancel` |
-| 查询交易列表 | `list-deals/GUIDE.md` | 分页查询交易记录，支持按卖出/买入币种、状态、创建时间范围过滤 | `POST /api/open/v1/fx/deals/list` |
-| 查询保证金追缴记录 | `list-margin-charge-records/GUIDE.md` | 分页查询远期交易的保证金追缴记录，支持按交易 ID、场景、状态、创建时间范围过滤 | `POST /api/open/v1/fx/deals/listMarginChargeRecords` |
+| Create transaction | `create-deal/GUIDE.md` | Execute a FX deal with a valid quote. Supports SPOT/UNFUNDED_SPOT/FORWARD. | `POST /api/open/v1/fx/deals/create` |
+| Query transactions | `query-deal/GUIDE.md` | Retrieve complete transaction details through transaction ID, track settlement status | `POST /api/open/v1/fx/deals/query` |
+| Cancel transaction | `cancel-deal/GUIDE.md` | Cancel unsettled transactions, PROCESSING status only can be cancelled | `POST /api/open/v1/fx/deals/cancel` |
+| Query Transaction List | `list-deals/GUIDE.md` | Query transaction records by page, supporting the creation of time-frame filters by selling/ buying currency, status | `POST /api/open/v1/fx/deals/list` |
+| Check bond recovery records | `list-margin-charge-records/GUIDE.md` | Page-by-page query for deposit recovery records for forward transactions, supporting transaction ID, scene, status, create time-frame filters | `POST /api/open/v1/fx/deals/listMarginChargeRecords` |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../common/README.md)配置 HTTPS 和认证，从目标接口的 `GUIDE.md` 及同目录的 `payloads.schema.json` 获取请求和响应规则。
+Configure HTTPS and authentication using the [common integration guide](../../common/README.md). Read the endpoint's `GUIDE.md` and adjacent `payloads.schema.json` for request and response rules.
 
-## 注意事项
+## Implementation notes
 
 ### create_a_deal
-- `requestId` 必填，幂等 ID 用于防止重复提交，每次创建请求必须唯一
-- `quoteId` 必填，从 Quote API 获取，报价必须在创建交易时有效且未过期
-- 交易类型由报价决定：SPOT 自动结算，UNFUNDED_SPOT 和 FORWARD 需通过 Settlement API 显式结算
-- FORWARD 交易需要保证金管理，创建时会冻结初始保证金
-- 远期交易需要有效的 LEI（Legal Entity Identifier）注册
+- `requestId` is required. Use a unique idempotency ID for each create request to prevent duplicate submissions.
+- `quoteId` is required. Obtain it from the Quote API and ensure it is valid and unexpired when creating the deal.
+- The quote determines the deal type. SPOT settles automatically. UNFUNDED_SPOT and FORWARD require explicit settlement through the Settlement API.
+- FORWARD The transaction requires security management, which freezes the initial bond when created
+- Forward transactions need to be registered as valid LEI (Legal Agency Identifier)
 
 ### query_a_deal
-- `id` 必填，必须是当前账户创建的有效交易
-- 响应字段根据交易类型和状态有条件返回：
-  - `creditSupport`：仅 FORWARD 交易返回
-  - `settlementPeriod`：仅 UNFUNDED_SPOT 和 FORWARD 交易返回
-  - `unSettleBuyAmount`/`unSettleSellAmount`：仅 UNFUNDED_SPOT/FORWARD 且状态为 PROCESSING/CANCELLED 时返回
-  - `cancelFeeAmount`：仅状态为 CANCELLED 时返回
-  - `settledAt`：仅结算后返回
-  - `failedAt`/`failureCode`/`failureMessage`：仅状态为 FAILED 时返回
+- `id` required, must be a valid transaction created by the current account
+- Reply field returns conditionally according to transaction type and status:
+  - `creditSupport`: Only FORWARD transactions return
+  - `settlementPeriod`: Only UNFUNDED_SPOT and FORWARD transactions return
+  - `unSettleBuyAmount` / `unSettleSellAmount`: only UNFUNDED_SPOT/FORWARD returns when the status is PROCESSING/CANCELLED
+  - `cancelFeeAmount`: Return only when status is CANCELLED
+  - `settledAt`: Return only after settlement
+  - `failedAt` / `failureCode` / `failureMessage`: returns only when the status is FAILED
 
 ### cancel_a_deal
-- `id` 必填，交易必须处于 PROCESSING 状态且属于当前账户
-- 取消成功后状态变为 CANCELLED，`cancelledAt` 填充取消时间戳
-- 根据交易类型可能收取取消费用（`cancelFeeAmount`）
-- UNFUNDED_SPOT 和 FORWARD 取消后会填充 `unSettleBuyAmount` 和 `unSettleSellAmount`
-- 已结算（SUCCESS）或已失败（FAILED）的交易不可取消
+- `id` Required, the transaction must be in PROCESSING status and belong to the current account
+- After cancellation status becomes CANCELLED, `cancelledAt` fill cancel time stamp
+- Cancellation fees may be charged according to transaction type (`cancelFeeAmount`)
+- UNFUNDED_SPOT and FORWARD will be filled when cancelled `unSettleBuyAmount` and `unSettleSellAmount`
+- Transactions settled (SUCCESS) or failed (FAILED) are irrevocable
 
 ### list_deals
-- 所有请求参数均可选：`limit` 不传时默认 20，取值范围 1-100
-- 采用游标分页：首次不传 `cursor`，后续传入上次响应的 `nextCursor`；`nextCursor` 为 `null` 表示已到最后一页
-- `fromCreatedAt`/`toCreatedAt` 最大查询跨度 31 天，超出需拆分时间窗口分批拉取
-- `items` 中每笔交易的结构与 `query_deal` 响应一致，可复用 `DealRecord` 理解
-- 响应字段按交易类型和状态有条件返回：
-  - `creditSupport`：仅 FORWARD 交易返回
-  - `settlementPeriod`：仅 UNFUNDED_SPOT 和 FORWARD 交易返回
-  - `unSettleBuyAmount`/`unSettleSellAmount`：仅 UNFUNDED_SPOT/FORWARD 且状态为 PROCESSING/CANCELLED 时返回
-  - `cancelFeeAmount`：仅状态为 CANCELLED 时返回
-  - `settledAt`：仅结算后返回
-  - `failedAt`/`failureCode`/`failureMessage`：仅状态为 FAILED 时返回
-- 仅需查单笔完整详情时，优先用 `query_deal`；批量对账与状态跟踪用本接口
+- All request fields are optional. `limit` defaults to 20 and accepts values from 1 to 100.
+- Use cursor pagation: No first transmission `cursor`, follow-up to last response `nextCursor`. `nextCursor` is `null` indicates that it has reached the last page
+- `fromCreatedAt` / `toCreatedAt` Maximum Query Range 31 days, extra than the time window to split
+- The structure of each transaction in `items` is consistent with the `query_deal` response, reusable `DealRecord` understand
+- Reply field returns conditionally by transaction type and status:
+  - `creditSupport`: Only FORWARD transactions return
+  - `settlementPeriod`: Only UNFUNDED_SPOT and FORWARD transactions return
+  - `unSettleBuyAmount` / `unSettleSellAmount`: only UNFUNDED_SPOT/FORWARD returns when the status is PROCESSING/CANCELLED
+  - `cancelFeeAmount`: Return only when status is CANCELLED
+  - `settledAt`: Return only after settlement
+  - `failedAt` / `failureCode` / `failureMessage`: returns only when the status is FAILED
+- Use `query_deal`. Batch reconciliations with status track interface when only full details are checked
 
 ### list_margin_charge_records
-- 所有请求参数均可选：`limit` 不传时默认 20，取值范围 1-100
-- 采用游标分页：首次不传 `cursor`，后续传入上次响应的 `nextCursor`；`nextCursor` 为 `null` 表示已到最后一页
-- `fromCreatedAt`/`toCreatedAt` 最大查询跨度 31 天，超出需拆分时间窗口分批拉取
-- 仅远期（FORWARD）交易存在保证金追缴记录，SPOT 交易无保证金
-- 响应字段按状态有条件返回：
-  - `cancelReason`/`cancelledAt`：仅 `status` 为 CANCELLED 时返回
-  - `succeededAt`：仅 `status` 为 SUCCESS 时返回
-  - `closedOutAt`：仅 `status` 为 CLOSED_OUT 时返回
-  - `closeOutAt`：触发强平时返回
-  - `failedAt`：`status` 为 FAILED 时返回
-  - `dueAt`：保证金缴纳截止时间，适用时返回（`PENDING`/`OVERDUE` 中间态用于催缴判断）
+- All request fields are optional. `limit` defaults to 20 and accepts values from 1 to 100.
+- Use cursor pagation: No first transmission `cursor`, follow-up to last response `nextCursor`. `nextCursor` is `null` indicates that it has reached the last page
+- `fromCreatedAt` / `toCreatedAt` Maximum Query Range 31 days, extra than the time window to split
+- Only forward (FORWARD) transactions have a record of collection of deposits, SPOT transactions without a bond
+- Reply field returns conditionally with status:
+  - `cancelReason` / `cancelledAt`: return only `status` as CANCELLED
+  - `succeededAt`: only `status` returns when SUCCESS
+  - `closedOutAt`: only `status` returns when CLOSED_OUT
+  - `closeOutAt`: Trigger return at strong average
+  - `failedAt`: `status` returns when FAILED
+  - `dueAt`: Guarantee payment deadline returned (`PENDING` / `OVERDUE` meso-state used to press judgement) when applicable
 
-## 枚举类型说明
+## Enum reference
 
-### DealType（交易类型）
+### DealType (type of transaction)
 
-| 取值 | 说明 |
+| Value | Description |
 |------|------|
-| `SPOT` | 标准即期交易，自动结算 |
-| `UNFUNDED_SPOT` | 无资金即期交易，需要通过 Settlement API 显式结算 |
-| `FORWARD` | 远期交易，需要保证金与结算周期 |
+| `SPOT` | Standard spot transactions, automatic settlement |
+| `UNFUNDED_SPOT` | Unfunded spot-off transactions need to be cleared through Settlement API |
+| `FORWARD` | Forward transactions, requiring bond and settlement period |
 
-### DealStatus（交易状态）
+### DealStatus (transaction status)
 
-| 取值 | 说明 |
+| Value | Description |
 |------|------|
-| `PROCESSING` | 交易正在处理中，等待结算 |
-| `SUCCESS` | 交易已成功完成并结算 |
-| `CANCELLED` | 交易已被用户或系统取消 |
-| `FAILED` | 交易在处理过程中失败 |
+| `PROCESSING` | Transactions in process, awaiting settlement |
+| `SUCCESS` | Transactions successfully completed and settled |
+| `CANCELLED` | Transactions cancelled by user or system |
+| `FAILED` | Transactions failed in processing |
 
-### DealMode（结算模式）
+### DealMode (settlement mode)
 
-| 取值 | 说明 |
+| Value | Description |
 |------|------|
-| `FIXED` | 固定结算日期 |
-| `FLEXIBLE` | 灵活结算日期 |
-| `WINDOWED` | 窗口结算周期（需要 `startDate`） |
+| `FIXED` | Fixed settlement date |
+| `FLEXIBLE` | Flexible settlement date |
+| `WINDOWED` | Window Settlement Cycle (Requirement `startDate`) |
 
-### MarginScene（保证金场景）
+### MarginScene
 
-| 取值 | 说明 |
+| Value | Description |
 |------|------|
-| `INITIAL_MARGIN` | 创建交易时要求的初始保证金 |
-| `ADDITION_MARGIN` | 因市场波动而追加的保证金 |
-| `RELEASE_MARGIN` | 结算或取消后释放的保证金 |
+| `INITIAL_MARGIN` | Initial bond required to create the transaction |
+| `ADDITION_MARGIN` | Additional bonds due to market fluctuations |
+| `RELEASE_MARGIN` | Bonds released after settlement or cancellation |
 
-### MarginAction（保证金动作）
+### MarginAction (Guardy action)
 
-| 取值 | 说明 |
+| Value | Description |
 |------|------|
-| `FREEZE` | 冻结（锁定）保证金资金 |
-| `UNFREEZE` | 解冻（释放）保证金资金 |
+| `FREEZE` | Freezing (locking) deposit funds |
+| `UNFREEZE` | Unfrozen (release) bond funds |
 
-### MarginChargeStatus（保证金追缴状态）
+### MarginChargeStatus (Secure recovery status)
 
-| 取值 | 说明 |
+| Value | Description |
 |------|------|
-| `PENDING` | 保证金追缴待处理 |
-| `OVERDUE` | 保证金追缴已逾期，当前处于宽限期内 |
-| `CLOSED_OUT` | 因违约已强制平仓 |
-| `SUCCESS` | 保证金追缴或释放成功完成 |
-| `FAILED` | 保证金追缴或释放失败 |
-| `CANCELLED` | 保证金追缴已取消 |
+| `PENDING` | Guarantee payments pending processing |
+| `OVERDUE` | The bond is overdue and is currently within grace period. |
+| `CLOSED_OUT` | Mandatory stowdown due to default |
+| `SUCCESS` | Successful recovery or release of bond |
+| `FAILED` | Unable to pursue or release bonds |
+| `CANCELLED` | The bond is cancelled. |
 
 
-### MarginCancelReason（保证金取消原因）
+### MarginCancelReason (Cause of deposit cancellation)
 
-| 取值 | 说明 |
+| Value | Description |
 |------|------|
-| `DEALER_CANCELLED` | 由交易台主动取消 |
-| `RELEASE` | 交易结算后保证金释放 |
-| `MARGIN_EXEMPT` | 保证金豁免 |
+| `DEALER_CANCELLED` | Cancel by the trading counter |
+| `RELEASE` | Guarantee released after transaction settlement |
+| `MARGIN_EXEMPT` | Guarantee waiver |

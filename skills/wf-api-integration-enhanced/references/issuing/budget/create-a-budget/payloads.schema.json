@@ -9,11 +9,13 @@
       "properties": {
         "requestId": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Idempotency key, up to 64 characters. Use a unique value for each create request, preferably UUID. Reuse it on retries to avoid creating duplicates."
         },
         "name": {
           "type": "string",
-          "maxLength": 50
+          "maxLength": 50,
+          "description": "Budget account name, max. 50 characters. Automatically assign names to the system when not transmitting"
         }
       },
       "required": [
@@ -24,25 +26,30 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "id": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Budget account unique identifier, max. 64 characters for follow-up query / deposit / withdraw"
         },
         "name": {
-          "type": "string"
+          "type": "string",
+          "description": "Budget account name, echo request value. Request name automatically assigned to the system when not faxed"
         },
         "status": {
           "type": "string",
           "enum": [
             "ACTIVE",
             "INACTIVE"
-          ]
+          ],
+          "description": "Budget account current status: `ACTIVE` (activated available, not final status), `FAILED` (create failed, final status)"
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Budget account creation time, ISO 8601 extension format (e.g. `2026-08-08T12:46:26Z`)"
         }
       },
       "required": [

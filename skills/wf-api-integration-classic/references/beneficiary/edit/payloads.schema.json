@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "editBeneficiary 接口接入指引",
+  "title": "editBeneficiary integration guide",
   "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/edit_beneficiary and the versioned Classic endpoint guide.",
   "$ref": "#/$defs/request",
   "$defs": {
@@ -9,11 +9,13 @@
       "properties": {
         "beneficiaryToken": {
           "type": "string",
-          "maxLength": 128
+          "maxLength": 128,
+          "description": "beneficial (Base64), max. 128"
         },
         "beneficiaryNick": {
           "type": "string",
-          "maxLength": 70
+          "maxLength": 70,
+          "description": "New nickname, maximum 70 characters"
         },
         "requestId": {
           "type": "string",
@@ -33,10 +35,12 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result"
         },
         "beneficiaryToken": {
-          "type": "string"
+          "type": "string",
+          "description": "beneficiory"
         }
       },
       "required": [

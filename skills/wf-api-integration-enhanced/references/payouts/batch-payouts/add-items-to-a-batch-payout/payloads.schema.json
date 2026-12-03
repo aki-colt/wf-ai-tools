@@ -8,7 +8,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Unique identifier of the target batch, returned by [Create a Batch Payout](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_batch_payout.md)."
         },
         "items": {
           "type": "array",
@@ -16,37 +17,48 @@
             "type": "object",
             "properties": {
               "requestId": {
-                "type": "string"
+                "type": "string",
+                "description": "Idempotency key for this payout item. Assign a unique value to each item and reuse the same value only when retrying an identical item."
               },
               "businessSceneCode": {
-                "type": "string"
+                "type": "string",
+                "description": "Business scene code that identifies the payout use case. If specified, it overrides the businessSceneCode set on the batch for this item. See [BusinessSceneCode](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md#UqJiZ)."
               },
               "purposeCode": {
-                "type": "string"
+                "type": "string",
+                "description": "Payment purpose code used for compliance and routing. Supported values depend on the payout scenario. See [PurposeCode](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md#XOHdL)."
               },
               "sourceAmount": {
-                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+                "description": "Funds debited from the payer. Provide value on either sourceAmount or payoutAmount, but not both; include currency on both objects. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
               },
               "payoutAmount": {
-                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+                "description": "Funds received by the beneficiary. Provide value on either sourceAmount or payoutAmount, but not both; include currency on both objects. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
               },
               "beneficiary": {
-                "type": "object"
+                "type": "object",
+                "description": "Beneficiary information. Required fields depend on the payout scenario; use the beneficiary definition of the matching scenario in [Create a Payout](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_payout.md)."
               },
               "payer": {
-                "type": "object"
+                "type": "object",
+                "description": "Sender information. Required when the batch oboPreference is NEED_OBO. Omit it to debit the default balance account. Same structure as in [Create a Payout](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_payout.md)."
               },
               "quotaConsumptionPreference": {
-                "type": "object"
+                "type": "object",
+                "description": "How the CNY quota is consumed for this payout. Same structure as in [Create a Payout](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_payout.md)."
               },
               "reference": {
-                "type": "string"
+                "type": "string",
+                "description": "Bank transfer reference that may appear on the beneficiary's bank statement."
               },
               "transferMemo": {
-                "type": "string"
+                "type": "string",
+                "description": "Internal memo for your records. It is not visible to the beneficiary."
               },
               "additionalInfo": {
-                "type": "object"
+                "type": "object",
+                "description": "Additional fields for WorldFirst-defined business scenarios. Same structure as in [Create a Payout](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_payout.md)."
               }
             },
             "required": [
@@ -54,7 +66,8 @@
               "purposeCode",
               "beneficiary"
             ]
-          }
+          },
+          "description": "Payout items to append to the batch. Provide 1 to 10 items per request. Build each item from the request of the matching payout scenario in [Create a Payout](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_payout.md). Items in the same batch can use different payout scenarios. Note: fvtPreference, oboPreference, paymentType, and paymentNetwork are defined in [Create a Batch Payout](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_batch_payout.md) and applied to every item in the batch. transferQuote is not applicable; call [Calculate a Batch Payout](https://docs.worldfirst.com/wfdocs/api-sdk/calculate_a_batch_payout.md) to preview amounts, fees, and FX rates later."
         }
       },
       "required": [
@@ -66,58 +79,74 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API call result. See [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result.md)."
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Unique identifier of the batch payout."
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Current batch lifecycle status after the operation. See [BatchPayoutStatus](https://docs.worldfirst.com/wfdocs/api-sdk/batch_payouts_overview.md#VrCNk)."
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Time the batch was created, in ISO 8601 extended format."
         },
         "updatedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Time the batch was most recently updated, in ISO 8601 extended format."
         },
         "requestId": {
-          "type": "string"
+          "type": "string",
+          "description": "Idempotency key supplied when the batch was created."
         },
         "batchName": {
-          "type": "string"
+          "type": "string",
+          "description": "Human-readable batch name, if provided at creation."
         },
         "transferMemo": {
-          "type": "string"
+          "type": "string",
+          "description": "Internal memo attached to the batch, if provided at creation."
         },
         "businessSceneCode": {
-          "type": "string"
+          "type": "string",
+          "description": "Business scene code set on the batch, if provided at creation. See [BusinessSceneCode](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md#UqJiZ)."
         },
         "paymentNetwork": {
-          "type": "string"
+          "type": "string",
+          "description": "Payment clearing network set on the batch, if provided at creation. See [PaymentNetwork](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md#UFKUW)."
         },
         "paymentType": {
-          "type": "string"
+          "type": "string",
+          "description": "Payment channel type set on the batch, if provided at creation. See [PaymentType](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md)."
         },
         "fvtPreference": {
-          "type": "string"
+          "type": "string",
+          "description": "Full value transfer (FVT) preference set on the batch, if provided at creation. See [FvtPreference](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md)."
         },
         "oboPreference": {
-          "type": "string"
+          "type": "string",
+          "description": "On-behalf-of (OBO) routing preference set on the batch, if provided at creation. See [OboPreference](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md)."
         },
         "totalItemCount": {
-          "type": "integer"
+          "type": "integer",
+          "description": "Total number of payout items currently in the batch, from 0 to 100."
         },
         "validItemCount": {
-          "type": "integer"
+          "type": "integer",
+          "description": "Number of payout items in the batch that have passed validation, from 0 to 100."
         },
         "calculationSummary": {
           "type": "object",
           "properties": {
             "lastCalculatedAt": {
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "description": "Time the batch was most recently priced, in ISO 8601 format. Indicates how recent the reference preview is."
             },
             "currencyPairs": {
               "type": "array",
@@ -126,26 +155,33 @@
                 "properties": {
                   "currencyPair": {
                     "type": "string",
-                    "pattern": "^[A-Z]{3}/[A-Z]{3}$"
+                    "pattern": "^[A-Z]{3}/[A-Z]{3}$",
+                    "description": "Currency pair in {sourceCurrency}/{payoutCurrency} format, composed of two ISO 4217 three-letter currency codes (for example, USD/EUR). See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
                   },
                   "clientRate": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Indicative exchange rate applied to items in this currency pair for this reference preview. The final rate is determined at payout processing. Up to 6 decimal places."
                   },
                   "sourceAmount": {
-                    "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+                    "description": "Total amount debited from the payer across all items in this currency pair. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
                   },
                   "payoutAmount": {
-                    "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+                    "description": "Total amount received by beneficiaries across all items in this currency pair. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
                   },
                   "feeRate": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Actual service fee rate applied, after any promotional discount. Returned when a service fee is charged."
                   },
                   "feeAmount": {
-                    "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+                    "description": "Payout service fee for this currency pair, after any promotional discount. Returned when a service fee is charged. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
                   },
                   "feeItemList": {
                     "type": "array",
-                    "maxItems": 10
+                    "maxItems": 10,
+                    "description": "Itemized breakdown of the service fee, with one entry per fee item when multiple fee items apply. Returned when a service fee is charged. Up to 10 entries.\n\n**feeItemType (string)** – Path: `calculationSummary.currencyPairs[].feeItemList[].feeItemType`\n\nFee item type. See [FeeItemType](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md#gOAUt).\n\n**feeItemAmount (Amount)** – Path: `calculationSummary.currencyPairs[].feeItemList[].feeItemAmount`\n\nFee charged for this fee item. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
                   },
                   "feeItemType": {
                     "type": "string"
@@ -154,14 +190,17 @@
                     "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
                   },
                   "originalFeeRate": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Service fee rate before promotional discounts. Returned when a promotion applies. Compare with feeRate to see the discount."
                   },
                   "originalFeeAmount": {
-                    "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                    "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+                    "description": "Service fee before promotional discounts. Returned when a promotion applies and a service fee is charged. Compare with feeAmount to see the discount. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
                   },
                   "promotionList": {
                     "type": "array",
-                    "maxItems": 10
+                    "maxItems": 10,
+                    "description": "Promotions applied to this currency pair. Returned when a promotion applies. Up to 10 entries.\n\n**promotionName (string)** – Path: `calculationSummary.currencyPairs[].promotionList[].promotionName`\n\nName of the promotion.\n\n**promotionType (string)** – Path: `calculationSummary.currencyPairs[].promotionList[].promotionType`\n\nType of the promotion.\n\n-   `FEE_DISCOUNT`: Service fee discount.\n\n**activeTime (datetime)** – Path: `calculationSummary.currencyPairs[].promotionList[].activeTime`\n\nTime the promotion takes effect, in ISO 8601 format.\n\n**expiredTime (datetime)** – Path: `calculationSummary.currencyPairs[].promotionList[].expiredTime`\n\nTime the promotion expires, in ISO 8601 format."
                   },
                   "promotionName": {
                     "type": "string"
@@ -182,9 +221,11 @@
                   }
                 }
               },
-              "maxItems": 10
+              "maxItems": 10,
+              "description": "Aggregated reference pricing per currency pair covered by the batch. Up to 10 entries."
             }
-          }
+          },
+          "description": "Latest reference pricing summary. Returned once calculate (or submit) has completed pricing. All totals and rates are indicative — final values are determined at payout processing."
         },
         "items": {
           "type": "array",
@@ -192,82 +233,108 @@
             "type": "object",
             "properties": {
               "requestId": {
-                "type": "string"
+                "type": "string",
+                "description": "Idempotency key supplied for the payout item."
               },
               "itemId": {
-                "type": "string"
+                "type": "string",
+                "description": "WorldFirst-assigned unique identifier for the payout item. Use it to correlate later batch item results."
               },
               "status": {
-                "type": "string"
+                "type": "string",
+                "description": "Current lifecycle status of the payout item. See [BatchPayoutItemStatus](https://docs.worldfirst.com/wfdocs/api-sdk/batch_payouts_overview.md#qo8r6)."
               },
               "failureCode": {
-                "type": "string"
+                "type": "string",
+                "description": "Machine-readable failure reason. Returned when status is INVALID, FAILED, or RETURNED. See [ItemFailureCode](https://docs.worldfirst.com/wfdocs/api-sdk/batch_payouts_overview.md)."
               },
               "failureMessage": {
-                "type": "string"
+                "type": "string",
+                "description": "Failure description and recommended remediation. Returned when status is INVALID, FAILED, or RETURNED."
               },
               "businessSceneCode": {
-                "type": "string"
+                "type": "string",
+                "description": "Business scene code for this item. Returned when supplied in the request. See [BusinessSceneCode](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md#UqJiZ)."
               },
               "purposeCode": {
-                "type": "string"
+                "type": "string",
+                "description": "Payment purpose code. See [PurposeCode](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md#XOHdL)."
               },
               "payer": {
-                "type": "object"
+                "type": "object",
+                "description": "Sender information."
               },
               "beneficiary": {
-                "type": "object"
+                "type": "object",
+                "description": "Recipient information."
               },
               "sourceAmount": {
-                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+                "description": "Funds debited from the payer. Returned after the quote is completed. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
               },
               "payoutAmount": {
-                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+                "description": "Funds received by the beneficiary. Returned after the quote is completed. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
               },
               "feeAmount": {
-                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+                "description": "Service fee for this item. Returned after the quote is completed. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
               },
               "feeItemList": {
-                "type": "array"
+                "type": "array",
+                "description": "Breakdown of service fee charges. Returned when fees apply. See [FeeItemDetails](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
               },
               "promotionList": {
-                "type": "array"
+                "type": "array",
+                "description": "Active promotions applied to this item. Returned when a promotion is matched. See [PromotionInfo](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
               },
               "originalFeeRate": {
-                "type": "string"
+                "type": "string",
+                "description": "Original fee rate before promotional discount. Returned when a promotion is matched."
               },
               "feeRate": {
-                "type": "string"
+                "type": "string",
+                "description": "Actual fee rate after promotional discount. Returned when fees apply."
               },
               "originalFeeAmount": {
-                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+                "description": "Original fee amount before promotional discount. Returned when a promotion is matched. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
               },
               "oboPreference": {
-                "type": "string"
+                "type": "string",
+                "description": "On-behalf-of (OBO) routing preference applied from the batch. See [OboPreference](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md)."
               },
               "fvtPreference": {
-                "type": "string"
+                "type": "string",
+                "description": "Full value transfer (FVT) preference applied from the batch. See [FvtPreference](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md)."
               },
               "paymentType": {
-                "type": "string"
+                "type": "string",
+                "description": "Payment channel type applied from the batch. See [PaymentType](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md)."
               },
               "paymentNetwork": {
-                "type": "string"
+                "type": "string",
+                "description": "Payment clearing network applied from the batch. See [PaymentNetwork](https://docs.worldfirst.com/wfdocs/api-sdk/payouts_overview.md#UFKUW)."
               },
               "quotaConsumptionPreference": {
-                "type": "object"
+                "type": "object",
+                "description": "CNY quota consumption preference for this item."
               },
               "reference": {
-                "type": "string"
+                "type": "string",
+                "description": "Bank transfer reference. Returned when supplied in the request."
               },
               "transferMemo": {
-                "type": "string"
+                "type": "string",
+                "description": "Internal memo. Returned when supplied in the request."
               },
               "additionalInfo": {
-                "type": "object"
+                "type": "object",
+                "description": "Additional fields for WorldFirst-defined business scenarios."
               }
             }
-          }
+          },
+          "description": "Results for the items submitted in this request."
         }
       },
       "required": [

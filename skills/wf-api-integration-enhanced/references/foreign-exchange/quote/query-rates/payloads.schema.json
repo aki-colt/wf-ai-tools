@@ -19,10 +19,12 @@
                 "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
               }
             }
-          }
+          },
+          "description": "List of conditions for exchange rate query, supporting up to 50 elements"
         },
         "settlementDate": {
-          "type": "string"
+          "type": "string",
+          "description": "Settlement date (YYYY-MM-DD format, UTC), fixed 10 characters, etc. for searching for specific settlement date"
         }
       },
       "required": [
@@ -33,10 +35,12 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "settlementDate": {
-          "type": "string"
+          "type": "string",
+          "description": "Settlement date (YYYY-MM-DD format, UTC), returns when settlementDate is provided in the request"
         },
         "rateDetails": {
           "type": "array",
@@ -58,7 +62,8 @@
               }
             }
           },
-          "maxItems": 100
+          "maxItems": 100,
+          "description": "List of results of exchange rate query, up to 100 elements"
         }
       },
       "required": [

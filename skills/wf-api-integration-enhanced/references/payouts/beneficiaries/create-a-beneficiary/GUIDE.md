@@ -1,18 +1,20 @@
-# Create a Beneficiary 接口接入指引
+# Create a Beneficiary integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-注册新的付款收款人（银行账户或数字钱包）。创建后生成唯一 beneficiaryId，可用于后续代发请求。
+## Overview
 
-## 官方文档
+Register a new payout beneficiary with a bank account or digital wallet. Use the returned unique `beneficiaryId` in future payouts.
 
-- [create_a_beneficiary 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_beneficiary)
+## Official documentation
 
-## 请求地址
+- [create_a_beneficiary official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_beneficiary)
+
+## Endpoint
 
 `POST /api/open/v1/beneficiaries/create`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
@@ -21,50 +23,32 @@
 | `Request-Time` | Yes | ISO 8601 |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `accountType` | string | Yes | 账户类型：`BANK_ACCOUNT`、`DIGITAL_WALLET` |
-| `entityType` | string | Yes | 实体类型：`COMPANY`、`PERSONAL` |
-| `relationType` | string | Yes | 关系类型：`SAME_NAME`、`THIRD_PARTY`、`RELATED_MERCHANT` |
-| `region` | string | Yes | 收款方地区（ISO 3166） |
-| `currency` | string | Yes | 账户币种（ISO 4217） |
-| `paymentType` | string | No | 支付方式：`LOCAL`、`CROSS` |
-| `nickname` | string | No | 显示名称（最多 70 字符） |
-| `phone` | string | No | 联系电话（最多 64 字符） |
-| `email` | string | No | 联系邮箱（最多 64 字符） |
-| `address` | string | No | 街道地址（最多 256 字符） |
-| `city` | string | No | 城市（最多 64 字符） |
-| `referenceBeneficiaryId` | string | No | 内部参考 ID（最多 64 字符） |
-| `serviceCategory` | string | No | 业务类别 |
-| `bankDetails` | BankDetail | No | 银行账户详情（accountType 为 BANK_ACCOUNT 时必填） |
-| `walletDetails` | WalletDetail | No | 钱包账户详情（accountType 为 DIGITAL_WALLET 时必填） |
-
-### BankDetail 主要字段
+### BankDetail Main fields
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `accountHolderName` | UserName | 账户持有人合法姓名 |
-| `accountNumber` | string | 银行账号 |
+| `accountHolderName` | UserName | Legal name of account holder |
+| `accountNumber` | string | Bank account number |
 | `iban` | string | IBAN |
-| `bankBIC` | string | SWIFT/BIC 代码 |
-| `routingNumber` | string | 本地清算路由号 |
-| `bankName` | string | 银行名称 |
-| `beneficiaryRegion` | string | 收款方国家/地区代码 |
-| `beneficiaryDepositType` | string | 存款类型：`CC`（活期）、`CP`（定期） |
+| `bankBIC` | string | SWIFT/BIC Code |
+| `routingNumber` | string | Local clearance route. |
+| `bankName` | string | Bank name |
+| `beneficiaryRegion` | string | beneficial country/area code |
+| `beneficiaryDepositType` | string | Type of deposit: `CC` (required), `CP` (fixed-term) |
 
-### WalletDetail 字段
+### WalletDetail Fields
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `accountHolderName` | UserName | Yes | 钱包账户持有人姓名 |
-| `walletBrandName` | string | Yes | 钱包品牌（OVO、GOPAY、ALIPAY 等） |
-| `accountNumber` | string | No | 钱包账号或关联手机号/邮箱 |
-| `walletAccountType` | string | No | 钱包账户类型（WORLDFIRST、ALIPAY） |
-| `iban` | string | No | 关联 IBAN |
+| `accountHolderName` | UserName | Yes | wallet account name of the holder |
+| `walletBrandName` | string | Yes | Wallet brand (OVO, GOPAY, ALIPAY et al.) |
+| `accountNumber` | string | No | Wallet account or associated cell phone number/mail box |
+| `walletAccountType` | string | No | Walk account type WORLDFIRST, ALIPAY) |
+| `iban` | string | No | Association IBAN |
 
-### 请求示例
+### Request example
 
 ```json
 {
@@ -84,25 +68,9 @@
 }
 ```
 
-## 响应参数
+## Response parameters
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果 |
-| `id` | string | 收款人唯一标识 |
-| `status` | string | 状态：`PROCESSING`、`ACTIVE`、`REJECTED` |
-| `region` | string | 地区 |
-| `accountType` | string | 账户类型 |
-| `entityType` | string | 实体类型 |
-| `relationType` | string | 关系类型 |
-| `currency` | string | 币种 |
-| `paymentType` | string | 支付方式 |
-| `nickname` | string | 显示名称 |
-| `bankDetails` | BankDetail | 银行账户详情 |
-| `walletDetails` | WalletDetail | 钱包账户详情 |
-| `createdAt` | datetime | 创建时间 |
-
-### 响应示例
+### Response example
 
 ```json
 {
@@ -130,17 +98,17 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 |
+| resultCode | resultStatus | Description |
 |------------|--------------|------|
-| `SUCCESS` | S | 成功 |
-| `PARAM_ILLEGAL` | F | 参数非法 |
-| `CONTRACT_CHECK_FAIL` | F | 合约校验失败 |
-| `RISK_REJECT` | F | 风控拒绝 |
-| `BENEFICIARY_ALREADY_EXISTED` | F | 收款人已存在 |
-| `USER_NO_PERMISSION` | F | 无权限 |
+| `SUCCESS` | S | Success |
+| `PARAM_ILLEGAL` | F | Invalid parameters |
+| `CONTRACT_CHECK_FAIL` | F | Agreement validation failed |
+| `RISK_REJECT` | F | Rejected by risk controls |
+| `BENEFICIARY_ALREADY_EXISTED` | F | ♪ Beneficiary exists ♪ |
+| `USER_NO_PERMISSION` | F | No Permissions |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

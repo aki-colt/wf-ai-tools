@@ -84,7 +84,7 @@
 | 账单与报告 | [报表下载](skills/wf-api-integration-enhanced/references/reporting/download-report/README.md) | 3 | 报表下载 |
 | 支撑服务 | [补充资料 RFI](skills/wf-api-integration-enhanced/references/supporting-service/request-for-information/README.md) | 3 | 补充资料 RFI |
 
-[模块与接口索引](skills/wf-api-integration-enhanced/references/routing.md#模块与接口索引)列出可用接口。[快速决策树](skills/wf-api-integration-enhanced/references/routing.md#快速决策树)将业务场景映射到模块，各模块的 `README.md` 列出对应的接口指引。
+[模块与接口索引](skills/wf-api-integration-enhanced/references/routing.md#module-and-endpoint-index)列出可用接口。[快速决策树](skills/wf-api-integration-enhanced/references/routing.md#quick-decision-tree)将业务场景映射到模块，各模块的 `README.md` 列出对应的接口指引。
 
 ---
 
@@ -110,16 +110,25 @@
 
 ## 快速开始
 
-npm 安装器需要 Node.js 22.18 或更新版本。包发布后，在目标工程目录运行以下命令。
+npm 安装器需要 Node.js 22.18 或更新版本。包发布后，在目标工程执行对应的一行命令。
 
 ```bash
-npm exec --package=wf-ai-tools -- worldfirst-skills list
-npm exec --package=wf-ai-tools -- worldfirst-skills install
+# 给 Codex 安装全部三个 Skill
+npx --yes wf-ai-tools install
+
+# 只给 Claude Code 安装 Enhanced Skill
+npx --yes wf-ai-tools install wf-api-integration-enhanced --dir .claude/skills
 ```
 
-默认安装到当前工程的 `.agents/skills`。可用 `install wf-api-integration-enhanced` 只安装 Enhanced Skill，或在命令末尾加 `--dir .claude/skills` 指定安装目录。安装命令接受旧名称，按现行名称写入目录。目标已有不同内容时会保留已有文件。
+默认安装到当前工程的 `.agents/skills`。通过 `--dir` 指定其他 Agent 的项目 Skill 目录，省略 Skill 名称可安装全部。使用 `npx --yes wf-ai-tools list` 查看名称。安装器兼容旧名称，并保留目标目录中已有的不同内容。
 
-向 Agent 描述要接入的接口。Agent 可根据指南、JSON Schema 和认证规则，用目标工程的语言实现请求。[TypeScript RSA 参考示例](examples/rsa.ts) 展示请求签名、响应原文验签和 Webhook 应答签名。
+发布到 npm 前，可以使用 `npm pack` 生成的本地安装包，也可以将参数换成已托管的 `.tgz` 发布资产 URL。
+
+```bash
+npx --yes --package=./wf-ai-tools-0.1.0.tgz worldfirst-skills install wf-api-integration-enhanced --dir .claude/skills
+```
+
+向 Agent 描述要接入的接口。JSON Schema 提供字段结构和释义，接口指南保留调用方式、认证、示例及场景规则。Agent 根据这些信息用目标工程的语言实现请求。[TypeScript RSA 参考示例](examples/rsa.ts) 展示请求签名、响应原文验签和 Webhook 应答签名。
 
 - [Classic API 接入](skills/wf-api-integration-classic/references/common/README.md)
 - [Enhanced API 接入](skills/wf-api-integration-enhanced/references/common/README.md)

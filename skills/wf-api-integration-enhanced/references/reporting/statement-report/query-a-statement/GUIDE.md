@@ -1,33 +1,31 @@
-# Query a Statement 接口接入指引
+# Query a Statement integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-根据对账单 ID 查询单笔对账单的完整详情，包括交易金额、手续费、汇率信息、资金流详情、商品信息及关联交易等。
+## Overview
 
-## 官方文档
+Get the complete details of a statement by ID, including the transaction amount, fee, exchange rate, fund flow, goods information, and related transactions.
 
-- [query_a_statement 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/query_a_statement)
+## Official documentation
 
-## 请求地址
+- [query_a_statement official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/query_a_statement)
+
+## Endpoint
 
 `POST /api/open/v1/statements/query`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2026-04-18T10:15:30+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2026-04-18T10:15:30+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | string | Yes | 对账单唯一标识，使用 List Statements 返回的 ID |
-
-### 请求示例
+### Request example
 
 ```json
 {
@@ -35,103 +33,74 @@
 }
 ```
 
-## 响应参数
-
-| Field | Type | Description                                                 |
-|-------|------|-------------------------------------------------------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `id` | string | 对账单唯一标识                                                     |
-| `transactionId` | string | WorldFirst 定义的交易唯一 ID                                       |
-| `externalTransactionId` | string | 集成方定义的交易唯一 ID                                               |
-| `transactionType` | string | 交易类型（TransactionType 枚举）                                    |
-| `status` | string | 对账单状态（StatementStatus 枚举）                                   |
-| `failureCode` | string | 失败原因码，仅当 `status` 为 `FAIL` 时返回                              |
-| `failureMessage` | string | 失败原因描述，仅当 `status` 为 `FAIL` 时返回                             |
-| `transactionAmount` | Amount | 交易金额，正数为入账，负数为出账                                            |
-| `originalTransactionAmount` | Amount | 手续费扣除前的原始交易金额                                               |
-| `feeAmount` | Amount | WorldFirst 收取的手续费                                           |
-| `netAmount` | Amount | 手续费扣除后的净金额                                                  |
-| `discountFeeAmount` | Amount | 服务费折扣金额                                                     |
-| `originalFeeAmount` | Amount | 折扣前的原始服务费                                                   |
-| `platformFeeAmount` | Amount | 第三方平台服务费                                                    |
-| `receiveAmount` | Amount | 币种转换后的到账金额                                                  |
-| `balanceAmount` | Amount | 交易后的账户余额                                                    |
-| `balanceType` | string | 余额类型（BalanceType 枚举）                                        |
-| `feeItemType` | string | 费用项类型，仅当 `transactionType` 为 `CHARGE` 时返回                   |
-| `exchangeRate` | ExchangeRate | 汇率信息，仅涉及币种转换时返回                                             |
-| `fundFlowDetail` | FundFlowDetail | 资金流详情，包含付款方和收款方信息                                           |
-| `goodsInfo` | GoodsInfo | 商品信息，仅涉及海关申报的交易返回                                           |
-| `combinedTransactions` | array[CombinedTransaction] | 关联交易列表                                                      |
-| `reference` | string | 渠道参考信息，传递给收款方                                               |
-| `description` | string | 用户提供的交易描述                                                   |
-| `transactedAt` | datetime | 交易时间（ISO 8601 格式）                                           |
+## Response parameters
 
 ### Amount Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `currency` | string | 币种代码（ISO-4217） |
-| `value` | integer | 金额值，最小货币单位（如 USD 100.00 → value = 10000） |
+| `currency` | string | Currency code (ISO-4217) |
+| `value` | integer | Amount value, MINOR CURRENcy unit (e.g. USD 100.00  value = 10000) |
 
 ### ExchangeRate Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `sellCurrency` | string | 卖出币种 |
-| `buyCurrency` | string | 买入币种 |
-| `rate` | string | 汇率值 |
+| `sellCurrency` | string | Sell the currency. |
+| `buyCurrency` | string | Buying Currency |
+| `rate` | string | Exchange rate value |
 
 ### FundFlowDetail Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `payerInfo` | PayerInfo | 付款方信息       |
-| `beneficiaryInfo` | BeneficiaryInfo | 收款方信息       |
-| `paymentExplanation` | string | 付款方提供的补充备注  |
-| `paymentSubject` | string | 付款主体        |
-| `paymentVoucherNo` | string | 付款凭证号       |
+| `payerInfo` | PayerInfo | Payer information       |
+| `beneficiaryInfo` | BeneficiaryInfo | Beneficiary information       |
+| `paymentExplanation` | string | Additional comments provided by payer  |
+| `paymentSubject` | string | Subject of payment        |
+| `paymentVoucherNo` | string | Payment certificate number       |
 
 ### PayerInfo Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `payerUserId` | string | 付款方 WorldFirst 唯一 ID |
-| `name` | string | 付款方名称（脱敏） |
-| `accountNo` | string | 付款方账号（脱敏） |
-| `accountType` | string | 付款方账户类型 |
-| `bankName` | string | 付款方银行名称 |
+| `payerUserId` | string | Unique ID for the payer's WorldFirst. |
+| `name` | string | Payer name (disallergic) |
+| `accountNo` | string | Payer account (disallergic) |
+| `accountType` | string | Payer Account Type |
+| `bankName` | string | Payer Bank Name |
 
 ### BeneficiaryInfo Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `name` | string | 收款方名称（脱敏） |
-| `accountNo` | string | 收款方账号（脱敏） |
-| `accountType` | string | 收款方账户类型 |
-| `bankRegion` | string | 收款方账户所在地区 |
-| `bankName` | string | 收款方银行名称 |
-| `storeName` | string | 收款方店铺名称 |
-| `marketplaceName` | string | 集成方平台注册名称 |
-| `receiveAccount` | string | 收款方 RA 或 VA 账号 |
+| `name` | string | beneficial name (disallergic) |
+| `accountNo` | string | beneficial account (disallergic) |
+| `accountType` | string | beneficial account type |
+| `bankRegion` | string | Beneficiary Account Area |
+| `bankName` | string | Bank name |
+| `storeName` | string | Bineficial store name |
+| `marketplaceName` | string | Name of the integrated platform registration |
+| `receiveAccount` | string | Account RA or VA |
 
 ### GoodsInfo Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `goodsName` | string | 申报商品名称      |
-| `goodsAmount` | Amount | 申报商品金额      |
+| `goodsName` | string | Declaration of trade names      |
+| `goodsAmount` | Amount | Declared amount of merchandise      |
 
 ### CombinedTransaction Object
 
 | Field               | Type | Description |
 |---------------------|------|-------------|
-| `transactionAmount` | Amount | 关联交易金额      |
-| `transactedAt`      | datetime | 关联交易时间      |
-| `transactionId`     | string | 关联交易唯一 ID   |
-| `transactionType`   | string | 关联交易类型      |
-| `status`            | string | 关联交易状态      |
+| `transactionAmount` | Amount | Linked transfer amount      |
+| `transactedAt`      | datetime | Linked translation time      |
+| `transactionId`     | string | Associated transaction only ID   |
+| `transactionType`   | string | Linked translation type      |
+| `status`            | string | Linked transfer status      |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -192,21 +161,21 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 | Troubleshooting |
+| resultCode | resultStatus | Description | Troubleshooting |
 |------------|--------------|------|-----------------|
-| `SUCCESS` | S | 查询成功 | — |
-| `PARAM_ILLEGAL` | F | 参数非法 | 验证 `id` 是否为 List Statements 返回的有效对账单 ID |
-| `PROCESS_FAIL` | F | 业务处理失败，不可重试 | 验证商户是否有对应权限 |
-| `USER_NOT_EXIST` | F | 用户不存在 | 验证商户账户是否有效且已激活 |
-| `SYSTEM_ERROR` | F | 系统错误，不可重试 | 稍后重试 |
-| `SERVICE_NOT_ALLOWED` | F | 服务不允许 | 联系 WorldFirst 支持 |
-| `CURRENCY_NOT_SUPPORT` | F | 币种不支持 | 检查交易币种是否受支持 |
-| `CONTRACT_CHECK_FAIL` | F | 合约校验失败 | 验证商户合约是否包含对账单查询权限 |
-| `ACCESS_TOKEN_EXPIRED` | F | 访问令牌过期 | 刷新 OAuth 访问令牌后重试 |
-| `AUTHORIZATION_NOT_EXIST` | F | 授权不存在 | 验证 `account-id` 是否属于当前平台商户 |
+| `SUCCESS` | S | Query succeeded | — |
+| `PARAM_ILLEGAL` | F | Invalid parameters | Validation `id` is valid status ID for List Statements returns |
+| `PROCESS_FAIL` | F | Business processing failed, cannot be retested | Verify whether the vendor has the corresponding authority |
+| `USER_NOT_EXIST` | F | User does not exist | Verify whether the merchant account is valid and activated |
+| `SYSTEM_ERROR` | F | System error, not retry | Try again later. |
+| `SERVICE_NOT_ALLOWED` | F | Service not allowed | Contact WorldFirst Support |
+| `CURRENCY_NOT_SUPPORT` | F | Unsupported currency | Check whether the currency of the transaction is supported |
+| `CONTRACT_CHECK_FAIL` | F | Agreement validation failed | Verify whether the vendor contract contains status query rights |
+| `ACCESS_TOKEN_EXPIRED` | F | Accessing the token expired | Retry after refreshing OAuth 's access token |
+| `AUTHORIZATION_NOT_EXIST` | F | Delegation does not exist | Verify whether the `account-id` belongs to the current platform vendor |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

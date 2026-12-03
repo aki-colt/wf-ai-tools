@@ -1,34 +1,31 @@
-# Create a Deal 接口接入指引
+# Create a Deal integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-使用从 Quote API 获取的有效报价执行 FX 交易。交易类型（SPOT、UNFUNDED_SPOT、FORWARD）由所使用的报价决定。SPOT 交易自动结算；UNFUNDED_SPOT 和 FORWARD 交易需要通过 Settlement API 显式结算。FORWARD 交易额外需要保证金管理。
+## Overview
 
-## 官方文档
+Execute an FX deal with a valid quote from the Quote API. The quote determines the deal type (`SPOT`, `UNFUNDED_SPOT`, or `FORWARD`). Spot deals settle automatically. Unfunded spot and forward deals require explicit settlement using the Settlement API. Forward deals also require margin management.
 
-- [create_a_deal 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_deal)
+## Official documentation
 
-## 请求地址
+- [create_a_deal official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/create_a_deal)
+
+## Endpoint
 
 `POST /api/open/v1/fx/deals/create`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2026-04-02T04:09:30+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2026-04-02T04:09:30+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `requestId` | string | Yes | 幂等 ID，用于防止重复提交，每次创建交易请求必须唯一 |
-| `quoteId` | string | Yes | 报价 ID，从 Quote API 获取，报价必须在创建交易时有效且未过期 |
-
-### 请求示例
+### Request example
 
 ```json
 {
@@ -37,40 +34,19 @@
 }
 ```
 
-## 响应参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `id` | string | 交易唯一标识符 |
-| `dealType` | string | 交易类型：SPOT、UNFUNDED_SPOT、FORWARD |
-| `quote` | DealQuote | 报价信息 |
-| `sellAmount` | Amount | 卖出金额 |
-| `buyAmount` | Amount | 买入金额 |
-| `creditSupport` | CreditSupport | 信用支持信息，仅 FORWARD 交易返回 |
-| `settlementPeriod` | SettlementPeriod | 结算周期信息，UNFUNDED_SPOT 和 FORWARD 交易返回 |
-| `unSettleBuyAmount` | Amount | 未结算买入金额，UNFUNDED_SPOT/FORWARD 且状态为 PROCESSING/CANCELLED 时返回 |
-| `unSettleSellAmount` | Amount | 未结算卖出金额，UNFUNDED_SPOT/FORWARD 且状态为 PROCESSING/CANCELLED 时返回 |
-| `cancelFeeAmount` | Amount | 取消费用金额，当 status 为 CANCELLED 时返回 |
-| `status` | string | 当前交易状态 |
-| `createdAt` | datetime | 交易创建时间（ISO 8601 格式） |
-| `settledAt` | datetime | 交易结算时间（ISO 8601 格式），仅结算后返回 |
-| `cancelledAt` | datetime | 交易取消时间（ISO 8601 格式），仅取消后返回 |
-| `failedAt` | datetime | 交易失败时间（ISO 8601 格式），仅 status 为 FAILED 时返回 |
-| `failureCode` | string | 失败代码，仅 status 为 FAILED 时返回 |
-| `failureMessage` | string | 失败描述信息，仅 status 为 FAILED 时返回 |
+## Response parameters
 
 ### DealQuote Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `quoteId` | string | 报价唯一标识符 |
-| `currencyPair` | string | 货币对，格式为 BASE/QUOTE（如 GBP/EUR） |
-| `clientRate` | decimal | 客户端汇率，8 位小数 |
-| `effectiveAt` | datetime | 报价生效时间（ISO 8601 格式） |
-| `expiresAt` | datetime | 报价过期时间（ISO 8601 格式） |
+| `quoteId` | string | Quote Unique Identifier |
+| `currencyPair` | string | Currency pair, in BASE/QUOTE (e.g. GBP/EUR) |
+| `clientRate` | decimal | Client exthange rate, 8-bit decimal |
+| `effectiveAt` | datetime | Quote Entry into Force Time (in ISO 8601 format) |
+| `expiresAt` | datetime | Quote interpretation time (in ISO 8601 format) |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -104,20 +80,20 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 | Troubleshooting |
+| resultCode | resultStatus | Description | Troubleshooting |
 |------------|--------------|------|-----------------|
-| `SUCCESS` | S | 创建成功 | — |
-| `UNKNOWN_EXCEPTION` | U | 未知异常 | 携带 `requestId` 联系技术支持 |
-| `PROCESS_FAIL` | F | 处理失败 | 重试请求，若问题持续请确认报价是否仍然有效 |
-| `PARAM_ILLEGAL` | F | 参数非法 | 检查 `requestId` 和 `quoteId` 是否有效且格式正确 |
-| `USER_NOT_EXIST` | F | 用户不存在 | 验证 API 凭据和商户账户 |
-| `AUTHORIZATION_NOT_EXIST` | F | 授权不存在 | 确保 API Key 具有 FX 交易权限 |
-| `FX_QUOTE_EXPIRED` | F | 报价已过期 | 从 Quote API 获取新报价后重试 |
-| `FX_FORWARD_LEI_CHECK_FAILED` | F | 远期 LEI 检查失败 | 确保已注册有效的 Legal Entity Identifier (LEI) |
-| `FX_DEAL_INITIAL_MARGIN_FREEZE_FAILED` | F | 初始保证金冻结失败 | 确保账户有足够资金用于保证金冻结后重试 |
+| `SUCCESS` | S | Create successful | — |
+| `UNKNOWN_EXCEPTION` | U | Unknown error | Carry `requestId` Contact technical support |
+| `PROCESS_FAIL` | F | Process Failed | Retry request, if the problem continues, confirm whether the quite is still valid |
+| `PARAM_ILLEGAL` | F | Invalid parameters | Check `requestId` and `quoteId` for validity and correct formatting |
+| `USER_NOT_EXIST` | F | User does not exist | Validate API certificates and business accounts |
+| `AUTHORIZATION_NOT_EXIST` | F | Delegation does not exist | Ensure that API Key has FX transactional privileges |
+| `FX_QUOTE_EXPIRED` | F | Quote Expired | Retry after fetching new Quote API |
+| `FX_FORWARD_LEI_CHECK_FAILED` | F | Check failed for forward LEI | Ensured that it was registered (LEI) |
+| `FX_DEAL_INITIAL_MARGIN_FREEZE_FAILED` | F | The initial bond freeze failed. | Check that the account has sufficient funds for the margin hold, then retry. |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

@@ -1,18 +1,20 @@
-# inquiryBalance 接口接入指引
+# inquiryBalance integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-查询 WF 账户余额，支持按币种和余额类型过滤。
+## Overview
 
-## 官方文档
+Get the WorldFirst account balance. Filter by currency and balance type.
 
-- [inquiryBalance 官方文档](https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/inquiry_balance)
+## Official documentation
 
-## 请求地址
+- [inquiryBalance official documentation](https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/inquiry_balance)
+
+## Endpoint
 
 `POST /amsin/api/v1/business/account/inquiryBalance`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
@@ -20,45 +22,31 @@
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Request-Time` | Yes | ISO 8601 |
-| `Connected-AccountId` | Conditional | 平台客户操作商户账户时必填 |
+| `Connected-AccountId` | Conditional | Required while the platform's client operates a business account |
 
-## 请求参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `currencyList` | List\<String\> | ISO-4217 货币代码，为空则返回所有币种 |
-| `balanceTypes` | List\<String\> | `NORMAL_BALANCE`（默认）、`SAME_NAME_TOP_UP_BALANCE`、`BUDGET_BALANCE` |
-| `budgetAccountId` | String | 当 `balanceTypes` 包含 `BUDGET_BALANCE` 时**必填** |
-
-## 响应参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Object | `resultStatus` (S/F/U) |
-| `responseId` | String | 唯一响应 ID |
-| `accountBalances` | List | 账户余额列表 |
+## Response parameters
 
 ### AccountBalance Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `accountNo` | String | 账户号 |
-| `currency` | String | 币种 |
-| `balanceType` | String | 余额类型 |
-| `totalBalance` | Object | `{"currency": "USD", "value": 999450809995}` — value 为最小货币单位 |
-| `availableBalance` | Object | 同上 |
-| `frozenBalance` | Object | 同上 |
+| `accountNo` | String | Account number |
+| `currency` | String | Currency |
+| `balanceType` | String | Balance type |
+| `totalBalance` | Object | `{"currency": "USD", "value": 999450809995}` — value is mine crisis unit |
+| `availableBalance` | Object | Ibid. |
+| `frozenBalance` | Object | Ibid. |
 
-## 错误码
+## Error codes
 
-### 不可重试 (resultStatus=F)
+### Non-retryable (resultStatus=F)
 
 `PARAM_ILLEGAL`, `INVALID_SIGNATURE`, `USER_NOT_EXIST`, `ACCOUNT_NOT_EXIST`, `CURRENCY_NOT_SUPPORT`, `CONTRACT_CHECK_FAIL`
 
-### 可重试 (resultStatus=U)
+### Retryable (resultStatus=U)
 
 `UNKNOWN_EXCEPTION`, `REQUEST_TRAFFIC_EXCEED_LIMIT`
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

@@ -9,7 +9,8 @@
       "properties": {
         "id": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Unique card identifier. Max 64 characters."
         }
       },
       "required": [
@@ -20,26 +21,32 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "See [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result.md)."
         },
         "id": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Unique card identifier. Max 64 characters."
         },
         "accountId": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "User account ID. Max 64 characters."
         },
         "cardNumber": {
           "type": "string",
-          "maxLength": 19
+          "maxLength": 19,
+          "description": "Full card number. Max 19 characters."
         },
         "cvv": {
           "type": "string",
-          "maxLength": 4
+          "maxLength": 4,
+          "description": "CVV security code. Max 4 characters."
         },
         "expiryDate": {
-          "type": "string"
+          "type": "string",
+          "description": "Card expiry date. Format MM/YY."
         }
       },
       "required": [

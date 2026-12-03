@@ -1,43 +1,39 @@
-# Query Balance 接口接入指引
+# Query Balance integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-查询商户账户中每种币种的当前余额。支持按币种和余额类型过滤，包括普通余额（NORMAL_BALANCE）、同名充值余额（SAME_NAME_TOP_UP_BALANCE）、预算余额（BUDGET_BALANCE）。
+## Overview
 
-## 官方文档
+Query current merchant balances by currency. Filter by currency and balance type, including `NORMAL_BALANCE`, `SAME_NAME_TOP_UP_BALANCE`, and `BUDGET_BALANCE`.
 
-- [query_balance 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/query_balance)
+## Official documentation
 
-## 请求地址
+- [query_balance official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/query_balance)
+
+## Endpoint
 
 `POST /api/open/v1/balances/query`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2024-01-01T12:08:56+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2024-01-01T12:08:56+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `currencies` | array[string] | No | ISO 4217 货币代码列表，最多 50 个；为空则返回所有币种 |
-| `balanceTypes` | array[string] | No | 余额类型，默认 `NORMAL_BALANCE`；可选值：`NORMAL_BALANCE`、`SAME_NAME_TOP_UP_BALANCE`、`BUDGET_BALANCE` |
-| `budgetAccountId` | string | Conditional | 预算账户 ID；当 `balanceTypes` 包含 `BUDGET_BALANCE` 时**必填** |
+### Description of balance type
 
-### 余额类型说明
-
-| 值 | 说明 |
+| Value | Description |
 |----|------|
-| `NORMAL_BALANCE` | 普通余额（默认） |
-| `SAME_NAME_TOP_UP_BALANCE` | 同名充值余额 |
-| `BUDGET_BALANCE` | 预算余额（需配合 budgetAccountId） |
+| `NORMAL_BALANCE` | Normal Balance (Default) |
+| `SAME_NAME_TOP_UP_BALANCE` | Fill balance of the same name |
+| `BUDGET_BALANCE` | Budget balance (to be supplemented budgetAccountId) |
 
-### 请求示例
+### Request example
 
 ```json
 {
@@ -47,30 +43,25 @@
 }
 ```
 
-## 响应参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `balances` | array[BalanceItem] | 余额列表 |
+## Response parameters
 
 ### BalanceItem Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `currency` | string | ISO 4217 币种代码 |
-| `balanceType` | string | 余额类型（`NORMAL_BALANCE` / `SAME_NAME_TOP_UP_BALANCE` / `BUDGET_BALANCE`） |
-| `availableAmount` | Amount | 可用余额 |
-| `frozenAmount` | Amount | 冻结余额 |
+| `currency` | string | ISO 4217 currency code |
+| `balanceType` | string | Balance type (`NORMAL_BALANCE` / `SAME_NAME_TOP_UP_BALANCE` / `BUDGET_BALANCE`) |
+| `availableAmount` | Amount | Available balance |
+| `frozenAmount` | Amount | Freezing of balance |
 
 ### Amount Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `currency` | string | 币种代码 |
-| `value` | integer | 金额值，最小货币单位（如 USD 100.00 → value = 10000） |
+| `currency` | string | Currency code |
+| `value` | integer | Amount value, MINOR CURRENcy unit (e.g. USD 100.00  value = 10000) |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -108,18 +99,18 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 |
+| resultCode | resultStatus | Description |
 |------------|--------------|------|
-| `SUCCESS` | S | 调用成功 |
-| `PARAM_ILLEGAL` | F | 参数非法，不可重试 |
-| `ACCOUNT_NOT_EXIST` | F | 账户不存在，不可重试 |
-| `CONTRACT_CHECK_FAIL` | F | 合约校验失败，不可重试 |
-| `AUTHORIZATION_NOT_EXIST` | F | 授权不存在，不可重试 |
-| `USER_NOT_EXIST` | F | 用户不存在，不可重试 |
-| `UNKNOWN_EXCEPTION` | U | 未知异常，可重试 |
+| `SUCCESS` | S | Call successfully |
+| `PARAM_ILLEGAL` | F | Parameter is illegal, cannot be retryed |
+| `ACCOUNT_NOT_EXIST` | F | An account does not exist, cannot be retryed |
+| `CONTRACT_CHECK_FAIL` | F | Contract check failed, not retry |
+| `AUTHORIZATION_NOT_EXIST` | F | Authorization does not exist. You cannot try again. |
+| `USER_NOT_EXIST` | F | The user does not exist, cannot be retryed |
+| `UNKNOWN_EXCEPTION` | U | Unknown error, retry |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

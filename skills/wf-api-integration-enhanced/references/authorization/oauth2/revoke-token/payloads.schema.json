@@ -9,7 +9,8 @@
       "properties": {
         "token": {
           "type": "string",
-          "maxLength": 512
+          "maxLength": 512,
+          "description": "Access token to cancel. Maximum length: 512 characters"
         }
       },
       "required": [
@@ -20,7 +21,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API Call results (`resultStatus` S/F/U, `resultCode`, `resultMessage`). See [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result)"
         }
       },
       "required": [

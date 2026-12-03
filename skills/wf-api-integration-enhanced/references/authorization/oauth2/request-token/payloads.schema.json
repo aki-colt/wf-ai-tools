@@ -12,15 +12,18 @@
           "enum": [
             "AUTHORIZATION_CODE",
             "REFRESH_TOKEN"
-          ]
+          ],
+          "description": "Authorisation type. Support value: `AUTHORIZATION_CODE` (Use the authorization code for tokens), `REFRESH_TOKEN` (Renew the existing access tokens)"
         },
         "code": {
           "type": "string",
-          "maxLength": 256
+          "maxLength": 256,
+          "description": "Authorisation code, obtained from authorize redirected callback. Required when `grantType` is `AUTHORIZATION_CODE`. Maximum length: 256 characters. valuability period 10 minutes, single time"
         },
         "refreshToken": {
           "type": "string",
-          "maxLength": 256
+          "maxLength": 256,
+          "description": "Refresh the token. Required when `grantType` is `REFRESH_TOKEN`. Maximum length: 256 characters. Reusable in value period"
         }
       },
       "required": [
@@ -65,26 +68,33 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API Call results (`resultStatus` S/F/U, `resultCode`, `resultMessage`). See [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result)"
         },
         "accessToken": {
-          "type": "string"
+          "type": "string",
+          "description": "Access the token, for follow-up authentication called by API"
         },
         "expiresAt": {
-          "type": "string"
+          "type": "string",
+          "description": "Accessing token time. **ISO 8601** format (e.g. `2026-06-24T07:13:29Z`)"
         },
         "refreshToken": {
-          "type": "string"
+          "type": "string",
+          "description": "Refresh token to get a new access token (Return when refreshing is supported)"
         },
         "refreshTokenExpiresAt": {
-          "type": "string"
+          "type": "string",
+          "description": "Refresh Certificate Expiration Time (Return on Update Support). **ISO 8601** Format"
         },
         "accountId": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "ID for the WorldFirst account the token is authorized to access. Maximum length is 64 characters."
         },
         "scope": {
-          "type": "string"
+          "type": "string",
+          "description": "Authorized scope of authority, space partition. See [Scopes](https://docs.worldfirst.com/wfdocs/api-sdk/oauth2_overview)"
         }
       },
       "required": [

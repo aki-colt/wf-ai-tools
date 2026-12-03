@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "notifyVostro 接口接入指引",
+  "title": "notifyVostro integration guide",
   "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/notify_vostro and the versioned Classic endpoint guide.",
   "$ref": "#/$defs/request",
   "$defs": {
@@ -9,7 +9,8 @@
       "properties": {
         "fundingId": {
           "type": "string",
-          "maxLength": 128
+          "maxLength": 128,
+          "description": "WorldFirst-defined identifier for an advance payment request. Used as the idempotency key, up to 128 characters."
         },
         "balanceResult": {
           "type": "object",
@@ -23,7 +24,8 @@
             "resultMessage": {
               "type": "string"
             }
-          }
+          },
+          "description": "On behalf of the success of this advance"
         },
         "payerBankAccount": {
           "type": "object",
@@ -34,7 +36,8 @@
             "payerBankName": {
               "type": "string"
             }
-          }
+          },
+          "description": "Payer bank account information"
         },
         "beneficiaryAccount": {
           "type": "object",
@@ -42,7 +45,8 @@
             "beneficiaryBankAccountNo": {
               "type": "string"
             }
-          }
+          },
+          "description": "Account information for beneficiory WorldFirst VA"
         },
         "balanceChangeAmount": {
           "type": "object",
@@ -53,15 +57,18 @@
             "value": {
               "type": "integer"
             }
-          }
+          },
+          "description": "Changes in account balances"
         },
         "balanceChangeTime": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Time of change in account balance, ISO 8601 format"
         },
         "remitInfo": {
           "type": "string",
-          "maxLength": 530
+          "maxLength": 530,
+          "description": "Advance request for additional information, max. 530 characters"
         }
       },
       "required": [
@@ -76,7 +83,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../common/payloads.schema.json#/$defs/Result",
+          "description": "Call results on behalf of interface"
         }
       },
       "required": [

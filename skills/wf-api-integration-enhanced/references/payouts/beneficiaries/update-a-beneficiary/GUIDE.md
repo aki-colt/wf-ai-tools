@@ -1,32 +1,27 @@
-# Update a Beneficiary 接口接入指引
+# Update a Beneficiary integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-更新已激活（`ACTIVE`）收款人的信息。仅需传入要修改的字段，省略的字段保持不变。
+## Overview
 
-## 官方文档
+Update an `ACTIVE` beneficiary. Send only the fields you want to change. Omitted fields keep their current values.
 
-- [update_a_beneficiary 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/update_a_beneficiary)
+## Official documentation
 
-## 请求地址
+- [update_a_beneficiary official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/update_a_beneficiary)
+
+## Endpoint
 
 `POST /api/open/v1/beneficiaries/update`
 
-## 请求参数
+## Request parameters
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `id` | string | Yes | 收款人 ID |
-| `nickname` | string | No | 新的显示名称 |
-| `paymentTypeList` | array[string] | No | 设置支持的支付方式列表：`LOCAL`、`CROSS` |
-| `phone` | string | No | 新的联系电话 |
-| `email` | string | No | 新的联系邮箱（最多 64 字符） |
-| `address` | string | No | 新的街道地址（最多 256 字符） |
-| `city` | string | No | 新的城市 |
-| `bankDetails` | BankDetail | No | 更新的银行账户详情（仅需修改银行信息时传入） |
-| `walletDetails` | WalletDetail | No | 更新的钱包账户详情（仅需修改钱包信息时传入） |
+| `paymentTypeList` | array[string] | No | Sets the list of supported pay methods: `LOCAL`, `CROSS` |
+| `walletDetails` | WalletDetail | No | Updated Wallet account details (to be sent only if wallet information has to be modified) |
 
-### 请求示例
+### Request example
 
 ```json
 {
@@ -40,31 +35,15 @@
 }
 ```
 
-## 响应参数
+## Response parameters
 
-返回更新后的完整 Beneficiary 对象。
+Returns the full updated version of the Benedict object.
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `result` | Result | API 调用结果，见 [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result) |
-| `id` | string | 收款人唯一标识 |
-| `status` | string | 状态，见 [BeneficiaryStatus](https://docs.worldfirst.com/wfdocs/api-sdk/beneficiaries_overview) |
-| `region` | string | 地区（ISO 3166 两位字母代码） |
-| `accountType` | string | 账户类型：`BANK_ACCOUNT`、`DIGITAL_WALLET` |
-| `entityType` | string | 实体类型：`COMPANY`、`PERSONAL` |
-| `relationType` | string | 关系类型：`SAME_NAME`、`THIRD_PARTY`、`RELATED_MERCHANT` |
-| `currency` | string | 账户币种（ISO 4217 三字母代码） |
-| `paymentType` | string | 更新后的支付方式：`LOCAL`、`CROSS` |
-| `nickname` | string | 显示名称 |
-| `phone` | string | 联系电话 |
-| `email` | string | 联系邮箱 |
-| `address` | string | 街道地址 |
-| `city` | string | 城市 |
-| `bankDetails` | BankDetail | 银行账户详情（`accountType` 为 `BANK_ACCOUNT` 时返回） |
-| `walletDetails` | WalletDetail | 钱包账户详情（`accountType` 为 `DIGITAL_WALLET` 时返回） |
-| `createdAt` | datetime | 原始创建时间（ISO 8601） |
+| `walletDetails` | WalletDetail | Walk account details (returned when `accountType` `DIGITAL_WALLET`) |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -91,16 +70,16 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 | 排查建议 |
+| resultCode | resultStatus | Description | Troubleshooting |
 |------------|--------------|------|----------|
-| `SUCCESS` | S | 成功 | — |
-| `INVALID_PARAMETER` | F | 参数无效 | 检查请求参数格式和有效值 |
-| `BENEFICIARY_NOT_FOUND` | F | 收款人不存在 | 确认 `id` 正确，可使用 List Beneficiaries 查找正确的 ID |
-| `BENEFICIARY_STATUS_INVALID` | F | 收款人状态非 ACTIVE，无法更新 | 仅 `ACTIVE` 状态可更新，先查询确认当前状态 |
-| `INVALID_BANK_CODE` | F | 银行代码未注册 | 确认银行路由号或 BIC 有效且受支持 |
+| `SUCCESS` | S | Success | — |
+| `INVALID_PARAMETER` | F | parameter invalid | Check request parameter format and valid value |
+| `BENEFICIARY_NOT_FOUND` | F | Beneficiary does not exist | Confirm `id` is correct, and the list benefiaciries can be found correctly ID |
+| `BENEFICIARY_STATUS_INVALID` | F | Payee status is not ACTIVE, cannot be updated | Only `ACTIVE` status can be updated, first checking to confirm current status |
+| `INVALID_BANK_CODE` | F | Bank code not registered | Confirm bank route number or BIC valid and supported |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "inquiryStatementDetail 接口接入指引",
+  "title": "inquiryStatementDetail integration guide",
   "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/inquiry_statement_detail and the versioned Classic endpoint guide.",
   "$ref": "#/$defs/request",
   "$defs": {
@@ -19,65 +19,85 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../common/payloads.schema.json#/$defs/Result",
+          "description": "`resultStatus` (S/F/U)"
         },
         "responseId": {
-          "type": "string"
+          "type": "string",
+          "description": "Reply to Unique ID, max. 32 bits\n\nResponse condition: S."
         },
         "transactionId": {
-          "type": "string"
+          "type": "string",
+          "description": "Transactions ID (types such as TRANSFER/WITHDRAWAL/CONVERSION return)\n\nResponse condition: S."
         },
         "extTransactionId": {
-          "type": "string"
+          "type": "string",
+          "description": "Caller imported external transaction ID, max 256 bit\n\nResponse condition: S."
         },
         "transactionStatus": {
-          "type": "string"
+          "type": "string",
+          "description": "Transaction status: INIT/PROCESSING/PENDING/SUCCESS/FAIL/REFUNDED\n\nResponse condition: S."
         },
         "transactionTime": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Time of change in balance, ISO 8601 format\n\nResponse condition: S."
         },
         "transactionType": {
-          "type": "string"
+          "type": "string",
+          "description": "Type of transaction, e.g. TRANSFER, COLLECTION et al.\n\nResponse condition: S."
         },
         "transactionAmount": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Change in current balance\n\nResponse condition: S."
         },
         "originalTransactionAmount": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Original transaction amount submitted\n\nResponse condition: S."
         },
         "feeAmount": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Fee amount (types such as TRANSFER/WITHDRAWAL/CONVERSION return)\n\nResponse condition: S."
         },
         "feeItemType": {
-          "type": "string"
+          "type": "string",
+          "description": "Feed type: OBO_SERVICE_FEE / REMIT_SERVICE_FEE\n\nResponse condition: S."
         },
         "netAmount": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Net (TRANSFER/CHARGE/PAYMENT/CASH_BACK returns) after deducting the feed\n\nResponse condition: S."
         },
         "receiveAmount": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Actual amount received after exchange (TRANSFER/CHARGE/PAYMENT/CASH_BACK returns)\n\nResponse condition: S."
         },
         "accountBalance": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Real-time balance of post-trading accounts\n\nResponse condition: S."
         },
         "fundMoveDetail": {
-          "type": "object"
+          "type": "object",
+          "description": "Details on the flow of funds (payer / benefisary information)\n\nResponse condition: S."
         },
         "foreignExchangeQuote": {
-          "type": "object"
+          "type": "object",
+          "description": "FXQote Information (optional, etc. TRANSFER/WITHDRAWAL/CONVERSION)\n\nResponse condition: S."
         },
         "refundForeignExchangeQuote": {
-          "type": "object"
+          "type": "object",
+          "description": "Refund FX quote (TRANSFER_REFUND/WITHDRAWAL_REFUND/CHARGE_REFUND is optional).\n\nResponse condition: S."
         },
         "balanceType": {
-          "type": "string"
+          "type": "string",
+          "description": "Balance type: NORMAL_BALANCE / SAME_NAME_TOP_UP_BALANCE / BUDGET_BALANCE\n\nResponse condition: S."
         },
         "accountingBizNo": {
-          "type": "string"
+          "type": "string",
+          "description": "Bills run out of water ID\n\nResponse condition: S."
         },
         "failReason": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../common/payloads.schema.json#/$defs/Result",
+          "description": "Reason for failure (returned when transactionStatus = FAIL)\n\nResponse condition: S."
         },
         "combinedTransactionList": {
           "type": "object",
@@ -91,22 +111,28 @@
             "transactionType": {
               "type": "string"
             }
-          }
+          },
+          "description": "Linked translation list\n\nResponse condition: S."
         },
         "operatorInfo": {
-          "type": "object"
+          "type": "object",
+          "description": "Operator Information (return only through the WF portal)\n\nResponse condition: S."
         },
         "goodsName": {
-          "type": "string"
+          "type": "string",
+          "description": "Trade names\n\nResponse condition: S."
         },
         "goodsAmount": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Value of commodities\n\nResponse condition: S."
         },
         "originalFeeAmount": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Amount of the feed before preference\n\nResponse condition: S."
         },
         "discountFeeAmount": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Fee preferential amount\n\nResponse condition: S."
         },
         "platformFeeAmount": {
           "$ref": "../../common/payloads.schema.json#/$defs/Amount"

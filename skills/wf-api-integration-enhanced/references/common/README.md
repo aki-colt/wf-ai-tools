@@ -1,34 +1,34 @@
-# Enhanced API 通用接入指南
+# Enhanced API integration guide
 
-使用目标工程现有的 HTTP、JSON 和密码学库。按应用配置确定 HTTPS 网关、认证方式和凭证来源，沙箱与生产分别配置。
+Use the target project's existing HTTP, JSON, and cryptography libraries. Choose the HTTPS gateway, authentication mode, and credential source configured for the application. Configure sandbox and production separately.
 
-## 请求和响应契约
+## Request and response contracts
 
-目标接口的 `GUIDE.md` 同目录下有 `payloads.schema.json`。文件根校验请求，`#/$defs/response` 对应响应，OAuth 授权接口用它们描述发起授权和回调的查询参数。保留相对路径以读取[公共类型](payloads.schema.json)。
+Each endpoint's `GUIDE.md` has an adjacent `payloads.schema.json`. The root validates requests and `#/$defs/response` describes responses. For OAuth authorization, these schemas describe authorization and callback query parameters. Preserve relative paths when resolving [common data types](payloads.schema.json).
 
-从 [WorldFirst 官方文档索引](https://docs.worldfirst.com/llms.txt) 核对具体场景规则和错误码。[Enhanced Webhook Schema](../webhooks/payloads.schema.json) 定义通知外层与成功应答，事件特有字段查阅[官方 Webhook 文档](https://docs.worldfirst.com/wfdocs/api-sdk/listen_for_webhook_events.md)。
+Confirm scenario rules and error codes in the [WorldFirst official documentation index](https://docs.worldfirst.com/llms.txt). The [Enhanced webhook schema](../webhooks/payloads.schema.json) defines the notification envelope and success acknowledgment. See the [official webhook documentation](https://docs.worldfirst.com/wfdocs/api-sdk/listen_for_webhook_events.md) for event-specific fields.
 
-## HTTP 请求与认证
+## HTTP requests and authentication
 
-- API Key 应用发送 `Authorization: Bearer <API_KEY>`，通过 HTTPS 接收响应。Webhook 使用应用的 Webhook Secret 验签。
-- RSA 应用按下方流程设置 `Client-Id`、`Request-Time` 和 `Signature`，并在解析签名响应前完成验签。请求有 JSON 正文时使用 `Content-Type: application/json; charset=UTF-8`。
-- 代理账户按端点规则携带 `account-id` 或 `access-token`，每次请求最多使用一个。OAuth 端点无需这两个头。Connected Accounts 等端点的例外以 [官方认证文档](https://docs.worldfirst.com/wfdocs/api-sdk/authentication.md) 为准。
-- [OAuth 授权入口](../authorization/oauth2/authorize/GUIDE.md) 使用浏览器重定向。构造带查询参数的授权 URL，保存随机生成的 `state` 并在回调时校验。
+- API Key applications send `Authorization: Bearer <API_KEY>` and receive responses over HTTPS. Verify webhook notifications using the application's Webhook Secret.
+- RSA applications set `Client-Id`, `Request-Time`, and `Signature` as described below. Verify signed responses before parsing them. Use `Content-Type: application/json; charset=UTF-8` when sending a JSON body.
+- For delegated accounts, send either `account-id` or `access-token` as specified by the endpoint, at most one per request. OAuth endpoints require neither header. See the [official authentication documentation](https://docs.worldfirst.com/wfdocs/api-sdk/authentication.md) for exceptions such as Connected Accounts.
+- [OAuth authorization](../authorization/oauth2/authorize/GUIDE.md) uses a browser redirect. Build the authorization URL with query parameters, store a randomly generated `state`, and verify it in the callback.
 
-根据 `result` 与接口错误码判断业务结果，分别处理 HTTP、网络和验签失败。
+Read `result` and the endpoint's error codes to determine the business outcome. Handle HTTP, network, and signature verification failures separately.
 
-## 公共数据类型
+## Common data types
 
-参考 [WF API Data Types 文档](https://docs.worldfirst.com/wfdocs/api-sdk/data_types)，本模块提供以下跨模块复用的公共数据结构：
+The following data structures are shared across modules. See [WorldFirst API data types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types).
 
 ### Amount
 
-通用金额对象，值以最小货币单位（minor units）存储以避免浮点精度问题。
+An amount uses an integer number of minor currency units to avoid floating-point precision issues.
 
-| 字段 | 类型 | 说明 |
+| Field | Type | Description |
 |------|------|------|
-| `currency` | String | ISO 4217 三字母货币代码（使用 CNH 表示离岸人民币），如 "USD" |
-| `value` | Integer | 最小货币单位的整数金额。如 10.00 USD → value = 1000；1000 JPY → value = 1000 |
+| `currency` | String | Three-letter ISO 4217 currency code, such as `USD`. Use `CNH` for offshore Chinese yuan. |
+| `value` | Integer | Integer amount in minor currency units. Both USD 10.00 and JPY 1000 have a `value` of 1000 in their respective currencies. |
 
 ```json
 {"currency": "USD", "value": 10000}
@@ -36,88 +36,91 @@
 
 ### Address
 
-通用地址对象，所有字段均为可选。各业务模块（Payout、Beneficiary、Account 等）均可复用。
+All fields are optional. This object is shared by modules such as Payout, Beneficiary, and Account.
 
-| 字段 | 类型 | 说明 |
+| Field | Type | Description |
 |------|------|------|
-| `region` | String | ISO 3166-1 两字母国家/地区代码，如 "HK" |
-| `state` | String | 州/省，如 "California" |
-| `city` | String | 城市，如 "Hong Kong" |
-| `address1` | String | 地址行 1，如 "Central, Hong Kong" |
-| `address2` | String | 地址行 2，如 "Suite 1234" |
-| `zipCode` | String | 邮政编码，如 "000000" |
+| `region` | String | Two-letter ISO 3166-1 country or region code, such as `HK`. |
+| `state` | String | State or province, such as `California`. |
+| `city` | String | City, such as `Hong Kong`. |
+| `address1` | String | First address line, such as `Central, Hong Kong`. |
+| `address2` | String | Second address line, such as `Suite 1234`. |
+| `zipCode` | String | Postal code, such as `000000`. |
 
 ### UserName
 
-通用姓名对象，支持拆分姓名组件和组合全名两种方式。各业务模块均可复用。
+Shared name object that supports individual name components and a combined full name.
 
-| 字段 | 类型 | 说明 |
+| Field | Type | Description |
 |------|------|------|
-| `firstName` | String | 名（given name），如 "San" |
-| `middleName` | String | 中间名，如 "Ming" |
-| `lastName` | String | 姓（family name），如 "Zhang" |
-| `fullName` | String | 全名，如 "Zhang San" |
+| `firstName` | String | Given name, such as `San`. |
+| `middleName` | String | Middle name, such as `Ming`. |
+| `lastName` | String | Family name, such as `Zhang`. |
+| `fullName` | String | Full name, such as `Zhang San`. |
 
-### 字段格式约定
+### Field formats
 
-以下基础字段在各 API 中统一使用：
+These basic field formats are used across the API.
 
-| 字段 | 类型 | 格式 | 示例 |
+| Field | Type | Format | Example |
 |------|------|------|------|
-| `region` | String | ISO 3166-1 两字母国家/地区代码 | "HK" |
-| `currency` | String | ISO 4217 三字母货币代码 | "USD" |
-| `date` | String | `YYYY-MM-DD` | "2025-06-01" |
-| `timestamp` | String | `YYYY-MM-DDTHH:mm:ssZ`（ISO 8601） | "2025-06-01T10:30:00Z" |
+| `region` | String | Two-letter ISO 3166-1 country or region code | `HK` |
+| `currency` | String | Three-letter ISO 4217 currency code | `USD` |
+| `date` | String | `YYYY-MM-DD` | `2025-06-01` |
+| `timestamp` | String | `YYYY-MM-DDTHH:mm:ssZ` (ISO 8601) | `2025-06-01T10:30:00Z` |
 
-## 签名算法说明
+## RSA signing and verification
 
-### 签名流程
+### Signing
 
-1. **构建签名字符串**：
+1. **Build the signing string.**
+
    ```
    {HTTP-Method} {Request-URL-Endpoint}\n{Client-Id}.{Request-Time}.{Request-Body}
    ```
-   示例：
+
+   Example
+
    ```
    POST /api/open/v1/payouts/create
    YOUR_CLIENT_ID.2026-07-07T10:00:00+08:00.{"param":"value"}
    ```
 
-2. 使用商户私钥进行 SHA-256 和 RSA PKCS#1 v1.5 签名。签名前将字符串前缀编码为 UTF-8，再拼接正文原始字节。发送时使用签名所覆盖的同一份正文。
+2. Sign with the merchant private key using SHA-256 and RSA PKCS#1 v1.5. Encode the prefix as UTF-8, append the original body bytes, and transmit the same bytes covered by the signature.
+3. Base64-encode the signature bytes, then URL-encode the Base64 text using UTF-8.
+4. **Set the request header.**
 
-3. **编码**：签名结果 → Base64 编码 → URL 编码（UTF-8）
-
-4. **设置请求头**：
    ```
    Signature: algorithm=RSA256, keyVersion=2, signature={urlEncodedBase64}
    ```
 
-### 验签流程
+### Signature verification
 
-1. 从响应 `Signature` header 提取 `signature=` 参数值
-2. URL 解码 → Base64 解码 → 得到原始签名字节
-3. 使用原请求的方法、路径和客户端 ID，加上准确的 `Response-Time` 值和原始响应字节构建验签内容
-4. 使用 WorldFirst 公钥进行 `SHA256withRSA` 验签
+1. Extract the `signature=` value from the response `Signature` header.
+2. URL-decode and Base64-decode the value to recover the signature bytes.
+3. Reconstruct the signed content from the original request method, path, and client ID, the exact `Response-Time` value, and the raw response bytes.
+4. Verify the signature with the WorldFirst public key using `SHA256withRSA`.
 
-### Request-Time 格式
+### Request-Time format
 
-ISO 8601 格式：`2026-07-07T10:00:00+08:00`
+Use ISO 8601, for example `2026-07-07T10:00:00+08:00`.
 
-### 密钥格式
+### Key formats
 
-- **私钥**：PKCS#8 格式（`-----BEGIN PRIVATE KEY-----`）
-- **公钥**：X.509 格式（`-----BEGIN PUBLIC KEY-----`）
-## Webhook 验签与应答
+- **Private key** in PKCS#8 format (`-----BEGIN PRIVATE KEY-----`).
+- **Public key** in X.509 format (`-----BEGIN PUBLIC KEY-----`).
 
-1. 读取原始请求体和 `request-time`。在解析 JSON 或执行业务逻辑前完成验签。
-2. RSA 应用使用回调的方法、路径、`Client-Id`、`Request-Time` 和原始正文，以 WorldFirst 公钥验签。
-3. API Key 应用校验 `request-time` 的有效时间范围和 `algorithm=HMAC256`。用完整 Webhook Secret 的 UTF-8 字节计算 `HMAC-SHA256(UTF8(request-time + ".") + rawBodyBytes)` 的小写十六进制值。用常量时间比较验证 `signature`，轮换期间也可匹配 `previousSignature`。
-4. 按事件 `id` 做持久化去重，安全接收后返回 HTTP 200 与成功应答。RSA 应用使用商户私钥、回调路径、`Response-Time` 和应答原文签名。API Key 应用直接返回应答。详见 [官方 Webhook 文档](https://docs.worldfirst.com/wfdocs/api-sdk/listen_for_webhook_events.md)。
+## Webhook verification and acknowledgment
 
-npm 安装器会将共用的 TypeScript RSA 参考示例放到 `references/common/rsa-example.ts`，展示请求签名、原文验签和回调应答签名。仓库源文件为 `examples/rsa.ts`。
+1. Read the raw request body and `request-time`. Verify the signature before parsing JSON or running business logic.
+2. For RSA, use the WorldFirst public key and the callback method, path, `Client-Id`, `Request-Time`, and original body.
+3. For API Key, check the accepted time window for `request-time` and require `algorithm=HMAC256`. Use the complete Webhook Secret encoded as UTF-8 to compute the lowercase hexadecimal value of `HMAC-SHA256(UTF8(request-time + ".") + rawBodyBytes)`. Compare against `signature` in constant time. During secret rotation, `previousSignature` can also match.
+4. Persist deduplication by event `id` and return HTTP 200 with a success acknowledgment once the event has been durably accepted. For RSA, sign the acknowledgment with the merchant private key, callback path, `Response-Time`, and raw acknowledgment body. API Key applications return the acknowledgment directly. See the [official webhook documentation](https://docs.worldfirst.com/wfdocs/api-sdk/listen_for_webhook_events.md).
 
-## 接入检查
+The npm installer puts the shared TypeScript RSA example at `references/common/rsa-example.ts`. The example covers request signing, raw-byte verification, and signing webhook acknowledgments. Its repository source is `examples/rsa.ts`.
 
-- 逐项核对 `GUIDE.md` 的字段、条件、枚举和错误码。按业务使用最小货币单位的整数金额，序列化与解析时保留整数精度。
-- 每次资金写入生成唯一幂等 ID，并通过查询或通知确认最终状态。
-- 运行目标工程的构建、静态检查或相关测试。分开管理沙箱与生产凭证，避免记录敏感响应。
+## Integration checks
+
+- Check fields, conditions, enum values, and error codes against `GUIDE.md`. Use integer minor currency units and preserve integer precision when serializing and parsing amounts.
+- Generate a unique idempotency ID for every financial write and confirm the final status by query or notification.
+- Run the target project's build, static checks, or relevant tests. Manage sandbox and production credentials separately. Avoid logging sensitive responses.

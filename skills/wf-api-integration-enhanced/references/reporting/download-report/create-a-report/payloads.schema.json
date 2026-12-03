@@ -8,13 +8,15 @@
       "type": "object",
       "properties": {
         "requestId": {
-          "type": "string"
+          "type": "string",
+          "description": "Idempotency key. Use a unique value (e.g., UUID) for each creation."
         },
         "reportType": {
           "type": "string",
           "enum": [
             "ACCOUNT_STATEMENTS_REPORT"
-          ]
+          ],
+          "description": "Type of report to generate.\n\n-   `ACCOUNT_STATEMENTS_REPORT`: Account statement report for reconciliation, audit, and third-party verification."
         },
         "fileFormat": {
           "type": "string",
@@ -22,41 +24,52 @@
             "CSV",
             "XLSX",
             "PDF"
-          ]
+          ],
+          "description": "Output file format.\n\n-   `CSV`: Comma-separated values format.\n-   `XLSX`: Microsoft Excel (XLSX) format.\n-   `PDF`: PDF format; supports needEsign and pdfFields."
         },
         "language": {
-          "type": "string"
+          "type": "string",
+          "description": "Report language. Defaults to en_US when omitted.\n\n-   `en_US`: English.\n-   `zh_CN`: Simplified Chinese."
         },
         "fromDate": {
-          "type": "string"
+          "type": "string",
+          "description": "Start date of the report data range (inclusive), following the ISO 8601 standard. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md). Provide fromDate and toDate together or omit both; toDate must be greater than or equal to fromDate."
         },
         "toDate": {
-          "type": "string"
+          "type": "string",
+          "description": "End date of the report data range (inclusive), following the ISO 8601 standard. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md). Provide fromDate and toDate together or omit both."
         },
         "currencies": {
           "type": "array",
           "items": {
             "type": "string",
             "pattern": "^[A-Z]{3}$"
-          }
+          },
+          "description": "Filter the report to specific currencies, following the ISO 4217 standard. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md). Up to 10 currencies. Omit to include all currencies."
         },
         "transactionTypes": {
-          "type": "array"
+          "type": "array",
+          "description": "Filter the report to specific transaction types. Omit to include all transaction types. See [TransactionType](https://docs.worldfirst.com/wfdocs/api-sdk/download_report_overview.md#oIX4W)."
         },
         "balanceTypes": {
-          "type": "array"
+          "type": "array",
+          "description": "Filter the report to specific balance types. Omit to use the server default; explicitly supply balanceTypes when a specific balance selection is required. See [BalanceType](https://docs.worldfirst.com/wfdocs/api-sdk/download_report_overview.md#qbJBv)."
         },
         "budgetAccountIds": {
-          "type": "array"
+          "type": "array",
+          "description": "Filter by budget account IDs. When provided, the BUDGET_BALANCE balance type is added automatically."
         },
         "needEsign": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Whether the report requires an electronic signature. Defaults to false. Effective only when fileFormat is PDF."
         },
         "pdfFields": {
-          "type": "array"
+          "type": "array",
+          "description": "Extra display columns for the PDF report. Effective only when fileFormat is PDF. Omit to use the default columns.\n\n-   `accountingType`: Include the accounting type column.\n-   `description`: Include the description column."
         },
         "fileName": {
-          "type": "string"
+          "type": "string",
+          "description": "Custom file name. A name is generated automatically when omitted."
         }
       },
       "required": [
@@ -69,10 +82,12 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "See [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result.md)."
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Unique report task identifier. Use this ID to poll Query a Report. Once status is SUCCESS, download the file from the returned downloadUrl."
         },
         "status": {
           "type": "string",
@@ -80,11 +95,13 @@
             "PROCESSING",
             "SUCCESS",
             "FAILED"
-          ]
+          ],
+          "description": "Report generation task status. See [ReportStatus](https://docs.worldfirst.com/wfdocs/api-sdk/download_report_overview.md). A newly created task starts as PROCESSING. Transaction-level statuses are defined by [StatementStatus](https://docs.worldfirst.com/wfdocs/api-sdk/statement_report_overview.md#Ihfc3).\n\n-   `PROCESSING`: The report is being generated.\n-   `SUCCESS`: The report is ready for download.\n-   `FAILED`: Report generation failed."
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Creation time, following the ISO 8601 standard. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
         }
       },
       "required": [

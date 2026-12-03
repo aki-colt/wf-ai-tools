@@ -12,26 +12,32 @@
           "enum": [
             "UNFUNDED_SPOT",
             "FORWARD"
-          ]
+          ],
+          "description": "Type of transaction: `SPOT`, `UNFUNDED_SPOT`, `FORWARD`"
         },
         "startDate": {
-          "type": "string"
+          "type": "string",
+          "description": "Query start date, format `YYYY-MM-DD` ( UTC)"
         },
         "endDate": {
-          "type": "string"
+          "type": "string",
+          "description": "Query end date, format `YYYY-MM-DD` ( UTC)"
         },
         "buyCurrency": {
-          "type": "string"
+          "type": "string",
+          "description": "Buy currency, ISO 4217, three letters code (e.g. `USD`)"
         },
         "sellCurrency": {
-          "type": "string"
+          "type": "string",
+          "description": "Sell currency, ISO 4217, three letters code (e.g. `HKD`)"
         },
         "calendarType": {
           "type": "string",
           "enum": [
             "DEAL_CALENDAR",
             "SETTLEMENT_CALENDAR"
-          ]
+          ],
+          "description": "Calendar type: `DEAL_CALENDAR` (default) or `SETTLEMENT_CALENDAR`"
         }
       },
       "required": [
@@ -46,10 +52,12 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "availableDates": {
-          "type": "array"
+          "type": "array",
+          "description": "List of available dates, `YYYY-MM-DD` format string"
         }
       },
       "required": [

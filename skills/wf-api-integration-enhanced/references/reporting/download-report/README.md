@@ -1,30 +1,30 @@
-# 报表下载（Download Report）模块
+# Report Download (Download Report) Module
 
-官方规格：[概览](https://docs.worldfirst.com/wfdocs/api-sdk/download_report_overview)；核对日期：2026-11-18。
+Official specification: [Overview](https://docs.worldfirst.com/wfdocs/api-sdk/download_report_overview). Check date: 2026-11-18.
 
-## 接口列表
+## Endpoints
 
-| 接口 | GUIDE 路径 | Endpoint |
+| Endpoint | GUIDE Path | Endpoint |
 |---|---|---|
 | `create_a_report` | [create-a-report/GUIDE.md](create-a-report/GUIDE.md) | `POST /api/open/v1/reports/create` |
 | `query_a_report` | [query-a-report/GUIDE.md](query-a-report/GUIDE.md) | `POST /api/open/v1/reports/query` |
 | `list_reports` | [list-reports/GUIDE.md](list-reports/GUIDE.md) | `POST /api/open/v1/reports/list` |
 
-## 集成流程与边界
+## Integration workflow and scope
 
-- 本模块创建可下载报表任务，不是 Statement 明细查询或通用 File 下载。
-- 支持 ACCOUNT_STATEMENTS_REPORT，格式 CSV/XLSX/PDF；fromDate/toDate 同时提供或同时省略，日期起止含边界，结束不得早于开始。
-- 明确需要的余额类型请显式传 balanceTypes；预算筛选带 budgetAccountIds 会自动加入 BUDGET_BALANCE。PDF 才处理 needEsign/pdfFields。
-- 创建返回任务 ID 和 PROCESSING；轮询查询直到 report.status=SUCCESS 或 FAILED（设置间隔和总时限）。注意状态、downloadUrl 位于 report 对象内，不能按顶层读取。
-- 列表返回任务摘要。任务成功后，向 `report.downloadUrl` 返回的完整地址发送独立 HTTPS GET。WorldFirst 签名与令牌用于 API 网关请求。链接过期时重新查询任务。
-- Service 覆盖官方 3 个任务 API，二进制下载由客户 HTTP 客户端处理；下载 URL 不记日志。failureCode 是开放值，不限定枚举。
-- resultStatus=S 不等于文件生成成功；PROCESS_FAIL 按接口错误表不可自动重试。
+- This module creates downloadable report tasks, not statement details or generic File downloads.
+- Support ACCOUNT_STATEMENTS_REPORT, format CSV/XLSX/PDF. fromDate/toDate provides or omits at the same time, date ends with boundary, end not earlier than beginning.
+- Clear required balance types should be faxed to balanceTypes. Budget filters budgetAccountIds will automatically be added to BUDGET_BALANCE. PDF only handle needEsign/pdfFields.
+- Creates return tasks ID and PROCESSING. poll queries until report.status=SUCCESS or FAILED (set interval and total time). Note that status, downloadUrl is located in a report object and cannot be read at the top.
+- The list returns the task summary. After a successful task, send a stand-alone HTTPS GET. WorldFirst signature and token to the full address returned by `report.downloadUrl` for the API gateway request. Retrieve the task when the link is expired.
+- Service covers the official 3 tasks API, binary downloads are processed by the client HTTP client. Downloading URL logless. failureCode is open, with no listings.
+- resultStatus =S is not equal to a successful file generation. PROCESS_FAIL Use the interface error list to not automatically retry.
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../common/README.md)配置 HTTPS 和认证，从目标接口的 `GUIDE.md` 及同目录的 `payloads.schema.json` 获取请求和响应规则。
+Configure HTTPS and authentication using the [common integration guide](../../common/README.md). Read the endpoint's `GUIDE.md` and adjacent `payloads.schema.json` for request and response rules.
 
-## 枚举参考
+## Enum reference
 
 
 ### ReportType

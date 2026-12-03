@@ -9,7 +9,8 @@
       "properties": {
         "id": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Unique identification of cardholdr to be deleted, max. 64 characters"
         }
       },
       "required": [
@@ -20,7 +21,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "Delete result. `resultStatus=S` Confirmed cardholdr deleted"
         }
       },
       "required": [

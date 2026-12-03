@@ -8,19 +8,23 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Unique identifier of the target existing batch payout."
         },
         "limit": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 100
+          "maximum": 100,
+          "description": "Number of results per page. Value range: 1–100. Defaults to 20 if omitted."
         },
         "cursor": {
           "type": "string",
-          "maxLength": 256
+          "maxLength": 256,
+          "description": "Pagination cursor. Omit on the first call; pass the nextCursor (or prevCursor) returned by a previous call to move to the next (or previous) page. Max length: 256 characters."
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Filter items by latest status. See [BatchPayoutItemStatus](https://docs.worldfirst.com/wfdocs/api-sdk/batch_payouts_overview.md#qo8r6)."
         }
       },
       "required": [
@@ -31,18 +35,22 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "See [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result.md)."
         },
         "items": {
-          "type": "array"
+          "type": "array",
+          "description": "Batch items on the current page. Max 100 elements. Each item follows the [Query a Payout](https://docs.worldfirst.com/wfdocs/api-sdk/query_a_payout.md) schema, with itemId replacing id. The itemId is the payout identifier; pass it as id to Query a Payout."
         },
         "nextCursor": {
           "type": "string",
-          "maxLength": 256
+          "maxLength": 256,
+          "description": "Cursor for the next page. Returned only when more results are available. Pass it back as cursor to fetch the next page. Max length: 256 characters."
         },
         "prevCursor": {
           "type": "string",
-          "maxLength": 256
+          "maxLength": 256,
+          "description": "Cursor for the previous page. Returned only when a previous page exists. Max length: 256 characters."
         }
       },
       "required": [

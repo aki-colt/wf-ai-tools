@@ -1,87 +1,98 @@
-# 节点 10 · 生产配置
+# Step 10 · Configure production
 
-> 对应 Harness 节点 `prod_config`（skill：wf-prod-config）。
+> Corresponds to Harness step `prod_config` (skill: wf-prod-config).
 
-**目标**：应用上线后完成生产配置：展示生产环境信息；RSA 应用设置生产公钥，API_KEY 应用按需设置生产 IP 白名单；检测子账号并按需开通子账号访问权限。
-**完成标志**：上述配置生效（或客户选择跳过可选项），并输出最终的生产接入信息。
+**Goal**
 
-**生产 ClientId**：本节点所有命令的 `--app-id` 一律使用 `<ProdClientId>`，即沙箱 ClientId 去掉 `SANDBOX_` 前缀；不得再传沙箱 ClientId。写入进度文件 `prodConfig.productionClientId`。
+After activation, show production details. For RSA applications, configure a production public key. For API_KEY applications, offer an optional production IP allowlist. Check for sub-accounts and enable access if requested.
 
-## 第 0 步：前置校验与分流
+**Completion criteria**
 
-1. `worldfirst app detail --app-id <ProdClientId> --json`：
-   - 报「本地应用目录未同步」类错误（生产应用在上线时才授权给 CLI 登录）：按 cli.md 执行 `worldfirst login --json` 静默同步后重试；
-   - `state` 不是 `LIVE`：告诉客户「你的应用尚未上线（当前状态：<state>），请先完成提交发布」，停止本节点；
-   - `state=LIVE`：读取 `authMethod` 分流——API_KEY：第 1 步 → 第 2B 步 → 第 3 步；RSA：第 1 步 → 第 2 步 → 第 3 步。
-2. **API_KEY 应用铁律**：用 API-KEY 鉴权，没有 RSA 签名，也就没有需要上传的公钥。不得引导上传任何 RSA 公钥，不得调用 `app approval submit --public-key`，不得查询 `EDIT_PUBLIC_KEY` 审批；`prod-info` 返回的 `wfPublicKey` 为空，展示时省略该项；生产密钥已在提交发布节点领取，本节点不再涉及。
-3. **RSA 应用恢复探测**：执行 `worldfirst app approval detail --app-id <ProdClientId> --action-type EDIT_PUBLIC_KEY --json`：
-   - `PENDING` / `INREVIEW`：公钥审批进行中，按第 2 步的方式展示审批进度；
-   - `APPROVED`：公钥已生效，跳过第 1、2 步，进入第 3 步；
-   - 返回空：进入第 1 步。
+The requested settings are effective, optional settings are configured or skipped, and the final production connection details have been shown.
 
-## 第 1 步：生产环境信息
+**Production ClientId**
 
-执行 `worldfirst app prod-config prod-info --app-id <ProdClientId> --json`（严禁臆测），先说「恭喜你，应用已经发布到生产了！生产环境信息如下」，再展示：生产 ClientId（`appId`）、访问地址（`gatewayUrl`）、WorldFirst 生产环境公钥（`wfPublicKey`，仅 RSA 应用展示）。提醒客户：生产环境使用独立的 ClientId、凭证与网关配置，不要沿用沙箱值。
+Pass `<ProdClientId>` for every `--app-id` in this step. Derive it by removing the `SANDBOX_` prefix from the sandbox ClientId, then save it as `prodConfig.productionClientId`.
 
-客户确认继续后：
+## Step 0 · Verify prerequisites and choose the branch
 
-- API_KEY：说明「你的应用使用 API-KEY 鉴权，无需设置 RSA 公钥，接下来配置生产环境的 IP 白名单」，进入第 2B 步。
-- RSA：说明「接下来需要设置生产环境公钥。WorldFirst 用它验证你请求的签名；建议生产环境使用与沙箱不同的密钥对；私钥请妥善保管，不要发送到本对话」，进入第 2 步。
+1. Run `worldfirst app detail --app-id <ProdClientId> --json`.
 
-## 第 2 步：提交生产公钥（仅 RSA）
+   - If the local application catalog is out of sync, the production application may have been granted to this CLI account only at activation. Follow cli.md to resync with `worldfirst login --json` and retry.
+   - If `state` is not `LIVE`, report the current state, direct the customer to release submission, and stop.
+   - For `state=LIVE`, use `authMethod`. For API_KEY, follow steps 1, 2B, and 3. For RSA, follow steps 1, 2, and 3.
+2. For API_KEY applications, skip the RSA public-key path and the `EDIT_PUBLIC_KEY` approval query. Never call `app approval submit --public-key` for this mode. Omit the empty `wfPublicKey` in `prod-info`. Production credentials were collected during release submission.
+3. To resume an RSA application, run `worldfirst app approval detail --app-id <ProdClientId> --action-type EDIT_PUBLIC_KEY --json`.
 
-1. 请客户提供生产公钥文件路径（推荐）或粘贴 PEM。需要新密钥对时，按 [03-security-setting](03-security-setting.md) 的生成方式在单独目录（如 `~/.worldfirst/keys/<ProdClientId>/`）生成，校验方式也相同（先看第一行、禁止私钥、2048 位）。
-2. 复述「为生产应用 <ProdClientId> 提交该公钥」，客户确认后执行（PowerShell 改用 `(Get-Content -Raw .\public_key.pem)`）：
+   - `PENDING` or `INREVIEW` means approval is in progress. Report it as described in step 2.
+   - `APPROVED` means the public key is effective. Continue to step 3.
+   - If no approval exists, continue to step 1.
 
-   ```bash
-   worldfirst app approval submit --app-id <ProdClientId> --public-key "$(cat <公钥文件路径>)" --reason "设置生产环境公钥" --json
-   ```
+## Step 1 · Show production details
 
-3. 按顺序判定结果：
-   - CLI 报错且错误原文含 `IPAY_RS_510620530`（`PROCESS_NOT_EXIST`）：公钥已直接生效、无需审批（开发经理或主账号提交时如此）。告知「生产公钥已直接生效，无需审批」，进入第 3 步；**不得**再次提交、不得查询或展示审批进度；
-   - 其它错误：解读原文，请客户重新提供公钥后重试；
-   - 成功：`approvalRequired=false` 或 `processId` 为空同样表示直接生效，进入第 3 步；`approvalRequired=true` 且有 `processId` 时写入 `prodConfig.publicKeyProcessId`，执行 `worldfirst app approval detail --app-id <ProdClientId> --action-type EDIT_PUBLIC_KEY --process-id <processId> --json`。
-4. 需要审批时：
-   - `PENDING` / `INREVIEW`：展示审批进度（状态中文：`PENDING`→待开发经理审批、`INREVIEW`→审批中、`APPROVED`→已通过、`MANAGER_REJECTED`→开发经理已拒绝、`SA_REJECTED`→SA 已拒绝；以及应用名、提交人、提交时间），说明「开发人员提交需开发经理审批通过后生效；开发经理或主账号提交则直接生效」。客户可随时说「检查审批状态」，你重新查询；
-   - `APPROVED`：告知「生产公钥审批已通过，公钥已生效」，进入第 3 步；
-   - `MANAGER_REJECTED` / `SA_REJECTED`：读取拒绝原因并说明，请客户修正后重新提交公钥。
+Run `worldfirst app prod-config prod-info --app-id <ProdClientId> --json` to retrieve current values. Tell the customer the application is in production and show its ClientId (`appId`), gateway (`gatewayUrl`), and, for RSA applications, the WorldFirst production public key (`wfPublicKey`). Production uses its own ClientId, credentials, and gateway.
 
-直接生效与审批通过是两条不同路径：前者看提交结果中的 `IPAY_RS_510620530`（或 `approvalRequired=false`），后者看审批详情的 `processStatus=APPROVED`，不要混用，也不要仅凭提交成功就展示审批进度。
+After the customer confirms:
 
-## 第 2B 步：生产 IP 白名单（仅 API_KEY）
+- For API_KEY, explain the authentication mode and proceed to the optional production IP allowlist in step 2B.
+- For RSA, explain that WorldFirst uses the merchant public key to verify request signatures. Recommend a key pair dedicated to production and ask the customer to keep the private key out of the conversation. Proceed to step 2.
 
-**沙箱与生产的 IP 白名单完全独立**，沙箱配置过不代表生产已配置。规则与沙箱一致：最多 50 个，只能是单个 IPv4 地址，不支持号段（CIDR）。
+## Step 2 · Submit a production public key (RSA only)
 
-1. 先读取现状：`worldfirst app prod-config ip-whitelist list --app-id <ProdClientId> --json`。`pendingApproval=true` 时已有变更在审批中：展示审批进度并等待，不得重复提交，也不再询问。
-2. **先问意愿**，不要直接让客户填 IP。说明「生产环境的 IP 白名单与沙箱独立配置；设置后只有名单内的公网 IP 才能调用生产接口，不设置则不限制来源 IP」，并展示当前名单（可能为空）。询问：1）要设置　2）暂不设置。
-   - 暂不设置：告知「已跳过生产 IP 白名单，当前不做来源 IP 限制，后续需要时可回到本节点设置」，进入第 3 步；**不要**为了「清空」而提交一次变更。
-3. 要设置：请客户给出最终生效的完整 IPv4 清单（英文逗号分隔），校验格式、去重、数量 ≤ 50；客户最终决定不限制 IP 时，明确告知风险后可传空清单 `--ip ""` 清空名单（这与上一步的「暂不设置」不同）。不要替客户编造 IP，校验失败时原样解读服务端错误并重新收集，不得自行截断列表。
-4. 复述最终清单（全量替换：未包含的地址会被删除），客户确认后执行：
+1. Ask for the path to the production public key file, or the PEM public key itself. If a new pair is needed, follow [03-security-setting](03-security-setting.md) in a separate directory, such as `~/.worldfirst/keys/<ProdClientId>/`. Check the PEM header, accept public keys only, and verify a 2048-bit key.
+2. Confirm the public-key submission for `<ProdClientId>` before executing. In PowerShell, use `(Get-Content -Raw .\public_key.pem)`.
 
    ```bash
-   worldfirst app prod-config ip-whitelist set --app-id <ProdClientId> --ip "<IPv4,IPv4,...>" --reason "设置生产环境 IP 白名单" --json
+   worldfirst app approval submit --app-id <ProdClientId> --public-key "$(cat <public-key-path>)" --reason "Configure production public key" --json
    ```
 
-5. 判定结果：错误原文含 `IPAY_RS_510620530` → 已直接生效，进入第 3 步；返回 `processId` → 写入 `prodConfig.ipWhitelistProcessId`，执行 `worldfirst app approval detail --app-id <ProdClientId> --action-type EDIT_IP_WHITELIST --process-id <processId> --json`：`PENDING` / `INREVIEW` 展示审批进度并说明「开发人员提交需开发经理审批，开发经理或主账号提交直接生效」；`APPROVED` 告知「生产 IP 白名单已生效」，进入第 3 步。
+3. Interpret the result in order.
 
-## 第 3 步：子账号访问权限
+   - If the CLI error contains `IPAY_RS_510620530` (`PROCESS_NOT_EXIST`), the key took effect directly. This can happen when a development manager or main account submits. Report direct activation and proceed to step 3. Skip resubmission and approval queries.
+   - For other errors, explain the original message, ask for a corrected public key, and retry after confirmation.
+   - On success, `approvalRequired=false` or an empty `processId` also means direct activation. Proceed to step 3. If `approvalRequired=true` and a `processId` is present, save it as `prodConfig.publicKeyProcessId` and run `worldfirst app approval detail --app-id <ProdClientId> --action-type EDIT_PUBLIC_KEY --process-id <processId> --json`.
+4. When approval is required, show Chinese labels for `PENDING`, `INREVIEW`, `APPROVED`, `MANAGER_REJECTED`, or `SA_REJECTED`. Include the application name, submitter, and submission time.
 
-1. `worldfirst app prod-config sub-accounts --app-id <ProdClientId> --json`。
-2. `hasSubAccounts=false`：进入「完成」。
-3. `hasSubAccounts=true`：说明「检测到你在 WorldFirst 还有子账号；开通后，请求头带上 `account-id: <子账号 ID>` 即可访问对应子账号的信息」，询问：1）允许开通　2）暂时不配置。
-   - 允许：执行 `worldfirst app prod-config sub-account-auth enable --app-id <ProdClientId> --json`（幂等）；成功后进入「完成」，失败时解读原因并重新询问；
-   - 暂不配置：告知「已跳过子账号访问配置，后续需要时可以告诉我：开通子账号权限」，进入「完成」。
-4. 开通后如需关闭：当前不支持，请客户联系客户经理处理。
+   - For `PENDING` or `INREVIEW`, explain that submissions by developers require development-manager approval. Submissions by the development manager or main account take effect directly. Recheck on request.
+   - For `APPROVED`, report that the key has taken effect and proceed to step 3.
+   - For `MANAGER_REJECTED` or `SA_REJECTED`, explain the recorded rejection reason and ask the customer to correct and resubmit the public key.
 
-## 完成
+Treat `IPAY_RS_510620530` or `approvalRequired=false` as direct activation. Use `processStatus=APPROVED` for the approval path. Report approval progress only when the operation requires approval.
 
-1. 重新执行 `worldfirst app prod-config prod-info --app-id <ProdClientId> --json`，以最新返回展示最终的生产 ClientId 与访问地址（禁止复用旧值）。
-2. 告诉客户：「恭喜你，一切都设置妥当了，你的应用已经可以在生产环境使用了。」并提醒：生产部署使用生产 ClientId、生产网关与生产凭证（API_KEY 应用为生产 API-KEY 与 Webhook Secret；RSA 应用为生产私钥与生产环境 WorldFirst 公钥），按系分设计的密钥管理方案注入，不要混用沙箱凭证。
-3. 本节点 `DONE`，整条流水线完成。之后客户再提出生产信息查询、更换生产公钥（RSA，会创建新的 `EDIT_PUBLIC_KEY` 审批）、调整生产 IP 白名单（API_KEY）、开通子账号权限等需求时，按本节点对应步骤处理。
+## Step 2B · Configure the production IP allowlist (API_KEY only)
 
-## 边界
+Sandbox and production allowlists are independent. The production allowlist supports up to 50 individual IPv4 addresses and excludes CIDR ranges.
 
-- 应用未上线：引导回提交发布节点，不在本节点代做发布流程。
-- 客户粘贴的内容含 `-----BEGIN PRIVATE KEY-----` 或 `-----BEGIN RSA PRIVATE KEY-----`：立即提醒「你粘贴的是私钥，私钥不应提交给任何平台」，不要复述，请客户改为提供公钥。
-- 公钥明显不完整（缺少 BEGIN / END 行）：提示格式不正确，请客户重新提供完整的 PEM 公钥。
-- API_KEY 应用的客户主动要求设置公钥：说明该应用使用 API-KEY 鉴权，不需要 RSA 公钥；确实要改用 RSA 鉴权时，引导其新建 RSA 应用。
+1. Run `worldfirst app prod-config ip-whitelist list --app-id <ProdClientId> --json`. If `pendingApproval=true`, show the current approval progress and wait. Do not submit a second change or ask for a new list during review.
+2. Ask whether the customer wants to configure an allowlist. Explain that a configured list restricts production access to the listed public IP addresses. An unconfigured list imposes no source IP restriction. Show the current list, which may be empty. If the customer defers configuration, acknowledge and proceed to step 3 without clearing the list.
+3. If the customer wants to configure it, collect the full list of IPv4 addresses separated by commas. Validate IPv4 format, deduplicate, and enforce the 50-address limit. If the customer explicitly wants to remove all IP restrictions, explain the effect and use `--ip ""` after confirmation. Explain validation failures and ask for a corrected list.
+4. Repeat the final list and explain it replaces the entire list, removing omitted addresses. After the customer confirms, run the following.
+
+   ```bash
+   worldfirst app prod-config ip-whitelist set --app-id <ProdClientId> --ip "<IPv4,IPv4,...>" --reason "Configure production IP allowlist" --json
+   ```
+
+5. Interpret the result. `IPAY_RS_510620530` means direct activation. Continue to step 3. If a `processId` is returned, save it as `prodConfig.ipWhitelistProcessId` and run `worldfirst app approval detail --app-id <ProdClientId> --action-type EDIT_IP_WHITELIST --process-id <processId> --json`. For `PENDING` or `INREVIEW`, show progress and explain the development-manager approval requirement for developer submissions. For `APPROVED`, report that the production allowlist is effective and proceed to step 3.
+
+## Step 3 · Configure sub-account access
+
+1. Run `worldfirst app prod-config sub-accounts --app-id <ProdClientId> --json`.
+2. If `hasSubAccounts=false`, continue to completion.
+3. If `hasSubAccounts=true`, explain that enabling access lets the customer use `account-id: <sub-account-id>` to access that sub-account. Ask whether to enable or defer.
+
+   - If confirmed, run `worldfirst app prod-config sub-account-auth enable --app-id <ProdClientId> --json`. It is idempotent. Continue on success. On failure, explain the cause before asking again.
+   - If deferred, confirm that the customer can enable access later and continue to completion.
+4. For a request to disable existing access, direct the customer to their account manager. The CLI cannot disable it.
+
+## Complete the pipeline
+
+1. Rerun `worldfirst app prod-config prod-info --app-id <ProdClientId> --json` and show the production ClientId and gateway from the latest response.
+2. Tell the customer that the application is ready for production. Use the production ClientId, gateway, and credentials. For API_KEY, use the production API key and Webhook Secret. For RSA, use the production merchant private key and WorldFirst production public key. Inject credentials through the mechanism agreed in system design.
+3. Mark this step `DONE`. For later requests to query details, change the RSA public key through `EDIT_PUBLIC_KEY` approval, change the API_KEY allowlist, or enable sub-account access, use the relevant procedure above.
+
+## Scope
+
+- For applications that are not live, return to release submission.
+- If pasted content contains `-----BEGIN PRIVATE KEY-----` or `-----BEGIN RSA PRIVATE KEY-----`, ask for the public key without repeating the private key.
+- If the public key lacks its BEGIN or END line, ask for the complete PEM public key.
+- For an API_KEY application, explain that an RSA public key is unnecessary. If the customer requires RSA authentication, guide them through creating a new RSA application.

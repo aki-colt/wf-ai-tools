@@ -10,52 +10,63 @@
         "limit": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 100
+          "maximum": 100,
+          "description": "Maximum number of items per page. Value range 1–100 (10 recommended)."
         },
         "fromCreatedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Query start time. ISO 8601 extended format. The range between fromCreatedAt and toCreatedAt must not exceed 100 days."
         },
         "toCreatedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Query end time. ISO 8601 extended format. The range must not exceed 100 days."
         },
         "cursor": {
           "type": "string",
-          "maxLength": 256
+          "maxLength": 256,
+          "description": "Pagination cursor taken from the previous response's nextCursor or prevCursor. Omit for the first page. Max 256 characters."
         },
         "statuses": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "maxItems": 9
+          "maxItems": 9,
+          "description": "Filter by the latest transaction status. Maximum 9 items.\n\n-   `WAITING_DEDUCT`: Awaiting deduction.\n-   `PROCESSING`: Processing.\n-   `WAITING_CLEARANCE`: Awaiting clearance.\n-   `SUCCESS`: Transaction succeeded.\n-   `FAILED`: Transaction failed.\n-   `PARTIAL_CANCELLED`: Partial authorization cancelled.\n-   `CANCELLED`: Authorization cancelled.\n-   `PARTIAL_REFUNDED`: Partially refunded.\n-   `REFUNDED`: Refunded."
         },
         "cardNo": {
-          "type": "string"
+          "type": "string",
+          "description": "Filter by card number. Pass either 4 digits (the last four) or the 16-digit full card number."
         },
         "merchantName": {
           "type": "string",
-          "maxLength": 256
+          "maxLength": 256,
+          "description": "Filter by merchant name. Max 256 characters."
         },
         "id": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Filter by transaction ID. Max 64 characters."
         },
         "cardNickName": {
           "type": "string",
-          "maxLength": 128
+          "maxLength": 128,
+          "description": "Filter by card nickname. Max 128 characters."
         },
         "budgetAccountIds": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "maxItems": 50
+          "maxItems": 50,
+          "description": "Filter by budget account IDs. Maximum 50 items."
         },
         "cardId": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Filter by the associated Card resource ID. Max 64 characters."
         }
       },
       "required": [
@@ -68,7 +79,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "See [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result.md)."
         },
         "items": {
           "type": "array",
@@ -77,11 +89,13 @@
             "properties": {
               "id": {
                 "type": "string",
-                "maxLength": 64
+                "maxLength": 64,
+                "description": "Transaction ID. Max 64 characters."
               },
               "createdAt": {
                 "type": "string",
-                "format": "date-time"
+                "format": "date-time",
+                "description": "Creation time. ISO 8601 extended format."
               },
               "status": {
                 "type": "string",
@@ -95,69 +109,86 @@
                   "CANCELLED",
                   "PARTIAL_REFUNDED",
                   "REFUNDED"
-                ]
+                ],
+                "description": "Current transaction status.\n\n-   `WAITING_DEDUCT`: Awaiting deduction.\n-   `PROCESSING`: Processing.\n-   `WAITING_CLEARANCE`: Awaiting clearance.\n-   `SUCCESS`: Transaction succeeded.\n-   `FAILED`: Transaction failed.\n-   `PARTIAL_CANCELLED`: Partial authorization cancelled.\n-   `CANCELLED`: Authorization cancelled.\n-   `PARTIAL_REFUNDED`: Partially refunded.\n-   `REFUNDED`: Refunded."
               },
               "transactedAt": {
                 "type": "string",
-                "format": "date-time"
+                "format": "date-time",
+                "description": "Transaction time. ISO 8601 extended format."
               },
               "updatedAt": {
                 "type": "string",
-                "format": "date-time"
+                "format": "date-time",
+                "description": "Update time. Returned only in Webhook notification snapshots. ISO 8601 extended format."
               },
               "maskedCardNo": {
                 "type": "string",
-                "maxLength": 32
+                "maxLength": 32,
+                "description": "Masked card number. Max 32 characters."
               },
               "cardNickName": {
                 "type": "string",
-                "maxLength": 128
+                "maxLength": 128,
+                "description": "Card nickname. Max 128 characters."
               },
               "cardId": {
                 "type": "string",
-                "maxLength": 64
+                "maxLength": 64,
+                "description": "Associated Card resource ID. Returned only for card payment and refund transactions (billType = CARD_PAYMENT or CARD_REFUND). Max 64 characters."
               },
               "merchantName": {
                 "type": "string",
-                "maxLength": 256
+                "maxLength": 256,
+                "description": "Merchant name. Max 256 characters."
               },
               "merchantCategoryCode": {
                 "type": "string",
-                "maxLength": 16
+                "maxLength": 16,
+                "description": "Merchant category code (MCC). Max 16 characters."
               },
               "merchantRegion": {
-                "type": "string"
+                "type": "string",
+                "description": "Merchant region. 2-letter ISO 3166 country code."
               },
               "authCode": {
                 "type": "string",
-                "maxLength": 32
+                "maxLength": 32,
+                "description": "Authorization code. Max 32 characters."
               },
               "tradeRegion": {
-                "type": "string"
+                "type": "string",
+                "description": "Transaction region. 2-letter ISO 3166 country code."
               },
               "tradeAmount": {
-                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+                "description": "Transaction amount with currency. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
               },
               "inAmount": {
-                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+                "description": "Inflow amount credited to the card, for example, a refund. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
               },
               "outAmount": {
-                "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+                "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+                "description": "Outflow amount debited from the card. See [Data Types](https://docs.worldfirst.com/wfdocs/api-sdk/data_types.md)."
               },
               "exchangeRate": {
                 "type": "string",
-                "maxLength": 32
+                "maxLength": 32,
+                "description": "Exchange rate applied to the transaction. Max 32 characters."
               },
               "billType": {
                 "type": "string",
                 "enum": [
                   "CARD_PAYMENT",
                   "CARD_REFUND"
-                ]
+                ],
+                "description": "Bill type.\n\n-   `CARD_PAYMENT`: Card payment.\n-   `CARD_REFUND`: An unreferenced refund, a refund that is not linked to an original card payment transaction."
               },
               "payerAccountNo": {
                 "type": "string",
-                "maxLength": 64
+                "maxLength": 64,
+                "description": "Payer account number. Returned by query only. Max 64 characters."
               },
               "payerBalanceType": {
                 "type": "string",
@@ -165,28 +196,35 @@
                   "NORMAL_BALANCE",
                   "SAME_NAME_TOP_UP_BALANCE",
                   "BUDGET_BALANCE"
-                ]
+                ],
+                "description": "Payer account type.\n\n-   `NORMAL_BALANCE`: Standard balance.\n-   `SAME_NAME_TOP_UP_BALANCE`: Same-name top-up balance.\n-   `BUDGET_BALANCE`: Budget balance."
               },
               "payerBudgetId": {
                 "type": "string",
-                "maxLength": 64
+                "maxLength": 64,
+                "description": "Payer budget account ID. Max 64 characters."
               },
               "failureCode": {
-                "type": "string"
+                "type": "string",
+                "description": "Transaction failure reason code. Returned only when status=FAILED."
               },
               "failureMessage": {
-                "type": "string"
+                "type": "string",
+                "description": "Transaction failure description. Returned only when status=FAILED."
               }
             }
-          }
+          },
+          "description": "Card transaction list. Returned only when resultStatus=S."
         },
         "nextCursor": {
           "type": "string",
-          "maxLength": 256
+          "maxLength": 256,
+          "description": "Cursor for the next page. An empty value indicates there is no next page. Max 256 characters."
         },
         "prevCursor": {
           "type": "string",
-          "maxLength": 256
+          "maxLength": 256,
+          "description": "Cursor for the previous page. An empty value indicates there is no previous page. Max 256 characters."
         }
       },
       "required": [

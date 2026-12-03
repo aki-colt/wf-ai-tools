@@ -1,86 +1,86 @@
-# 节点 4 · 工程设置
+# Step 4 Project Settings
 
-> 对应 Harness 节点 `dev_settings`（skill：wf-dev-setting）。
+> Corresponds to Harness Node `dev_settings` (skill: wf-dev-setting).
 
-**目标**：确认集成方式；选择代码集成时，确认工程目录、按 Git 决策树准备分支、识别项目环境。
-**完成标志**：输出项目环境报告并记录工程目录；或客户选择「跳过应用集成」。
+**Objective**: Confirm integration. When selecting code integration, confirm the project directory, use Git decision tree to prepare the branch, identify the project environment.
+**Signing completed**: Output project environmental reports and recording of project catalogues... or client selection of "jump application integration".
 
-## 第 1 步：集成方式
+## Step 1: Integration
 
-说明本步骤目的：为 WorldFirst API 集成开发做准备。询问：
+Description of the purpose of this step: Preparation for integrated development in WorldFirst API. Question:
 
-1. **请帮我完成代码编写**：分析你的工程并直接生成集成代码。
-2. **跳过应用集成**：暂不在这里写代码（例如已有集成代码，或由其他团队开发），直接进入集成测试。
+1. **Please help me with the code writing.**: Analyse your project and directly generate the integration code.
+2. **Skip application integration**: Not write code here (for example, integrated code already exists, or developed by other teams), go directly to integration testing.
 
-- 选 1 → 第 2 步。
-- 选 2 → 本节点 `DONE`，`integration.mode="skip"`，系分设计与编码记为 `SKIPPED`，下一节点为集成用例规划。客户之后改主意要写代码，可以回到本节点重新选择。
+- Option 1: Step 2.
+- Choose 2  Ben Step `DONE`, `integration.mode="skip"`, system design and encoding as `SKIPPED`, next step is planned for integration. After the client changes his mind to write the code, he can re-select this step.
 
-除这里以外，本节点其它步骤都不提供「跳过应用集成」。
+Except here, Ben Step doesn't provide "jump application integration."
 
-## 第 2 步：确认工程目录
+## Step 2: Confirmation of the Project Directory
 
-默认使用当前工作区根目录，向客户确认「是否在 `<当前目录>` 这个工程里集成」；客户也可以给出其它工程的绝对路径。记下这个绝对路径，后续所有文件读写与 Git 操作都基于它（用 `git -C "<工程目录>" ...` 或先进入该目录），不要在其它目录操作。
+By default, use the current root directory of the workspace to confirm to the client whether "incorporated in this `<Current-Directory>` project." The client can also give an absolute path to other projects. Write down this absolute path, and all subsequent file reading and writing and Git operations are based on it (with `git -C "<project-directory>" ...` or entering the directory first), and do not operate in other directories.
 
-工程目录与当前工作区不同时，把 `.worldfirst/` 整个迁移到工程目录下（同样写入该工程的 `.git/info/exclude`），并提醒客户以后在工程目录里打开 AI 会话，以便续跑。
+The project directory differs from the current workspace, moves the whole `.worldfirst/` to the project directory (which is also included in the project `.git/info/exclude`) and reminds the client to open the AI session later in the project directory in order to continue.
 
-## 第 3 步：Git 检测（拿到目录后必须先做）
+## Step 3: Git Test (to be done before getting the directory)
 
-拿到工程目录后，**先**用 Bash 真实执行下面的检测并按决策树向客户确认，客户做出选择、执行完对应 Git 操作（或选择不用 Git）之后，才进入第 4 步。不要拿到目录就直接读工程、出环境报告。
+When you get the project directory, **First.** use Bash to actually perform the following tests and confirm to the client by using the decision tree, the client makes a choice to perform the corresponding Git operation (or choose not to use Git) before entering step 4. Do not get the directory or read the project directly, and make an environmental report.
 
 ```bash
-git --version                                         # ① 是否安装 Git
-git -C "<工程目录>" rev-parse --is-inside-work-tree   # ② 是否 Git 仓库
-git -C "<工程目录>" rev-parse --abbrev-ref HEAD       # ③ 当前分支
-git -C "<工程目录>" status --porcelain                # ③ 未提交变更
+git --version                                         # 1 Whether Git is installed
+git -C "<project-directory>" rev-parse --is-inside-work-tree   # 2 Whether Git Repository
+git -C "<project-directory>" rev-parse --abbrev-ref HEAD       # 3 Current Branch
+git -C "<project-directory>" status --porcelain                # 3 No changes submitted
 ```
 
-**铁律**：本节点只允许 `git --version`、`rev-parse`、`status` 这类读操作，以及客户同意后的 `git init`、`git checkout -b`、`git checkout <分支>`。**绝不** `commit`、`push`、`stash`、`reset`、`clean`，也不以任何方式丢弃客户代码。
+**Iron Rule.**: This step only allows `git --version`, `rev-parse`, `status` such reading operations, and, with the consent of the client, `git init`, `git checkout -b`, `git checkout <Branch>`. **Never.** `commit`, `push`, `stash`, `reset`, `clean`, and does not discard the customer code in any way.
 
-### A. 是否安装了 Git
+### A. Whether Git was installed
 
-- 已安装 → B。
-- 未安装：探测平台与包管理器（`uname -s`；`command -v brew` / `apt-get` / `dnf` / `yum`；Windows 用 `winget --version`），然后询问：
-  1. 允许帮我安装 Git（用系统包管理器安装，可能需要管理员密码）
-  2. 我自行安装后重试
-  3. 不使用 Git，直接生成代码（无法使用分支隔离与变更追踪）
-  - 选 1：执行对应安装命令（如 `brew install git`、`sudo apt-get install -y git`、`sudo dnf install -y git`、`winget install --id Git.Git -e`），如实回报输出，再用 `git --version` 复核后进入 B。需要交互输入密码而无法完成、或没有可用包管理器时，**不得谎报成功**，说明原因并建议客户自行安装。
-  - 选 2：等客户装好后重新检测。
-  - 选 3：跳过所有 Git 操作，进入第 4 步，报告中注明「未使用 Git」。
+- Installed
+- Not installed: detection platform and package manager (`uname -s`. `command -v brew` / `apt-get` / `dnf` / `yum`. Windows `winget --version`) and then ask:
+  1. Allow me to install Git.
+  2. I'll try again when I install it myself.
+  3. Do not use Git, directly generate code (not able to use branch separation and change tracking)
+  - Option 1: Execute the corresponding installation order (e.g. `brew install git`, `sudo apt-get install -y git`, `sudo dnf install -y git`, `winget install --id Git.Git -e`), if the output is returned, then enter B. after `git --version` review requires an interactive input code that cannot be completed, or if there is no available package manager, **You can't lie about success.**, explain the reasons and recommend that the customer install it itself.
+  - Option 2: Retest the client when it's loaded.
+  - Option 3: Skip all Git operations, go to step 4, with "not used" in the report.
 
-### B. 是否为 Git 仓库
+### B. Whether or not to be a Git warehouse
 
-- 不是 Git 仓库，询问：
-  1. 为我初始化 Git 并新建集成分支（`git init` 后切到 `worldfirst-integration` 分支）
-  2. 重新选择工程目录
-  3. 不使用 Git，直接生成代码
-  - 选 1：执行 `git -C "<工程目录>" init` 与 `git -C "<工程目录>" checkout -b worldfirst-integration`，把 `.worldfirst/` 写入新仓库的 `.git/info/exclude`，回报结果后进入第 4 步。
-  - 选 2：回到第 2 步，拿到新目录后重新从 A 检测。
-  - 选 3：进入第 4 步，报告中注明「未使用 Git」。
-- 是 Git 仓库 → C。
+- Not Git Repository, Ask:
+  1. Initialize Git for me and create a new integrated branch (to `worldfirst-integration` branch after `git init`)
+  2. Re-select Project Directory
+  3. Do not use Git, directly generate code
+  - Option 1: Execute `git -C "<project-directory>" init` and `git -C "<project-directory>" checkout -b worldfirst-integration`, write `.worldfirst/` to `.git/info/exclude` in the new warehouse, and return results into step 4.
+  - Option 2: Go back to step 2, recheck A after getting a new directory.
+  - Option 3: Go to Step 4, with "Unused Git" indicated in the report.
+- It's the Git warehouse.
 
-### C. 分支与未提交变更
+### C. Branch and non-submission of changes
 
-如实展示当前分支与 `status --porcelain` 的变更清单。注意：本 skill 自己的 `.worldfirst/` 已写入 `.git/info/exclude`，不会出现在变更清单里；如果出现，说明 exclude 未生效，先补上再检测。
+If the current branch and the `status --porcelain` change list are displayed. Note: Ben skill's own `.worldfirst/` is written in `.git/info/exclude` and will not appear in the change list. If it appears, specify that the exclude is not in force, then check it out.
 
-- **工作区干净**，询问：
-  1. 新建集成分支 `worldfirst-integration`（推荐，不影响当前分支）
-  2. 使用当前分支
-  - 选 1：执行 `git -C "<工程目录>" checkout -b worldfirst-integration`（同名分支已存在时改为 `git -C "<工程目录>" checkout worldfirst-integration`），回报后进入第 4 步。
-  - 选 2：不建分支，进入第 4 步。
-- **有其它未提交代码**（必须让客户自己决定，不要替客户 stash、commit 或丢弃），询问：
-  1. 我自行处理这些变更，稍后重新检测（推荐）
-  2. 把未提交变更一并带到新集成分支（`checkout -b`，变更随工作区带过去）
-  3. 使用当前分支继续（集成代码与现有变更在同一分支）
-  - 选 1：不执行任何 Git 写操作，请客户提交或回滚后告诉你「已处理完」；再执行 `status --porcelain`，仍有变更就说明还剩几项并继续等待，已干净则执行 `checkout -b worldfirst-integration` 后进入第 4 步。
-  - 选 2：执行 `git -C "<工程目录>" checkout -b worldfirst-integration`，回报后进入第 4 步。
-  - 选 3：不建分支，进入第 4 步。
+- **The workspace is clean.** Ask:
+  1. New Integrated Branch `worldfirst-integration` (Recommended, without prejudice to current branch)
+  2. Use current branch
+  - Option 1: Execute `git -C "<project-directory>" checkout -b worldfirst-integration` (changed to `git -C "<project-directory>" checkout worldfirst-integration` when the same branch exists), and return to step 4.
+  - Option 2: No branch, into step 4.
+- **There are other unsubmitted codes** (The client must decide for himself not to stash, committee or discard), asking:
+  1. I'll handle the changes myself, re-test them later.
+  2. Bring unsubmitted changes to the new integrated branch (`checkout -b`, with changes to the workspace)
+  3. Continue with current branch (integral code with existing branch)
+  - Option 1: Without any Git writing, the client is requested to submit or roll back to tell you that it has been disposed of. Further `status --porcelain`, the remaining changes indicate that there are still a few things left to wait, and after clean implementation `checkout -b worldfirst-integration` enter step 4.
+  - Option 2: Execute `git -C "<project-directory>" checkout -b worldfirst-integration`, return into step 4.
+  - Option 3: No branch, into step 4.
 
-## 第 4 步：项目环境报告
+## Step 4: Project environmental reporting
 
-进入前自检：已真实执行 ①②③ 检测；已向客户确认 Git 决策并执行了对应操作（或客户明确选择不用 Git）。任一项不满足就回到第 3 步补齐。
+Pre-entry self-check: 123 tests performed. Confirmation of Git decision-making and performance of corresponding operations (or customer 's explicit choice not to use Git). Return to step 3 for any non-satisfaction.
 
-查看目标模块的源码、构建清单与配置方式（如 `pom.xml`、`build.gradle`、`package.json`、`go.mod`、`requirements.txt` / `pyproject.toml`、`composer.json`）。优先使用客户指定的语言，否则沿用实际负责外部调用的模块所用的语言。多个模块同样合适或无法从工程判断时，请客户选择目标模块或语言。
+View the source code of the target module, build the list and configuration (e.g. `pom.xml`, `build.gradle`, `package.json`, `go.mod`, `requirements.txt`/`pyproject.toml`, `composer.json`). Give priority to the language specified by the client, or follow the language of the module actually responsible for external calls. When multiple modules are equally appropriate or cannot be judged from engineering, ask the client to select the target module or language.
 
-输出 Markdown 环境报告，记录开发语言与版本、构建工具、框架、关键依赖、包结构或目录结构、配置方式以及 Git 使用情况。
+Output Markdown Environmental Report, Recording Development Language and Versions, Build Tools, Frames, Key Dependences, Package Structure or Directory Structures, Configuration and Git Usage.
 
-报告输出后本节点 `DONE`：写入 `integration.mode="code"`、`projectDir`、`git`、`environment`，告知「接下来进入系分设计，再由编码节点完成集成」，询问是否继续。
+Report the output of this step `DONE`: write to `integration.mode="code"`, `projectDir`, `git`, `environment`, informs that "the next step will be entered and then the code step will complete the integration" and asks if it will continue.

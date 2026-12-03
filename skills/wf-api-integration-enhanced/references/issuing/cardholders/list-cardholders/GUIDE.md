@@ -1,43 +1,43 @@
-# List Cardholders 接口接入指引
+# List Cardholders integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-分页查询当前账户下的持卡人列表，可按持卡人状态过滤。采用游标分页，适用于持卡人台账核对、批量筛选待审核或已通过持卡人等场景。
+## Overview
 
-## 官方文档
+List cardholders for the current account with cursor pagination. Filter by status to reconcile cardholder records or find pending or approved cardholders in bulk.
 
-- [list_cardholders 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/list_cardholders)
-- 枚举取值（`CardholderType`、`CardholderStatus`）见 [Cardholders Overview](https://docs.worldfirst.com/wfdocs/api-sdk/cardholders_overview)
+## Official documentation
 
-## 请求地址
+- [list_cardholders official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/list_cardholders)
+- Embrace value (`CardholderType`, `CardholderStatus`) see [Cardholders Overview](https://docs.worldfirst.com/wfdocs/api-sdk/cardholders_overview)
+
+## Endpoint
 
 `POST /api/open/v1/issuing/cardholders/list`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2024-01-15T08:00:00+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2024-01-15T08:00:00+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `status` | string | No | 按持卡人状态过滤（CardholderStatus 枚举）；不传时返回全部状态 |
-| `limit` | integer | Yes | 每页记录数，取值范围 1-50；不传时默认 20 |
-| `cursor` | string | No | 分页游标；首次请求省略，后续传入上次响应的 `nextCursor` |
+| `limit` | integer | Yes | Number of records per page, range of values 1-50. Default when not transmitted 20 |
 
-### 游标分页说明
+### Cursor pagination
 
-- **首次请求**：不传 `cursor`，API 返回 `nextCursor`
-- **后续请求**：将上次响应的 `nextCursor` 作为 `cursor` 传入
-- **最后一页**：响应中**不返回** `nextCursor`，以其缺失作为结果集结束的标志
-- **totalCount**：仅在查询条件允许时返回，**不可**用于分页控制
+- **Initial request**: No transmission `cursor`, API returns `nextCursor`
+- **Follow-up request**: Send the last response to `nextCursor` as `cursor`
+- **Last Page**: Responding **Do Not Return** `nextCursor`, using its missing mark as the end of the result set
+- **totalCount**: Returns only when search conditions allow, **Not at all.** for page break control
 
-### 请求示例
+### Request example
 
 ```json
 {
@@ -46,7 +46,7 @@
 }
 ```
 
-> 带游标的后续请求示例：
+> Examples of follow-up requests with cursor:
 
 ```json
 {
@@ -56,37 +56,29 @@
 }
 ```
 
-## 响应参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API 调用结果（`resultStatus` S/F/U、`resultCode`、`resultMessage`） |
-| `items` | array[CardholderRecord] | 当前页持卡人列表，无匹配时返回空列表 |
-| `nextCursor` | string | 下一页游标，未返回表示已无更多数据 |
-| `prevCursor` | string | 上一页游标 |
-| `totalCount` | integer | 匹配的持卡人总数，仅在查询条件允许时返回 |
+## Response parameters
 
 ### CardholderRecord Object
 
-字段与 query_a_cardholder 响应一致。
+The field corresponds to the query_a_cardholder response.
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `id` | string | 持卡人唯一标识，最大 64 字符 |
-| `type` | string | 持卡人类型（CardholderType 枚举） |
-| `status` | string | 持卡人当前状态（CardholderStatus 枚举） |
-| `personInfo` | PersonInfo | 持卡人个人信息 |
-| `nationality` | string | 持卡人国籍，ISO 3166-1 alpha-3 三字母国家代码 |
-| `createdAt` | datetime | 持卡人创建时间（ISO 8601 格式） |
+| `id` | string | Caldholdr unique identifier, max. 64 characters |
+| `type` | string | Cardholdr Type (CardholderType Embrace) |
+| `status` | string | Caldholder Current Status (CardholderStatus Enumeration) |
+| `personInfo` | PersonInfo | Cardholdr Personal Information |
+| `nationality` | string | Cardholdr Nationality, ISO 3166-1 alpha-3 Tri-letter country code |
+| `createdAt` | datetime | Cardholdr creation time (in ISO 8601 format) |
 
 ### PersonInfo Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `userName` | UserName | 持卡人姓名，见 Data Types |
-| `dateOfBirth` | string | 出生日期，格式 `yyyy-MM-dd` |
+| `userName` | UserName | Cardholdr name, see Data Times |
+| `dateOfBirth` | string | Date of birth, format `yyyy-MM-dd` |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -117,16 +109,16 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 | Troubleshooting |
+| resultCode | resultStatus | Description | Troubleshooting |
 |------------|--------------|------|-----------------|
-| `SUCCESS` | S | 查询成功 | — |
-| `PARAM_ILLEGAL` | F | 参数非法 | 确认 `limit` 在 1-50 区间且 `status` 为支持的取值 |
-| `AUTHORIZATION_NOT_EXIST` | F | 授权关系不存在 | 重试前确认 `account-id` / `access-token` 授权关系有效 |
-| `USER_NOT_EXIST` | F | 用户不存在 | 使用正确的用户信息重试 |
-| `UNKNOWN_EXCEPTION` | F | 未知异常 | 稍后重试；若问题持续联系万里汇支持 |
+| `SUCCESS` | S | Query succeeded | — |
+| `PARAM_ILLEGAL` | F | Invalid parameters | Confirm value `limit` between 1-50 and `status` supported |
+| `AUTHORIZATION_NOT_EXIST` | F | Authorization does not exist | Confirm `account-id` / `access-token` validity of authorization relationship before retry |
+| `USER_NOT_EXIST` | F | User does not exist | Try again using the correct user information |
+| `UNKNOWN_EXCEPTION` | F | Unknown error | Try again later. If the problem continues to be connected WorldFirst supports |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

@@ -1,55 +1,50 @@
-# List Global Accounts 接口接入指引
+# List Global Accounts integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-分页查询全局账户列表，支持按银行地区、状态、收款能力和创建时间范围过滤。采用游标分页。
+## Overview
 
-## 官方文档
+List global accounts with cursor pagination. Filter by bank region, status, receiving capability, and creation time range.
 
-- [list_global_accounts 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/list_global_accounts)
+## Official documentation
 
-## 请求地址
+- [list_global_accounts official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/list_global_accounts)
+
+## Endpoint
 
 `POST /api/open/v1/globalAccounts/list`
 
-## 请求头
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Client-Id` | Yes | WF client identifier |
-| `Request-Time` | Yes | ISO 8601，e.g. `2024-01-01T12:08:56+08:00` |
+| `Request-Time` | Yes | ISO 8601, e.g. `2024-01-01T12:08:56+08:00` |
 | `Signature` | Yes | `algorithm=RSA256, keyVersion=2, signature=<urlEncodedBase64>` |
 
-## 请求参数
+## Request parameters
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `bankRegion` | string | No | 按银行地区过滤（ISO 3166） |
-| `nickName` | string | No | 按账户昵称过滤 |
-| `status` | string | No | 按账户状态过滤（`PROCESSING`/`ACTIVE`/`FAILED`/`CLOSED`） |
-| `supportedFeatures` | array[object] | No | 按已开通收款能力过滤 |
-| `fromCreatedAt` | string | No | 按创建时间起始过滤（含，ISO 8601） |
-| `toCreatedAt` | string | No | 按创建时间截止过滤（含，ISO 8601） |
-| `limit` | integer | Yes | 每页记录数，范围 1-20 |
-| `cursor` | string | No | 分页游标，使用上次响应的 `nextCursor` 或 `prevCursor` |
+| `limit` | integer | Yes | Number of records per page, range 1-20 |
 
-### supportedFeatures 过滤对象
+### supportedFeatures Filter object
 
-复用 `RequiredFeature` 对象结构，用于按已开通收款能力过滤。
+Reuse `RequiredFeature` object structure, filtered to open collection capacity.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `currency` | string | Yes | 货币代码（ISO-4217） |
-| `paymentType` | string | No | 支付方式：`LOCAL`（本地清算）或 `CROSS`（跨境汇款） |
+| `currency` | string | Yes | Currency code (ISO-4217) |
+| `paymentType` | string | No | Payment method: `LOCAL` (local liquidation) or `CROSS` (cross-border remittance) |
 
-### 游标分页说明
+### Cursor pagination
 
-- **首次请求**：不传 `cursor`，API 返回 `nextCursor`
-- **后续请求**：将上次响应的 `nextCursor` 作为 `cursor` 传入
-- **最后一页**：`nextCursor` 为 `null`，表示无更多数据
+- **Initial request**: No transmission `cursor`, API returns `nextCursor`
+- **Follow-up request**: Send the last response to `nextCursor` as `cursor`
+- **Last Page**: `nextCursor` is `null`, meaning no more data
 
-### 请求示例
+### Request example
 
 ```json
 {
@@ -61,16 +56,14 @@
 }
 ```
 
-## 响应参数
+## Response parameters
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `result` | Result | API 调用结果 |
-| `items` | array[GlobalAccount] | 全局账户列表，最多 20 条 |
-| `nextCursor` | string | 下一页游标，最后一页为 `null` |
-| `prevCursor` | string | 上一页游标，第一页为 `null` |
+| `nextCursor` | string | Next Cursor, Last Page is `null` |
+| `prevCursor` | string | Previous Cursor, first page is `null` |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -114,16 +107,16 @@
 }
 ```
 
-> items 中每个元素的完整字段结构与 query_a_global_account 响应一致，详见 [create_a_global_account GUIDE](../create-a-global-account/GUIDE.md)。
+> The complete field structure for each element in the items is consistent with the query_a_global_account response, as detailed in [create_a_global_account GUIDE](../create-a-global-account/GUIDE.md).
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 | 排查建议 |
+| resultCode | resultStatus | Description | Troubleshooting |
 |------------|--------------|------|----------|
-| `SUCCESS` | S | 成功 | — |
-| `PARAM_ILLEGAL` | F | 参数非法 | 检查过滤条件是否有效，`limit` 是否在 1-20 之间 |
-| `PERMISSION_DENIED` | F | 无权限 | 验证是否有执行此操作的权限 |
+| `SUCCESS` | S | Success | — |
+| `PARAM_ILLEGAL` | F | Invalid parameters | Check if filter conditions are valid, whether `limit` is between 1-20 |
+| `PERMISSION_DENIED` | F | No Permissions | Verify whether there is authority to execute this operation |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

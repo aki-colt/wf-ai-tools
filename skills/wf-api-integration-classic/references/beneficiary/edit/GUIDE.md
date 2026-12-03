@@ -1,31 +1,19 @@
-# editBeneficiary 接口接入指引
+# editBeneficiary integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-修改收款人昵称。
+## Overview
 
-## 官方文档
+Change the beneficiary's nickname.
 
-- [editBeneficiary 官方文档](https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/edit_beneficiary)
+## Official documentation
 
-## 请求地址
+- [editBeneficiary official documentation](https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/edit_beneficiary)
+
+## Endpoint
 
 `POST /amsin/api/v1/business/account/editBeneficiary`
 
-## 请求参数
+## Integration
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `beneficiaryToken` | String | **Yes** | 收款人令牌（Base64），最大 128 字符 |
-| `beneficiaryNick` | String | **Yes** | 新昵称，最大 70 字符 |
-
-## 响应参数
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `result` | Result | API result |
-| `beneficiaryToken` | String | 收款人令牌 |
-
-## 接入方式
-
-按[通用接入指南](../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

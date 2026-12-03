@@ -8,10 +8,12 @@
       "type": "object",
       "properties": {
         "requestId": {
-          "type": "string"
+          "type": "string",
+          "description": "Idempotency ID, to prevent duplicate submission, must be the only request for each creation transaction"
         },
         "quoteId": {
-          "type": "string"
+          "type": "string",
+          "description": "Quote ID, fetched from Quote API, Quote must be valid and unexpired at the time the transaction was created"
         }
       },
       "required": [
@@ -23,10 +25,12 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Unique Identifier for Transactions"
         },
         "requestId": {
           "type": "string"
@@ -37,7 +41,8 @@
             "SPOT",
             "UNFUNDED_SPOT",
             "FORWARD"
-          ]
+          ],
+          "description": "Type of transaction: SPOT, UNFUNDED_SPOT, FORWARD"
         },
         "quote": {
           "type": "object",
@@ -59,13 +64,16 @@
               "type": "string",
               "format": "date-time"
             }
-          }
+          },
+          "description": "Quote Info"
         },
         "sellAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Sell amount"
         },
         "buyAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Buy amount"
         },
         "creditSupport": {
           "type": "object",
@@ -82,7 +90,8 @@
             "creditLineBaseAmount": {
               "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
             }
-          }
+          },
+          "description": "Credit support information, only FORWARD transaction returns"
         },
         "settlementPeriod": {
           "type": "object",
@@ -101,41 +110,52 @@
                 "WINDOWED"
               ]
             }
-          }
+          },
+          "description": "Settlement cycle information, UNFUNDED_SPOT and FORWARD transactions return"
         },
         "unSettleBuyAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Unsettled purchase amount, returns when UNFUNDED_SPOT/FORWARD and status is PROCESSING/CANCELLED"
         },
         "unSettleSellAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Unsettled sales amount, returned when UNFUNDED_SPOT/FORWARD and status is PROCESSING/CANCELLED"
         },
         "cancelFeeAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Cancel fee amount, return when status is CANCELLED"
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Current transaction status"
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Transaction creation time (in ISO 8601 format)"
         },
         "settledAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Transaction Settlement Time (in ISO 8601 format), only returns after settlement"
         },
         "cancelledAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Transactions cancelled (in ISO 8601 format), return only after cancellation"
         },
         "failedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Transaction failed time (in ISO 8601 format), only returns when status is FAILED"
         },
         "failureCode": {
-          "type": "string"
+          "type": "string",
+          "description": "Failed code, return only when status is FAILED"
         },
         "failureMessage": {
-          "type": "string"
+          "type": "string",
+          "description": "Failed to describe information, returns only when status is FAILED"
         }
       },
       "required": [

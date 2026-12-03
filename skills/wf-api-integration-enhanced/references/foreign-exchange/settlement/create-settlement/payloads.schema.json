@@ -8,22 +8,28 @@
       "type": "object",
       "properties": {
         "requestId": {
-          "type": "string"
+          "type": "string",
+          "description": "Idempotency ID, to prevent duplicate filing, must be the only one to create a settlement request"
         },
         "dealId": {
-          "type": "string"
+          "type": "string",
+          "description": "Transactions ID, FORWARD and UNFUNDED_SPOT settlements required. SPOT Settlements may not be provided"
         },
         "quoteId": {
-          "type": "string"
+          "type": "string",
+          "description": "Quote ID, SPOT settlement required. FORWARD and UNFUNDED_SPOT settlements may not be provided"
         },
         "sellAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "The amount sold, SPOT settlement cannot be provided. FORWARD/UNFUNDED_SPOT Settlement with `buyAmount` II required"
         },
         "buyAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Purchased amount, SPOT settlement cannot be provided. FORWARD/UNFUNDED_SPOT Settlement with `sellAmount` II required"
         },
         "settlementDate": {
-          "type": "string"
+          "type": "string",
+          "description": "Expected settlement date, YYYY-MM-DD format (UTC), applicable to FORWARD and UNFUNDED_SPOT"
         },
         "beneficiary": {
           "type": "object",
@@ -38,13 +44,16 @@
           "required": [
             "accountType",
             "beneficiaryId"
-          ]
+          ],
+          "description": "information about bank account account"
         },
         "reference": {
-          "type": "string"
+          "type": "string",
+          "description": "Business reference number for reconciliation tracking"
         },
         "memo": {
-          "type": "string"
+          "type": "string",
+          "description": "Transaction note"
         }
       },
       "required": [
@@ -55,19 +64,23 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Settlement unique identifier"
         },
         "requestId": {
           "type": "string"
         },
         "sellAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Sell amount"
         },
         "buyAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Buy amount"
         },
         "quote": {
           "type": "object",
@@ -89,13 +102,16 @@
               "type": "string",
               "format": "date-time"
             }
-          }
+          },
+          "description": "Quote Info"
         },
         "dealId": {
-          "type": "string"
+          "type": "string",
+          "description": "Transactions ID, FORWARD and UNFUNDED_SPOT Settlement returns"
         },
         "settlementDate": {
-          "type": "string"
+          "type": "string",
+          "description": "Expected settlement date, YYYY-MM-DD format (UTC)"
         },
         "beneficiary": {
           "type": "object",
@@ -106,37 +122,47 @@
             "accountType": {
               "type": "string"
             }
-          }
+          },
+          "description": "beneficiory information (if relevant)"
         },
         "reference": {
-          "type": "string"
+          "type": "string",
+          "description": "Operational reference number provided in the request"
         },
         "memo": {
-          "type": "string"
+          "type": "string",
+          "description": "Remarks on transactions provided in the request"
         },
         "feeAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Settlement"
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Current settlement status: PROCESSING, SUCCESS, FAILED"
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Settlement creation time (in ISO 8601 format)"
         },
         "settledAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Settlement completion time (in ISO 8601 format), only returns after settlement has been successful"
         },
         "failedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Settlement failed time (in ISO 8601 format), only returns when status is FAILED"
         },
         "failureCode": {
-          "type": "string"
+          "type": "string",
+          "description": "Failed code, return only when status is FAILED"
         },
         "failureMessage": {
-          "type": "string"
+          "type": "string",
+          "description": "Failed to describe information, returns only when status is FAILED"
         }
       },
       "required": [

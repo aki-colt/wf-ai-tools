@@ -9,24 +9,29 @@
       "properties": {
         "clientId": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Applied Client ID. Maximum length: 64 characters"
         },
         "redirectUri": {
           "type": "string",
           "maxLength": 2048,
           "format": "uri",
-          "pattern": "^https://"
+          "pattern": "^https://",
+          "description": "Authorized callback URL (HTTPS format). Must match URI completed at OAuth application registration. Maximum length: 2,048 characters"
         },
         "scope": {
-          "type": "string"
+          "type": "string",
+          "description": "Scope of the requested authority, space separated. Format: `resource:action`, e.g. `payouts:write accounts:read`"
         },
         "state": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Random non-suspect string to prevent CSRF attack. Suggested minimum 32 characters, maximum 64 characters. This value will be returned in redirected callback to verify"
         },
         "referenceAccountId": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "External business ID. Same WorldFirst account can authorize multiple platform stores. Maximum length: 64 characters"
         }
       },
       "required": [
@@ -41,10 +46,12 @@
       "type": "object",
       "properties": {
         "authCode": {
-          "type": "string"
+          "type": "string",
+          "description": "Authorisation code. validity period 10 minutes, single time"
         },
         "state": {
-          "type": "string"
+          "type": "string",
+          "description": "The same `state` value as in the original request, for use in CSRF authentication"
         }
       },
       "required": [

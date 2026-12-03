@@ -13,7 +13,8 @@
             "PENDING",
             "ACTIVE",
             "FAILED"
-          ]
+          ],
+          "description": "Filter on cardholdr status (CardholderStatus list). Returns all status when not transmitted"
         },
         "limit": {
           "type": "integer",
@@ -21,7 +22,8 @@
           "maximum": 50
         },
         "cursor": {
-          "type": "string"
+          "type": "string",
+          "description": "Pagination cursor. Initial request omitted, follow-up reply `nextCursor`"
         }
       }
     },
@@ -29,7 +31,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "items": {
           "type": "array",
@@ -74,16 +77,20 @@
                 "format": "date-time"
               }
             }
-          }
+          },
+          "description": "Current page cardholder list, returns empty list when no match is available"
         },
         "nextCursor": {
-          "type": "string"
+          "type": "string",
+          "description": "Next Cursor, no return indicates no more data"
         },
         "prevCursor": {
-          "type": "string"
+          "type": "string",
+          "description": "Previous Cursor"
         },
         "totalCount": {
-          "type": "integer"
+          "type": "integer",
+          "description": "Match total number of cardholdr, only return when query conditions allow"
         }
       },
       "required": [

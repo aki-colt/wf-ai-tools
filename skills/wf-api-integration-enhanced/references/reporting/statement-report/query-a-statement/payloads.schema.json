@@ -8,7 +8,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Unique ID for statements returned using List Statements ID"
         }
       },
       "required": [
@@ -19,65 +20,84 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "State unique identification"
         },
         "transactionId": {
-          "type": "string"
+          "type": "string",
+          "description": "WorldFirst Defined transaction only ID"
         },
         "externalTransactionId": {
-          "type": "string"
+          "type": "string",
+          "description": "Integrated-party-defined transactions only ID"
         },
         "transactionType": {
-          "type": "string"
+          "type": "string",
+          "description": "Transaction type (enumerate TransactionType)"
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "State status (StatementStatus enumeration)"
         },
         "failureCode": {
-          "type": "string"
+          "type": "string",
+          "description": "Failure Reason Code, returns only when `status` is `FAIL`"
         },
         "failureMessage": {
-          "type": "string"
+          "type": "string",
+          "description": "Description of the cause of failure, return only when `status` is `FAIL`"
         },
         "transactionAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Transaction amount, positive number recorded and negative number accounted for"
         },
         "originalTransactionAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Fee before deducting original transaction amount"
         },
         "feeAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "WorldFirst Collected feed"
         },
         "netAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Fee net amount after deduction"
         },
         "discountFeeAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Amount of service fee discount"
         },
         "originalFeeAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Original service fee before discount"
         },
         "platformFeeAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Third-party platform services"
         },
         "receiveAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Amount to be accounted for after currency conversion"
         },
         "balanceAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Post-trading account balances"
         },
         "balanceType": {
-          "type": "string"
+          "type": "string",
+          "description": "Balance type (enumeration BalanceType)"
         },
         "feeItemType": {
           "type": "string",
           "enum": [
             "OBO_SERVICE_FEE",
             "REMIT_SERVICE_FEE"
-          ]
+          ],
+          "description": "Feed item type, return only when `transactionType` is `CHARGE`"
         },
         "exchangeRate": {
           "type": "object",
@@ -91,7 +111,8 @@
             "rate": {
               "type": "string"
             }
-          }
+          },
+          "description": "Exchange rate information, returned only on currency conversion"
         },
         "fundFlowDetail": {
           "type": "object",
@@ -154,7 +175,8 @@
             "paymentVoucherNo": {
               "type": "string"
             }
-          }
+          },
+          "description": "Details of the fund flow, including payer and benefiscial information"
         },
         "goodsInfo": {
           "type": "object",
@@ -165,7 +187,8 @@
             "goodsAmount": {
               "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
             }
-          }
+          },
+          "description": "Goods information, only related to the return of transactions declared by Customs"
         },
         "combinedTransactions": {
           "type": "array",
@@ -189,17 +212,21 @@
                 "type": "string"
               }
             }
-          }
+          },
+          "description": "Linked translation list"
         },
         "reference": {
-          "type": "string"
+          "type": "string",
+          "description": "Channel reference message to beneficial"
         },
         "description": {
-          "type": "string"
+          "type": "string",
+          "description": "A description of the transaction provided by the user"
         },
         "transactedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Transaction Time (in ISO 8601 format)"
         }
       },
       "required": [

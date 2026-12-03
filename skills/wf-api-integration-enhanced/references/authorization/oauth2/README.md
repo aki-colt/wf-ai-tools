@@ -1,77 +1,77 @@
-# 授权（OAuth2）模块
+# Delegation of authority (OAuth2) module
 
-## 官方文档
+## Official documentation
 
-- [WorldFirst 开发者文档 - OAuth2 Overview](https://docs.worldfirst.com/wfdocs/api-sdk/oauth2_overview)
+- [WorldFirst Developer Document - OAuth2 Overview](https://docs.worldfirst.com/wfdocs/api-sdk/oauth2_overview)
 - [authorize](https://docs.worldfirst.com/wfdocs/api-sdk/authorize) | [request_a_token](https://docs.worldfirst.com/wfdocs/api-sdk/request_a_token) | [revoke_a_token](https://docs.worldfirst.com/wfdocs/api-sdk/revoke_a_token)
 
-## 接口列表
+## Endpoints
 
-| 接口 | 目录 | 说明 | Endpoint |
+| Endpoint | Directory | Description | Endpoint |
 |------|------|------|----------|
-| 授权 | `authorize/GUIDE.md` | 发起 OAuth 授权流程，将用户重定向到 WorldFirst 授权页面（浏览器端重定向，非标准 API 调用） | `GET /api/open/v1/oauth/authorize` |
-| 请求令牌 | `request-token/GUIDE.md` | 使用授权码或刷新令牌换取访问令牌 | `POST /api/open/v1/oauth/token` |
-| 撤销令牌 | `revoke-token/GUIDE.md` | 撤销已发放的访问令牌 | `POST /api/open/v1/oauth/revoke` |
+| Delegation of authority | `authorize/GUIDE.md` | Launch the OAuth authorization process, redirecting users to WorldFirst authorized pages (browser end redirection, non-standard API call) | `GET /api/open/v1/oauth/authorize` |
+| Request a token. | `request-token/GUIDE.md` | Trade access tokens with authorization codes or refreshing tokens | `POST /api/open/v1/oauth/token` |
+| Undo the medals. | `revoke-token/GUIDE.md` | Undo the issued access sign | `POST /api/open/v1/oauth/revoke` |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../common/README.md)配置 HTTPS 和认证，从目标接口的 `GUIDE.md` 及同目录的 `payloads.schema.json` 获取请求和响应规则。
+Configure HTTPS and authentication using the [common integration guide](../../common/README.md). Read the endpoint's `GUIDE.md` and adjacent `payloads.schema.json` for request and response rules.
 
-## 授权流程
+## Delegation of authority process
 
-1. **重定向**用户到 WorldFirst 授权页面（按授权指引构造并编码查询参数）
-2. 用户审核并批准权限后，WorldFirst 重定向回 `redirectUri`，携带 `authCode`（授权码，10 分钟有效，单次使用）
-3. **换取令牌**：使用 `requestToken` 将授权码换取访问令牌（`accessToken`）
-4. **使用令牌**：在后续 API 调用中携带访问令牌
-5. **刷新令牌**（可选）：在访问令牌过期前，使用刷新令牌获取新的访问令牌
-6. **撤销令牌**：不再需要时，使用 `revokeToken` 撤销访问令牌
+1. **Redirect** User to WorldFirst Authorized Page (constructed and encoded query parameters according to authorized guidelines)
+2. After the user reviews and grants access, WorldFirst redirects to `redirectUri` with `authCode`, a single-use authorization code valid for 10 minutes.
+3. **For the medals.**. Use `requestToken` to exchange the authorization code for the access token (`accessToken`).
+4. **Use the token**: Carrying access tokens in follow-up API calls
+5. **Refresh Decoration** (optional): Use a refresher to get a new access sign before it expires
+6. **Undo the medals.**: Use `revokeToken` to revoke access sign when no longer required
 
-## Scopes（权限范围）
+## Hopes (scope of competence)
 
-权限范围遵循 `resource:action` 格式，多个权限以空格分隔。支持的权限：
+Permission range follows `resource:action` format, multiple privileges are separated by spaces. Permissions supported:
 
-| Scope | 说明 |
+| Scope | Description |
 |-------|------|
-| `globalAccounts:read` | 读取全球账户信息 |
-| `globalAccounts:write` | 创建和管理全球账户 |
-| `balances:read` | 读取账户余额 |
-| `stores:read` | 读取店铺信息 |
-| `payouts:read` | 读取付款信息 |
-| `payouts:write` | 创建和管理付款 |
-| `beneficiaries:read` | 读取收款人信息 |
-| `beneficiaries:write` | 创建和管理收款人 |
-| `fx:read` | 读取外汇信息 |
-| `fx:write` | 创建和管理外汇交易 |
-| `accounts:read` | 读取关联账户信息 |
-| `statements:read` | 读取对账单信息 |
-| `reports:read` | 读取报告信息 |
-| `reports:write` | 创建和管理报告 |
-| `files:read` | 读取已上传文件 |
-| `files:write` | 上传和管理文件 |
-| `tradeOrders:read` | 读取贸易订单信息 |
-| `tradeOrders:write` | 提交和管理贸易订单 |
-| `letters:read` | 读取确认函 |
-| `letters:write` | 创建确认函 |
-| `deposits:read` | 读取存款信息 |
-| `deposits:write` | 创建和管理存款 |
+| `globalAccounts:read` | Read Global Account Information |
+| `globalAccounts:write` | Create and manage global accounts |
+| `balances:read` | Read Account Balances |
+| `stores:read` | Read Shop Information |
+| `payouts:read` | Read payment information |
+| `payouts:write` | Create and manage payments |
+| `beneficiaries:read` | Read beneficial information |
+| `beneficiaries:write` | Create and manage beneficiary |
+| `fx:read` | Read foreign exchange information |
+| `fx:write` | Create and manage foreign exchange transactions |
+| `accounts:read` | Read association account information |
+| `statements:read` | Read State Information |
+| `reports:read` | Read Report Information |
+| `reports:write` | Create and manage reports |
+| `files:read` | Read Uploaded Files |
+| `files:write` | Upload and manage files |
+| `tradeOrders:read` | Read Trade order Information |
+| `tradeOrders:write` | Present and manage trade |
+| `letters:read` | Read Confirmation |
+| `letters:write` | Can not open message |
+| `deposits:read` | Read Deposit Information |
+| `deposits:write` | Create and manage deposits |
 
-## 注意事项
+## Implementation notes
 
 ### authorize
-- 此接口为**浏览器端重定向**，不是标准 API 调用，URL 中不传输客户端凭据
-- 仅对已批准的合作伙伴开放，需联系 WorldFirst 获取审批
-- `state` 参数用于防止 CSRF 攻击，建议使用至少 32 字符的随机不可猜测字符串
-- `redirectUri` 必须与 OAuth 应用注册时填写的 URI 完全匹配
-- 授权码（`authCode`）有效期 10 分钟，且仅能使用一次
+- This interface is **Browserend Redirection**, not a standard API call, and does not transmit client support in URL
+- Open only to approved partners, contact WorldFirst for approval
+- `state` parameter is used to prevent CSRF attacks, and random non-suspect string with at least 32 characters is recommended
+- `redirectUri` must match the URI entry for OAuth application
+- Authorization code (`authCode`) value period 10 minutes, only once
 
 ### request_a_token
-- `grantType` 为 `AUTHORIZATION_CODE` 时，必须提供 `code`
-- `grantType` 为 `REFRESH_TOKEN` 时，必须提供 `refreshToken`
-- 授权码有效期 10 分钟，单次使用
-- 刷新令牌在有效期内可重复使用
-- `expiresAt` 和 `refreshTokenExpiresAt` 均为 ISO 8601 格式
+- `grantType` When it is `AUTHORIZATION_CODE`, it must be provided `code`
+- `grantType` When it is `REFRESH_TOKEN`, it must be provided `refreshToken`
+- Authorisation code value period 10 minutes, single time
+- Refresh tokens to be reused in value period
+- `expiresAt` and `refreshTokenExpiresAt` both in ISO 8601 format
 
 ### revoke_a_token
-- 撤销后令牌立即失效，无法再用于 API 调用
-- 适用于用户断开账户连接或不再需要访问权限的场景
-- 撤销不存在的令牌会返回 `AUTHORIZATION_NOT_EXIST` 错误
+- Undo the token immediately and cannot be used for API call
+- A scene where users disconnect account connections or no longer require access
+- Undoing non-existent tokens returns `AUTHORIZATION_NOT_EXIST` error

@@ -14,10 +14,12 @@
             "GLOBAL_ACCOUNT",
             "RECEIVING_ACCOUNT",
             "BENEFICIARY_ID"
-          ]
+          ],
+          "description": "Accumulation of amounts (QuotaAccumulationMethod list), which may not be passed on to `USER_ID`"
         },
         "quotaAccumulationId": {
-          "type": "string"
+          "type": "string",
+          "description": "Accumulated identification with quotaAccumulationMethod"
         }
       },
       "required": [
@@ -29,7 +31,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "quotaAccumulationId": {
           "type": "string"
@@ -56,11 +59,13 @@
               }
             }
           },
-          "maxItems": 100
+          "maxItems": 100,
+          "description": "Detailed amount available, split by cumulative identifier, up to 100"
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Amount snapshot time stamp (ISO 8601 extension)"
         }
       },
       "required": [

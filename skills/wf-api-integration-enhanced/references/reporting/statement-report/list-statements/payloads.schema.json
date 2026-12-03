@@ -13,7 +13,8 @@
           "maximum": 100
         },
         "cursor": {
-          "type": "string"
+          "type": "string",
+          "description": "Initial request omitted, follow-up request passed on to last responded `nextCursor` or `prevCursor`"
         },
         "fromTransactAt": {
           "type": "string",
@@ -24,23 +25,28 @@
           "format": "date-time"
         },
         "transactionTypes": {
-          "type": "array"
+          "type": "array",
+          "description": "Filter (OR logic) by transaction type, omit to return all types"
         },
         "currencies": {
           "type": "array",
           "items": {
             "type": "string",
             "pattern": "^[A-Z]{3}$"
-          }
+          },
+          "description": "Filter by Currency (ISO-4217 Three Letter Codes), omitting to return all currencies"
         },
         "balanceTypes": {
-          "type": "array"
+          "type": "array",
+          "description": "Filter by Balance Type, omitted default to `NORMAL_BALANCE`"
         },
         "budgetAccountIds": {
-          "type": "array"
+          "type": "array",
+          "description": "Budget account ID list, required when `balanceTypes` contains `BUDGET_BALANCE`"
         },
         "keyword": {
-          "type": "string"
+          "type": "string",
+          "description": "Fuzzy search keywords matching each other's names and comments"
         }
       },
       "required": [
@@ -52,7 +58,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "items": {
           "type": "array",
@@ -167,10 +174,12 @@
                 "format": "date-time"
               }
             }
-          }
+          },
+          "description": "State Record List"
         },
         "nextCursor": {
-          "type": "string"
+          "type": "string",
+          "description": "Next Cursor, empty means no more data"
         },
         "prevCursor": {
           "type": [

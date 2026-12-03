@@ -1,20 +1,22 @@
-# notifyBalanceChange 接口接入指引
+# notifyBalanceChange integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the notification payload (root) and acknowledgment (`#/$defs/response`).
 
-当集成商的万里汇余额账户发生动账交易后，万里汇会调用本接口通知集成商关于所有账务变动的信息。
+## Overview
 
-**注意：本接口为回调通知接口（WF → 集成商），集成商需实现 HTTP 端点接收通知并返回响应。**
+WorldFirst calls this endpoint to notify the integrator of all ledger changes when a transaction affects the integrator's WorldFirst balance account.
 
-## 官方文档
+**This is an inbound webhook from WorldFirst.** Implement an HTTP endpoint to receive and acknowledge it.
 
-- [notifyBalanceChange 官方文档](https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/notify_balance_change)
+## Official documentation
 
-## 请求地址
+- [notifyBalanceChange official documentation](https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/notify_balance_change)
 
-`POST {集成商提供的回调地址}`
+## Endpoint
 
-## 请求头
+`POST {callback URL from integrator}`
+
+## Request headers
 
 | Header | Required | Description |
 |--------|----------|-------------|
@@ -23,104 +25,95 @@
 | `Content-Type` | Yes | `application/json; charset=UTF-8` |
 | `Request-Time` | Yes | ISO 8601 |
 
-## 请求参数（WF 发送给集成商）
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `notifySequence` | Integer | Yes | 通知时序，即万里汇向您发送通知的累计序号 |
-| `balanceChangeLogs` | Array\<BalanceChangeLog\> | Yes | 账户余额变动记录列表 |
+## Request Parameter (WF to integrator)
 
 ### BalanceChangeLog Object
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `balanceChangeTime` | String | Yes | 账户余额变动的时间，ISO 8601 格式 |
-| `accountNo` | String | Yes | 万里汇定义的唯一账户 ID，最大 32 字符 |
-| `balanceType` | String | No | 余额类型，取值见下方说明，默认 `NORMAL_BALANCE` |
-| `accountingBizNo` | String | Yes | 万里汇账单动账流水单号 |
-| `transactionAmount` | Amount | Yes | 动账金额（正数为入账，负数为出账） |
-| `accountBalance` | Amount | Yes | 转账后的实时账户余额 |
-| `transactionType` | String | Yes | 交易类型，取值见下方说明 |
-| `transactionId` | String | Conditional | 万里汇定义的交易唯一 ID，最大 64 字符。当 transactionType 为 TRANSFER/TRANSFER_REFUND/WITHDRAWAL/WITHDRAWAL_REFUND 时必填 |
-| `extTransactionId` | String | No | 集成商定义的交易唯一 ID，最大 256 字符 |
-| `beneficiaryName` | String | No | 收款人姓名（脱敏），最大 128 字符 |
-| `beneficiaryAccountNo` | String | No | 收款人万里汇账号（脱敏），最大 64 字符 |
-| `remarks` | String | No | 转账附言，最大 512 字符 |
+| `balanceChangeTime` | String | Yes | Time of change in account balance, ISO 8601 format |
+| `accountNo` | String | Yes | Only account defined by WorldFirst ID, max 32 characters |
+| `balanceType` | String | No | Balance type, take value as explained below, default `NORMAL_BALANCE` |
+| `accountingBizNo` | String | Yes | WorldFirst Status |
+| `transactionAmount` | Amount | Yes | (positive and negative are accounted for) |
+| `accountBalance` | Amount | Yes | Real-time account balances after transfer |
+| `transactionType` | String | Yes | Transaction type, take value as explained below |
+| `transactionId` | String | Conditional | WorldFirst defined transactions only ID with a maximum 64 characters. Required when transactionType is TRANSFER/TRANSFER_REFUND/WITHDRAWAL/WITHDRAWAL_REFUND |
+| `extTransactionId` | String | No | The only transaction ID defined by integrator, with a maximum 256 characters |
+| `beneficiaryName` | String | No | beneficial name (disallergic), max. 128 |
+| `beneficiaryAccountNo` | String | No | beneficial WorldFirst account (disallergic), max. 64 characters |
+| `remarks` | String | No | Transfer attachment, max. 512 characters |
 
-### balanceType 取值
+### balanceType Values
 
-| 值 | 说明 |
+| Value | Description |
 |----|------|
-| `NORMAL_BALANCE` | 普通余额类型（即电商余额类型），默认值 |
-| `SAME_NAME_TOP_UP_BALANCE` | 同名充值余额类型 |
-| `BUDGET_BALANCE` | 预算账户余额类型 |
+| `NORMAL_BALANCE` | Normal Balance Type (i.e. Electric Balance Type), Default value |
+| `SAME_NAME_TOP_UP_BALANCE` | Type of punctuated balance |
+| `BUDGET_BALANCE` | Type of budget account balance |
 
-### transactionType 取值
+### transactionType Values
 
-| 值 | 说明 |
+| Value | Description |
 |----|------|
-| `TRANSFER` | 转账 |
-| `TRANSFER_REFUND` | 转账退款 |
-| `WITHDRAWAL` | 提款 |
-| `WITHDRAWAL_REFUND` | 提款退款 |
-| `COLLECTION` | 收款 |
-| `COLLECTION_REFUND` | 收款退款 |
-| `CONVERSION` | 换汇 |
-| `CONVERSION_DEAL` | 换汇交割 |
-| `CHARGE` | 扣费 |
-| `CHARGE_REFUND` | 扣费退款 |
-| `DEDUCTION` | 扣款 |
-| `FUND_COLLECTION` | 资金归集 |
+| `TRANSFER` | Transfers |
+| `TRANSFER_REFUND` | Transfer |
+| `WITHDRAWAL` | Withdrawal |
+| `WITHDRAWAL_REFUND` | Refund |
+| `COLLECTION` | Collections |
+| `COLLECTION_REFUND` | Collections |
+| `CONVERSION` | Exchange |
+| `CONVERSION_DEAL` | Exchange |
+| `CHARGE` | Deduction of fees |
+| `CHARGE_REFUND` | Refund of a fee or charge |
+| `DEDUCTION` | Deductions |
+| `FUND_COLLECTION` | Collection of funds |
 
 ### Amount Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `currency` | String | ISO-4217 货币代码 |
-| `value` | Long | 以最小货币单位表示的整数金额 |
+| `currency` | String | ISO-4217 Currency code |
+| `value` | Long | Integer atmount |
 
-## 响应参数（集成商返回给 WF）
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `result` | Result | Yes | 代表接口调用结果 |
+## Response parameter (integator returns to WF)
 
 ### Result Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `resultCode` | String | 结果码 |
+| `resultCode` | String | Outcome code |
 | `resultStatus` | String | S/F/U |
-| `resultMessage` | String | 结果描述 |
+| `resultMessage` | String | Description of results |
 
-## result.resultCode（集成商响应）
+## result.resultCode (response)
 
-| 结果码 | 值 | 结果码信息 | 行动建议 |
+| Outcome code | Value | Result code information | Proposals for action |
 |--------|-----|-----------|---------|
-| SUCCESS | S | Success | 确认收到通知 |
-| UNKNOWN_EXCEPTION | U | API failed due to unknown reasons | 万里汇将重试 |
-| SYSTEM_ERROR | F | System error | 请勿重试，联系万里汇技术支持 |
+| SUCCESS | S | Success | Confirmation of receipt of notification |
+| UNKNOWN_EXCEPTION | U | API failed due to unknown reasons | WorldFirst will try again |
+| SYSTEM_ERROR | F | System error | Do not try again. Contact WorldFirst technical support. |
 
-## 重试机制
+## Retry policy
 
-如果集成商不向万里汇发送响应信息，万里汇会重新发送请求通知：
+If integrat does not send a response message to WorldFirst, WorldFirst will retransmit the request notification:
 
-- 重试总数：7 次
-- 两次重发请求之间的间隔：2分钟、10分钟、10分钟、1小时、2小时、6小时、15小时
+- Total number of retries: 7
+- The interval between two repeated requests: 2 minutes, 10 minutes, 10 minutes, 1 hour, 2 hours, 6 hours, 15 hours
 
-## 处理流程
+## Processing workflow
 
-1. 提取 `Signature`，用 WorldFirst 公钥验证原始回调请求
-2. 验签失败 → 返回 HTTP 400，不返回 SUCCESS
-3. 解析 NotifyBalanceChangeRequest
-4. 以 notifySequence 做**幂等判断**，已处理则直接返回 SUCCESS
-5. 遍历 balanceChangeLogs **逐条处理**余额变动
-6. 构建 NotifyBalanceChangeResponse（resultCode=SUCCESS）
-7. 用商户私钥对原始应答字节签名，写入 `Response-Time` 和 `Signature` 响应头
-8. 返回响应
+1. Extract `Signature`, use WorldFirst public key to verify original callback request
+2. Signature conversion failed returns HTTP 400, not SUCCESS
+3. Parsing NotifyBalanceChangeRequest
+4. Do as notifySequence **Idempotency check**, processed and returned directly SUCCESS
+5. Past balanceChangeLogs **Article-by-article treatment** Balance changes
+6. Build NotifyBalanceChangeResponse with resultCode set to SUCCESS.
+7. Use vendor prevate key for original answer byte signature, write to the header of `Response-Time` and `Signature`
+8. Return Response
 
-> 签名验证完成后立即返回 SUCCESS，业务逻辑异步处理，避免超时触发重试。
+> Signature returns SUCCESS asynchronous processing as soon as the authentication is complete, avoids the timeout triggering retry.
 
-## 接入方式
+## Integration
 
-用目标语言的 HTTP 服务接收已注册回调路径。按[通用接入指南](../../common/README.md)验证原始请求并签署应答，按本页要求实现幂等。载荷见同目录的 [JSON Schema](payloads.schema.json)。
+Receive webhook requests at the registered callback path with the target language's HTTP server. Follow [common integration guide](../../common/README.md) to verify the raw request and sign the acknowledgment. Apply this guide's idempotency rule and use the adjacent [JSON Schema](payloads.schema.json) for payloads.

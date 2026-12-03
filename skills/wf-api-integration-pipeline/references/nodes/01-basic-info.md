@@ -1,134 +1,134 @@
-# 节点 1 · 基础信息（集成意图识别 → 签约 → 创建应用）
+# Step 1 . Basic Information (Integrational Purpose Identification  Contracting  Create Application)
 
-> 对应 Harness 节点 `basic_info`（skill：wf-api-intent-recognition）。
+> Corresponds to Harness Node `basic_info` (skill: wf-api-intent-reconvention).
 
-**目标**：引导客户明确要集成的 API，签署《API 服务协议》，选择认证方式并创建沙箱应用。
-**完成标志**：`app create` 成功返回 `SANDBOX_` 开头的 ClientId，或客户选定了一个已有的 V2 应用。
+**Objective**: Guide customers to API, sign the API service agreement, select authentication and create sandbox applications.
+**Signing completed**: `app create` has returned successfully to ClientId at the beginning of `SANDBOX_`, or the client has selected an existing V2 application.
 
-## 数据源
+## Sources
 
-- 接口目录的唯一来源是 `worldfirst app catalog --json` 的实时返回，结构为 category → module → interface。关键字段：`interfaceId`（创建、变更应用时使用）、`funcName`、`requestMethod`、`url`、`docUrl`、`integrated`。
-- 严禁凭记忆罗列接口或编造 `interfaceId`；目录拉取失败时按 [cli.md「错误码处理」](../cli.md#错误码处理) 说明原因并停止，没有任何静态兜底目录。
-- 分类中文名对照（新出现的分类直接用原名）：
+- The only source of the interface directory is the real-time return of `worldfirst app catalog --json`, structured as category  mode  interface. Key field: `interfaceId` (Creating, used for change application), `funcName`, `requestMethod`, `url`, `docUrl`, `integrated`.
+- It is strictly forbidden to list interfaces by memory or to create `interfaceId`. Press [cli.md "Error code processing"](../cli.md#handle-error-codes) to explain the cause and stop when the directory fails, and there is no static pocket directory.
+- The classification of Chinese names is cross-referenced to the following (the new classification uses the original name directly):
 
-| categoryName | 中文名 | 分组 |
+| categoryName | Chinese Name | Group |
 |---|---|---|
-| AccountManagement | 账户管理 | 资金管理类 |
-| GlobalPayout | 全球付款 | 资金管理类 |
-| ForeignExchange | 外汇交易 | 资金管理类 |
-| Receivings | 收款管理 | 资金管理类 |
-| Issuing | 卡产品发卡 | 平台与支撑类 |
-| Connected | 平台二级商户管理 | 平台与支撑类 |
-| StatementManagement | 对账与报表 | 平台与支撑类 |
-| Supporting | 文件与凭证管理 | 平台与支撑类 |
-| Authorization | 身份认证 | 平台与支撑类 |
+| AccountManagement | Account management | Fund management category |
+| GlobalPayout | Global payments | Fund management category |
+| ForeignExchange | Foreign transaction | Fund management category |
+| Receivings | Collection management | Fund management category |
+| Issuing | Card product issuing | Platforms and support categories |
+| Connected | Platform agreed account management | Platforms and support categories |
+| StatementManagement | Reconciliation with Report | Platforms and support categories |
+| Supporting | Documents and documents management | Platforms and support categories |
+| Authorization | Identification | Platforms and support categories |
 
-## 第 0 步：场景路由
+## Step 0: Scene route
 
-- 进度文件里有 `draft`：按 [state.md](../state.md#续跑推导服务端事实优先) 第 5 条处理（继续在建 / 放弃重来）。
-- 没有进度：询问客户「新建应用」还是「使用已有应用」。
-  - 使用已有应用：执行 `worldfirst app list --page-size 50 --json`，只列出 `appVersion=V2` 的应用（应用名、ClientId、状态、认证方式），请客户选择。V1 应用不支持，说明原因。可结合 `worldfirst app granted --json` 标注哪些应用已授权给当前 CLI 登录；未授权的应用需要客户执行 `worldfirst login --reauth` 在授权页勾选。选定后执行 `app overview`，展示应用基本信息与已集成 API（清单为空时提示可以通过「变更集成 API」补充），写入进度文件（`activeClientId`、`basic_info=DONE`），再按 [state.md](../state.md#续跑推导服务端事实优先) 推导后续节点。
-  - 新建应用：进入第 1 步。
+- Progress file with `draft`: treated in accordance with [state.md](../state.md#determine-where-to-resume-from-server-state) Article 5 (continue to build/ abandon to recommence).
+- No progress: Ask the client "New application" or "Use existing application".
+  - Use existing application: Execute `worldfirst app list --page-size 50 --json`, list only `appVersion=V2` applications (applicable name, ClientId, status, authentication method), ask the client to select. V1 applications not supported, explain why. What applications are authorized to the current CLI login may be marked in conjunction with `worldfirst app granted --json` applications. Unauthorized applications require customer execution `worldfirst login --reauth` after the permission page ticking. Select `app overview`, demonstrate application basic information and integration API (lists are empty with a "change integration" API "addition), write progress documents (`activeClientId`, `basic_info=DONE`), and then press [state.md](../state.md#determine-where-to-resume-from-server-state) for follow-up step.
+  - New Application: Enter Step 1.
 
-第 1–5 步中客户随时可以回退修改之前的选择（如重新选场景、调整接口清单、改应用名）。
+The client can at any time reverse the pre-revision option in step 1-5 (e.g. re-selection, adjust interface list, change name).
 
-## 第 1 步：集成目的（可多选）
+## Step 1: Integrating purpose (multiple options)
 
-先说欢迎语：「你好，我是 WorldFirst 智能集成助手，我们先确定你要集成的业务场景。」然后执行 `app catalog`，把分类按「资金管理类 / 平台与支撑类」两组编号列出，每项附一句中文说明（根据该分类下的模块与接口概括）。客户可回复编号、名称或「全部」。
+Let's start with a welcoming phrase: "Hello, I am the WorldFirst Smart Integration Assistant, and we're going to determine the business scene that you want to integrate..." and then we're going to execute `app catalog`, and we're going to list the categories as "Fund Management Class/ Platform and Support Group" and we're going to add a Chinese-language note for each of them. Clients can reply to the numbers, name or "all".
 
-- 客户不确定时，简要介绍每个场景的核心价值，帮助决策。
-- 客户回复「全部」：以目录中全部接口为已选清单，跳过第 2 步，直接进入第 3 步。
-- 客户问到目录里没有的接口：回复「该接口暂未在开发者中心开放集成」。
-- 选定后写入 `draft.categories`（`draft.step="features"`）。
+- When the client is uncertain, a brief description of the core values of each scene helps make decisions.
+- Client reply "All": use all interfaces in the directory as selected list, skip step 2, go straight to step 3.
+- The client asked for an interface that was not available in the directory: "The interface is not open in the Development Center."
+- Write after selection `draft.categories` ( `draft.step="features"`).
 
-## 第 2 步：功能细化
+## Step 2: Functional detail
 
-对客户选择的每个分类，按模块展开接口清单：
+For each classification selected by the client, the interface list is developed by module:
 
 ```text
-账户管理
-  余额管理（Balance）
-    1. 查询账户余额            POST /api/open/v1/balances/query
-    2. 查询余额变动历史        POST /api/open/v1/balances/listHistory
-  全球收款账户（GlobalAccounts）
-    3. 开通全球收款账户        POST /api/open/v1/globalAccounts/create
+Account Management
+  Balances
+    1. Query account balances          POST /api/open/v1/balances/query
+    2. List balance history           POST /api/open/v1/balances/listHistory
+  Global Accounts
+    3. Create a global account        POST /api/open/v1/globalAccounts/create
 ```
 
-- 一次最多展示 4 个模块，超出时分批展示；接口名用中文功能说明，后附 `requestMethod url`。
-- 客户回复编号；「全部」表示本批或本分类全部接口。
-- 客户一个接口都没选：提示「至少需要选择一个 API 接口才能继续」，回到第 1 步。
-- 选定后按接口回查目录取得 `interfaceId`，写入 `draft.interfaceIds`（`draft.step="contract"`）。
+- Up to 4 modules at a time, over-timed batch display. Interface name is described in Chinese, attached to `requestMethod url`.
+- Client response number. "All" means all interfaces to this batch or this classification.
+- The client has not chosen a single interface: "At least one interface API needs to be selected to continue", returning to step 1.
+- After selection, check the directory back by interface to get `interfaceId`, write `draft.interfaceIds` (`draft.step="contract"`).
 
-## 第 3 步：API 服务协议签约
+## Step 3: API Signing of service agreements
 
-每次进入本步骤都要重新执行 `worldfirst contract status --json`，不要沿用之前的查询结果（客户可能已在其它渠道签约）。协议按用户签署，与应用无关，不需要 `--app-id`。
+Run `worldfirst contract status --json` each time this step is entered. The customer may already have signed through another channel. The agreement applies to the user and is independent of the application, so `--app-id` is optional.
 
-1. `data.signed=true`：不提签约，直接进入第 4 步（`draft.step="naming"`）。
-2. `data.signed=false`：执行 `worldfirst contract config --json`，向客户展示：
-   - 需要先签署《API 服务协议》，版本取 `data.agreementVersion`，链接取 `data.apiProtocolUrl`，**原样展示，不得改写或编造**；
-   - 按分类列出本次已选的接口，供客户核对；
-   - 选项：1）我已阅读并同意，签署协议　2）需要调整接口清单　3）暂不签署。
-3. 客户选择签署：执行 `worldfirst contract sign --consent --json`。`data.signed=true`（`alreadySigned=true` 同样视为成功）后告知签约成功，进入第 4 步（`draft.step="naming"`）；失败时解释真实原因，提供「重试签约 / 暂不签署」，签约未成功不得进入第 4 步。
-4. 客户选择调整：回到第 2 步，重新确认清单后再执行本步骤。
-5. 客户选择暂不签署：明确告知未签署协议无法创建应用，流程停在这里；客户之后说「签署协议」时重新执行本步骤。
-6. CLI 调用失败（`AUTH_*` / `NETWORK_ERROR` / `API_ERROR`）：如实说明，不得猜测签约状态，也不得跳过签约创建应用。
+1. `data.signed=true`: Without signing, go straight to step 4 (`draft.step="naming"`).
+2. `data.signed=false`: Execute `worldfirst contract config --json`, show clients:
+   - API service agreement, version `data.agreementVersion`, link `data.apiProtocolUrl`, **Display as it is, do not rewrite or fabricate**.
+   - This selected interface is listed by category for customer reconciliation.
+   - Option 1: 1) I have read and agreed, signing protocol 2) needs to adjust interface list 3) is not signed yet.
+3. Client selects to sign: Execute `worldfirst contract sign --consent --json`. `data.signed=true` (`alreadySigned=true` is also considered successful) Informs the signing success, enters step 4 (`draft.step="naming"`. Explains the real reasons for failure, provides "retry signing" / not signing, does not enter step 4.
+4. Client selection adjustment: Go back to step 2, confirm the list before executing this step.
+5. Client chooses not to sign: to clearly inform that the application cannot be created without signing the agreement, and the process stops here.
+6. CLI Call failed (`AUTH_*` / `NETWORK_ERROR` / `API_ERROR`: As it is stated, signing status cannot be guessed, nor can you skip signing creation application.
 
-## 第 4 步：应用命名
+## Step 4: Apply Naming
 
-按所选场景生成建议名称，请客户确认或输入新名称：
+Generate the recommended name by the selected scenario, and ask the client to confirm or enter a new name:
 
-- 校验规则：3–20 个字符，只能包含字母、数字、中文和下划线，不能有空格或其它符号。
-- 生成规则：单场景「WF_」+ 场景关键词 +「集成」（如 `WF_全球付款集成`）；双场景「WF_」+ 两个关键词 +「集成」；三个及以上「WF_」+ 主要关键词 +「综合集成」；全部场景 `WF_全场景集成`。超过 20 个字符时缩短关键词（「全球付款」→「付款」，「外汇交易」→「外汇」）。
-- 不合规时说明原因并重新询问。确认后写入 `draft.appName`（`draft.step="auth_method"`）。
+- Validation rules: 3–20 characters, only letters, numbers, Chinese and underlined, no spaces or other symbols.
+- Generating rules: Single scene "WF_ "+ scene keyword +" integration (e.g. `WF_Global payments integration`. Double scenario" WF_ "+ two keywords + "integration." WF_ "+ key keyword + "integration." All scenes `WF_Global setup.`. Shorten keywords when more than 20 characters are exceeded ("global payment"  payment", "foreign transaction" transaction" ).
+- If non-compliance, state the cause and ask again... confirm and write to `draft.appName` (`draft.step="auth_method"`).
 
-## 第 5 步：选择认证方式并创建应用
+## Step 5: Select authentication and create application
 
-必须先让客户选择认证方式再创建，不得默认替客户选择：
+The client must be given the option of authentication before being created, without defaulting to choose for the client:
 
-1. **API 密钥（API_KEY，官方文档推荐的新集成方式）**：请求头携带 `Authorization: Bearer <API Key>`，无需请求签名；Webhook 通知用 Webhook Secret 做 HMAC-SHA256 验签。
-2. **RSA 密钥对（RSA）**：每个请求用私钥 SHA256withRSA 签名，用 WorldFirst 公钥验证响应与通知；需要上传 2048 位 RSA 公钥。
+1. **API key (API_KEY, new integration recommended for official documents)**. Send `Authorization: Bearer <API Key>` in the request header. Verify webhooks using HMAC-SHA256 and the Webhook Secret. The request does not require signing.
+2. **RSA Key pair (RSA)**. Sign each request with the private key using SHA256withRSA. Verify responses and notifications with the WorldFirst public key. Upload a 2048-bit RSA public key.
 
-认证方式在创建后**不可更改**。客户选择后，复述创建摘要（应用名、认证方式、接口数量与清单），得到确认后执行：
+The authentication method cannot change after creation. Once the customer has chosen, repeat the application name, authentication method, API count, and API list. Run the next command after confirmation.
 
 ```bash
-worldfirst app create --name "<应用名>" --interface-ids <id1,id2,...> --auth-method <API_KEY|RSA> --consent --json
+worldfirst app create --name "<app-name>" --interface-ids <id1,id2,...> --auth-method <API_KEY|RSA> --consent --json
 ```
 
-**成功**（返回 `data.appId`）：
+**Success** (returns to `data.appId`:
 
-1. 写入进度文件：`activeClientId=<appId>`，新建 `apps.<appId>`（`appName`、`authMethod`、`basic_info=DONE`、`currentNode="webhook"`），`draft=null`。
-2. stderr 提示本地应用目录未更新时，先执行 `worldfirst login --json` 静默同步（见 cli.md）。
-3. 向客户展示应用信息：应用名、ClientId、认证方式、API 网关地址（取 `worldfirst config get base_api_url --json` 的 `data.value`；为空时按 `whoami --verify` 的 `region` 对应：SG→`https://open-sea.worldfirst.com`，EU→`https://open-eu.worldfirst.com`，US→`https://open-na.worldfirst.com`；仍无法确定时请客户以开发者中心为准）。
-4. 告诉客户：可以进入 Webhook 订阅，也可以随时说「变更集成 API」调整接口清单。询问是否进入下一节点。
+1. Writing progress file: `activeClientId=<appId>`, new `apps.<appId>` (`appName`, `authMethod`, `basic_info=DONE`, `currentNode="webhook"`), `draft=null`.
+2. Execute `worldfirst login --json` silent sync when stderr prompts local application directory not updated (see cli.md).
+3. Show the customer the application name, ClientId, authentication mode, and API gateway URL. Read `data.value` from `worldfirst config get base_api_url --json`. If it is empty, use `region` from `whoami --verify` to resolve the gateway as follows. SG maps to `https://open-sea.worldfirst.com`, EU to `https://open-eu.worldfirst.com`, and US to `https://open-na.worldfirst.com`. If the gateway is still unclear, ask the customer to check the Developer Center.
+4. Offer to proceed to webhook subscriptions. Tell the customer they can also return later to change the integrated API list. Ask whether to continue.
 
-**失败**：先说「应用创建失败，我正在分析原因」，结合 CLI 错误原文解释真实原因（不要直接复述报文），再按原因引导：
+**On failure**, explain that application creation failed and summarize the actual CLI error. Use the corresponding recovery path below.
 
-| 原因 | 处理 |
+| Reason | Processing |
 |---|---|
-| 应用名重复或不合规 | 给出新的建议名称，回到第 4 步 |
-| 接口 ID 失效或绑定不完整 | 回到第 2 步，基于实时目录重新选择 |
-| 未登录或凭证过期 | 请客户登录后重试 |
-| 认证方式不支持 | 重新让客户选择认证方式，不得擅自换成另一种 |
-| 临时性服务端异常 | 提供「重试 / 修改应用名」 |
+| Apply name duplication or non-compliance | Give new suggested name, go back to step 4 |
+| Interface ID Exact or incomplete binding | Back to step 2, re-selecting based on real-time directory |
+| No login or document expired | Ask the client to log in and try again. |
+| Unsupported authentication method | Ask the customer to choose again. Never switch authentication modes on their behalf. |
+| Temporary service end anomaly | Provide "Retry / Modify Application Name" |
 
-严禁编造 ClientId、跳过 CLI 直接声称创建成功、或吞掉错误不告诉客户。
+Use the ClientId returned by the CLI. Report errors and confirm creation only after the CLI succeeds.
 
-## 变更集成 API（新建或已有应用随时可用）
+## Change Integration API (New or existing applications readily available)
 
-客户说「变更集成 API」或类似意图时：
+When the client says "change integration API" or similar intent:
 
-1. 用 `app overview` 的 `integratedInterfaces` 作为当前已集成清单；`app catalog` 作为可选目录。
-2. 询问：1）新增集成 API　2）删除已有集成 API。
-3. **新增**（分步引导，不要一次铺出全量目录）：
-   1. 列出「仍有可新增接口」的模块（排除已全部集成的模块），附「N 个可新增接口」，请客户选模块；
-   2. 按所选模块列出**未集成**的接口（已集成的不出现），每次最多 4 个模块，请客户选接口；
-   3. 汇总「本次新增」与「变更后全量清单」，请客户确认。
-4. **删除**：编号列出当前已集成接口（按分类分组），请客户给出要删除的编号，展示删除后保留的清单，请客户确认。
-5. 确认后执行**全量替换**（传最终保留的全部接口 ID，不是增量）：
+1. Use `integratedInterfaces` with `app overview` as the current integrated list. `app catalog` as an optional directory.
+2. Question 1: 1) Add integration API 2) Delete existing integration API.
+3. **Add** (Step-based orientation, not to make full catalogues at once):
+   1. Lists the modules "There are still new interfaces" (excludes all integrated modules), attach "N new interfaces" and ask the client to select the module.
+   2. The interface of **Not integrated** by selected module (integrated without occurrence), up to 4 modules per module, is selected by the client.
+   3. Summarize "this new" and "changed full list" and ask the client for confirmation.
+4. **Delete**: Numbering the current integrated interface (grouped by category), asking the client to give the number to delete, displaying the deleted list, asking the client for confirmation.
+5. Execute after confirmation **Full replacement** (transmit all interfaces ultimately retained ID, not incremental):
 
    ```bash
-   worldfirst app update-interfaces --app-id <ClientId> --interface-ids <最终全部ID> --json
+   worldfirst app update-interfaces --app-id <ClientId> --interface-ids <all-interface-ids> --json
    ```
 
-6. 成功：用表格展示最新集成 API 清单（以提交的最终清单或重新 `app overview` 为准）。提醒客户：已生成集成代码时需要补充或清理对应代码（回到编码节点），已完成用例规划时需要重新规划（服务端用例集可能随之变化）。
-7. 失败：解释原因后继续引导。例如已上线应用需先在开发者中心进入编辑模式（`LIVE_EDITING` / `EDIT_TESTING`）才能修改接口；ID 失效需重选；临时异常可重试。
+6. Success: A table displaying the latest integrated list API (based on the submission of the final list or a re- `app overview`. Reminds clients that the integration code needs to be supplemented or cleaned (back to step) when it has been generated, and that the case plan needs to be re-planned when it has been completed (service end case collection may change).
+7. Failed: Explains the reason and continues to guide. For example, online application needs to enter editing mode (`LIVE_EDITING`/ `EDIT_TESTING`) before the interface can be modified. ID Expiration needs to be re-selected. Temporary anomaly can be re-tryed.

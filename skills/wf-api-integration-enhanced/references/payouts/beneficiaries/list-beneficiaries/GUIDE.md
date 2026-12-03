@@ -1,35 +1,22 @@
-# List Beneficiaries 接口接入指引
+# List Beneficiaries integration guide
 
-## 接口说明
+See [payloads.schema.json](payloads.schema.json) for the request (root) and response (`#/$defs/response`) fields and descriptions.
 
-分页查询收款人列表，支持多维度过滤。使用游标分页，支持向前/向后翻页。
+## Overview
 
-## 官方文档
+List beneficiaries with cursor pagination and filters. Pages can be traversed in either direction.
 
-- [list_beneficiaries 官方文档](https://docs.worldfirst.com/wfdocs/api-sdk/list_beneficiaries)
+## Official documentation
 
-## 请求地址
+- [list_beneficiaries official documentation](https://docs.worldfirst.com/wfdocs/api-sdk/list_beneficiaries)
+
+## Endpoint
 
 `POST /api/open/v1/beneficiaries/list`
 
-## 请求参数
+## Request parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `limit` | integer | No | 每页记录数，范围 1–100，默认 `20` |
-| `cursor` | string | No | 分页游标，取自上次响应的 `nextCursor` 或 `prevCursor`，首次请求不传 |
-| `accountType` | string | No | 按账户类型过滤：`BANK_ACCOUNT`、`DIGITAL_WALLET` |
-| `entityType` | string | No | 按实体类型过滤：`COMPANY`、`PERSONAL` |
-| `relationType` | string | No | 按关系类型过滤：`SAME_NAME`、`THIRD_PARTY`、`RELATED_MERCHANT` |
-| `paymentType` | string | No | 按支付方式过滤：`LOCAL`、`CROSS` |
-| `nickname` | string | No | 按显示名称过滤，支持模糊匹配，最多 128 字符 |
-| `accountName` | string | No | 按账户持有人姓名过滤 |
-| `accountNumber` | string | No | 按银行账号过滤，支持模糊匹配 |
-| `iban` | string | No | 按 IBAN 过滤 |
-| `certificateNo` | string | No | 按证件号过滤 |
-| `currencyList` | array[string] | No | 按币种过滤，每个元素为 ISO 4217 三字母代码，最多 20 个元素 |
-
-### 请求示例
+### Request example
 
 ```json
 {
@@ -40,16 +27,14 @@
 }
 ```
 
-## 响应参数
+## Response parameters
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `result` | Result | API 调用结果，见 [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result) |
-| `items` | array[Beneficiary] | 收款人列表，每页最多 100 条 |
-| `nextCursor` | string | 下一页游标，最后一页时为 `null` |
-| `prevCursor` | string | 上一页游标，第一页时为 `null` |
+| `nextCursor` | string | Next Cursor, Last Page is `null` |
+| `prevCursor` | string | Previous Cursor, first page `null` |
 
-### 响应示例
+### Response example
 
 ```json
 {
@@ -83,19 +68,19 @@
 }
 ```
 
-## 错误码
+## Error codes
 
-| resultCode | resultStatus | 说明 | 排查建议 |
+| resultCode | resultStatus | Description | Troubleshooting |
 |------------|--------------|------|----------|
-| `SUCCESS` | S | 成功 | — |
-| `PARAM_ILLEGAL` | F | 参数非法 | 检查过滤参数格式（`currencyList` 需 ISO 4217、`accountNumber` 和 `iban` 正则） |
-| `PROCESS_FAIL` | F | 业务处理失败，请勿重试 | 联系 WorldFirst 支持 |
-| `BENEFICIARY_NOT_FOUND` | F | 收款人不存在 | 放宽搜索条件 |
-| `UN_SUPPORT_BUSINESS` | F | 不支持的业务 | 确认参数值在支持范围内后重试 |
-| `USER_NO_PERMISSION` | F | 无权限 | 使用有权限的账户重试 |
-| `INVALID_CLIENT` | F | 客户端无效 | 确认 Client ID 存在且有效 |
-| `USER_NOT_EXIST` | F | 用户不存在 | 使用有效的用户凭证重试 |
+| `SUCCESS` | S | Success | — |
+| `PARAM_ILLEGAL` | F | Invalid parameters | Check filter parameter formatting (`currencyList` needs ISO 4217, `accountNumber` and `iban` rules) |
+| `PROCESS_FAIL` | F | Business processing failed, please don't try again | Contact WorldFirst Support |
+| `BENEFICIARY_NOT_FOUND` | F | Beneficiary does not exist | Relaxing search conditions |
+| `UN_SUPPORT_BUSINESS` | F | Not supported | Retry after confirming parameter values in support range |
+| `USER_NO_PERMISSION` | F | No Permissions | Retry using the authorized account |
+| `INVALID_CLIENT` | F | Client invalid | Confirm Clit ID exists and is valid |
+| `USER_NOT_EXIST` | F | User does not exist | Retry using a valid user voucher |
 
-## 接入方式
+## Integration
 
-按[通用接入指南](../../../common/README.md)使用所选语言的 HTTP 客户端发送本页定义的 HTTPS 请求，并按同目录的 [JSON Schema](payloads.schema.json) 核对请求和响应。
+Follow the [common integration guide](../../../common/README.md) to send the HTTPS request with your chosen language's HTTP client.

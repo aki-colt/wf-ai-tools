@@ -8,7 +8,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Account unique identifier, returned when creating account ID"
         }
       },
       "required": [
@@ -19,37 +20,48 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API Call result"
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Account unique identification"
         },
         "accountName": {
-          "type": "string"
+          "type": "string",
+          "description": "Legal name of the account holder"
         },
         "nickName": {
-          "type": "string"
+          "type": "string",
+          "description": "User-defined account label"
         },
         "accountType": {
-          "type": "string"
+          "type": "string",
+          "description": "Account type, currently only supported `CHECKING`"
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Account status: `PROCESSING`, `ACTIVE`, `FAILED`, `CLOSED`"
         },
         "closeReason": {
-          "type": "string"
+          "type": "string",
+          "description": "Reason for closing, `status` returns when `CLOSED`"
         },
         "failureReason": {
-          "type": "string"
+          "type": "string",
+          "description": "Opening account failed, `status` returns when `FAILED`"
         },
         "accountNumber": {
-          "type": "string"
+          "type": "string",
+          "description": "Bank account number, `status` returns when `ACTIVE`"
         },
         "iban": {
-          "type": "string"
+          "type": "string",
+          "description": "International bank account (IBAN)"
         },
         "swiftCode": {
-          "type": "string"
+          "type": "string",
+          "description": "SWIFT/BIC Code"
         },
         "institution": {
           "type": "object",
@@ -66,7 +78,8 @@
             "branchCode": {
               "type": "string"
             }
-          }
+          },
+          "description": "Information on banking institutions"
         },
         "requiredFeatures": {
           "type": "array",
@@ -84,7 +97,8 @@
                 ]
               }
             }
-          }
+          },
+          "description": "Capacity to receive applications"
         },
         "supportedFeatures": {
           "type": "array",
@@ -123,11 +137,13 @@
                 "maxItems": 10
               }
             }
-          }
+          },
+          "description": "Established collection capacity"
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Account creation time (ISO 8601)"
         }
       },
       "required": [

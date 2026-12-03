@@ -8,10 +8,12 @@
       "type": "object",
       "properties": {
         "sellAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Sell the amount, and buyAmount provide at least one, and only one side contains value"
         },
         "buyAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Buy the amount, and sellAmount provide at least one, and only one side contains value"
         },
         "dealType": {
           "type": "string",
@@ -19,7 +21,8 @@
             "SPOT",
             "UNFUNDED_SPOT",
             "FORWARD"
-          ]
+          ],
+          "description": "Type of transaction: SPOT, UNFUNDED_SPOT, FORWARD"
         },
         "creditSupport": {
           "type": "object",
@@ -27,7 +30,8 @@
             "marginCurrency": {
               "type": "string"
             }
-          }
+          },
+          "description": "Credit support information, required when dealType is FORWARD"
         },
         "settlementPeriod": {
           "type": "object",
@@ -49,7 +53,8 @@
           },
           "required": [
             "endDate"
-          ]
+          ],
+          "description": "Settlement cycle, SPOT prohibits use of ... UNFUNDED_SPOT and FORWARD required"
         }
       },
       "required": [
@@ -62,7 +67,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "quote": {
           "type": "object",
@@ -84,13 +90,16 @@
               "type": "string",
               "format": "date-time"
             }
-          }
+          },
+          "description": "Details"
         },
         "sellAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Sell amount"
         },
         "buyAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Buy amount"
         },
         "dealType": {
           "type": "string",
@@ -98,7 +107,8 @@
             "SPOT",
             "UNFUNDED_SPOT",
             "FORWARD"
-          ]
+          ],
+          "description": "Type of transaction"
         },
         "creditSupport": {
           "type": "object",
@@ -115,7 +125,8 @@
             "creditLineBaseAmount": {
               "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
             }
-          }
+          },
+          "description": "Credit support information, returns when dealType is FORWARD"
         },
         "settlementPeriod": {
           "type": "object",
@@ -134,7 +145,8 @@
                 "WINDOWED"
               ]
             }
-          }
+          },
+          "description": "Settlement cycle information"
         }
       },
       "required": [

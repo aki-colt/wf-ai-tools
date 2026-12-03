@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "notifyBalanceChange 接口接入指引",
+  "title": "notifyBalanceChange integration guide",
   "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/notify_balance_change and the versioned Classic endpoint guide.",
   "$ref": "#/$defs/request",
   "$defs": {
@@ -8,7 +8,8 @@
       "type": "object",
       "properties": {
         "notifySequence": {
-          "type": "integer"
+          "type": "integer",
+          "description": "Notification time series, the cumulative serial number of the WorldFirst notification sent to you"
         },
         "balanceChangeLogs": {
           "type": "array",
@@ -82,7 +83,8 @@
               "accountBalance",
               "transactionType"
             ]
-          }
+          },
+          "description": "List of recorded changes in account balances"
         }
       },
       "required": [
@@ -105,7 +107,8 @@
             "resultMessage": {
               "type": "string"
             }
-          }
+          },
+          "description": "Call results on behalf of interface"
         }
       },
       "required": [

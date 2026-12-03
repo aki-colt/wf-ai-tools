@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "notifyPayout 回调接入指引",
+  "title": "notifyPayout webhook integration guide",
   "$comment": "Source: https://developers.worldfirst.com/docs/alipay-worldfirst/worldfirst_enterprise_service/notify_payout and the versioned Classic endpoint guide.",
   "$ref": "#/$defs/request",
   "$defs": {
@@ -8,22 +8,27 @@
       "type": "object",
       "properties": {
         "transferResult": {
-          "$ref": "../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../common/payloads.schema.json#/$defs/Result",
+          "description": "Results of transaction request"
         },
         "transferRequestId": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Integrator-defined idempotent request ID, up to 64 characters."
         },
         "transferId": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "WorldFirst defined transaction unique identification, max. 64 characters"
         },
         "transferFinishTime": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "End of transaction, ISO 8601 format"
         },
         "chargeMode": {
-          "type": "string"
+          "type": "string",
+          "description": "Fee-based mode: `INNER_DEDUCT` (Breaking)/ `OUTER_DEDUCT` (Expending)"
         },
         "transferFromDetail": {
           "type": "object",
@@ -37,7 +42,8 @@
           },
           "required": [
             "transferFromAmount"
-          ]
+          ],
+          "description": "Details of the transfer by the payer"
         },
         "transferToDetail": {
           "type": "object",
@@ -64,7 +70,8 @@
           "required": [
             "transferToAmount",
             "transferToMethod"
-          ]
+          ],
+          "description": "Transfer details for beneficiary"
         }
       },
       "required": [
@@ -83,13 +90,16 @@
           "type": "object",
           "properties": {
             "resultCode": {
-              "type": "string"
+              "type": "string",
+              "description": "`SUCCESS` / `UNKNOWN_EXCEPTION` / `PROCESS_FAIL`"
             },
             "resultStatus": {
-              "type": "string"
+              "type": "string",
+              "description": "`S` / `F` / `U`"
             },
             "resultMessage": {
-              "type": "string"
+              "type": "string",
+              "description": "Description of results"
             }
           },
           "required": [

@@ -9,14 +9,17 @@
       "properties": {
         "requestId": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Idempotency key, up to 64 characters, unique within `partnerId`. Reuse it on retries to prevent duplicate withdrawals."
         },
         "id": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Budget account unique identifier, max. 64 characters. From `create_a_budget` returned `id`"
         },
         "amount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Amount of contribution, `value` greater than 0"
         }
       },
       "required": [
@@ -29,17 +32,21 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "id": {
           "type": "string",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Budget account unique identifier, max. 64 characters, echo request value"
         },
         "amount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Amount of cash, return request value"
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Cash operation status, e.g. `SUCCESS`"
         }
       },
       "required": [

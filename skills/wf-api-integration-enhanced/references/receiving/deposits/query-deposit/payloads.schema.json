@@ -8,7 +8,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Unique identification of deposits, returned ID using List Deposits or in the deposit webhook notification ID"
         }
       },
       "required": [
@@ -19,31 +20,40 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Unique identification of deposits"
         },
         "accountId": {
-          "type": "string"
+          "type": "string",
+          "description": "WorldFirst Account of the payee ID"
         },
         "type": {
-          "type": "string"
+          "type": "string",
+          "description": "Type of deposit operation (lists DepositType)"
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Deposit life cycle status (DepositStatus enumeration)"
         },
         "sourceAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Original amount sent by Payer (before currency conversion and feed deduction)"
         },
         "amount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Actual amount recorded (after currency conversion and feed deduction), returns when status is SUCCESS/PARTIAL_REFUNDED/REFUNDED"
         },
         "refundedAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Refund amount accumulated, returns when status is PARTIAL_REFUNDED/REFUNDED"
         },
         "feeAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "See amount, currency is the same as sourceAmount.currency, returns when status is SUCCESS/PARTIAL_REFUNDED/REFUNDED"
         },
         "quote": {
           "type": "object",
@@ -55,7 +65,8 @@
             "clientRate": {
               "type": "number"
             }
-          }
+          },
+          "description": "Trans-currency details, return only after trans-currency conversion has been completed and do not return deposits in the same currency"
         },
         "initiatingPaymentMethod": {
           "type": "object",
@@ -98,7 +109,8 @@
                 }
               }
             }
-          }
+          },
+          "description": "Payer Payment method details, return when payer information is recognized"
         },
         "receiveMethod": {
           "type": "object",
@@ -113,22 +125,27 @@
             "accountNumber": {
               "type": "string"
             }
-          }
+          },
+          "description": "Beneficial, which means how the money is received"
         },
         "reference": {
-          "type": "string"
+          "type": "string",
+          "description": "Payer Transfer Remarks/Additions, return when Payer provides comments"
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Deposit records created (in ISO 8601 format)"
         },
         "succeededAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Fund entry time (in ISO 8601 format), returns when status is SUCCESS/PARTIAL_REFUNDED"
         },
         "refundedAllAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Full refund time (in ISO 8601 format), returns when status is REFUNDED"
         }
       },
       "required": [

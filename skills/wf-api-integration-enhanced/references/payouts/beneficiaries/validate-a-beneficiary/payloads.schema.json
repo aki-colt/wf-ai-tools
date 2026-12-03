@@ -208,7 +208,8 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API Call results, see [Result](https://docs.worldfirst.com/wfdocs/api-sdk/result). Reult as SUCCESS and validationErrors as empty arrays for validation."
         },
         "validationErrors": {
           "type": "array",
@@ -252,7 +253,8 @@
                 }
               }
             }
-          }
+          },
+          "description": "Field-level verification error list (all through empty arrays, up to 50 bars)"
         }
       },
       "required": [

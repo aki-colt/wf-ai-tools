@@ -8,7 +8,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "To cancel a transaction ID, the transaction must be in PROCESSING status and belong to the current account"
         }
       },
       "required": [
@@ -19,10 +20,12 @@
       "type": "object",
       "properties": {
         "result": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Result"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Result",
+          "description": "API result containing `resultStatus` (S/F/U), `resultCode`, and `resultMessage`"
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Unique Identifier for Transactions"
         },
         "requestId": {
           "type": "string"
@@ -33,7 +36,8 @@
             "SPOT",
             "UNFUNDED_SPOT",
             "FORWARD"
-          ]
+          ],
+          "description": "Type of transaction: SPOT, UNFUNDED_SPOT, FORWARD"
         },
         "quote": {
           "type": "object",
@@ -55,13 +59,16 @@
               "type": "string",
               "format": "date-time"
             }
-          }
+          },
+          "description": "Quote Info"
         },
         "sellAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Sell amount"
         },
         "buyAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Buy amount"
         },
         "creditSupport": {
           "type": "object",
@@ -78,7 +85,8 @@
             "creditLineBaseAmount": {
               "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
             }
-          }
+          },
+          "description": "Credit support information, only FORWARD transaction returns"
         },
         "settlementPeriod": {
           "type": "object",
@@ -97,27 +105,34 @@
                 "WINDOWED"
               ]
             }
-          }
+          },
+          "description": "Settlement cycle information, UNFUNDED_SPOT and FORWARD transactions return"
         },
         "unSettleBuyAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Unsettled buy-in amount, filled after cancellation (UNFUNDED_SPOT and FORWARD)"
         },
         "unSettleSellAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Unsettled sales amount, cancelled and filled (UNFUNDED_SPOT and FORWARD)"
         },
         "cancelFeeAmount": {
-          "$ref": "../../../common/payloads.schema.json#/$defs/Amount"
+          "$ref": "../../../common/payloads.schema.json#/$defs/Amount",
+          "description": "Cancel fee amount, return when `status` is CANCELLED"
         },
         "status": {
-          "type": "string"
+          "type": "string",
+          "description": "Current transaction status, cancelled with CANCELLED"
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Transaction creation time (in ISO 8601 format)"
         },
         "cancelledAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Transactions cancelled (in ISO 8601 format), filled after cancellation"
         }
       },
       "required": [
